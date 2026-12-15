@@ -57,7 +57,7 @@ export default function SignupPage() {
           <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
           <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-mark-white.svg" alt="Hermite" width={160} height={160} className="relative" />
+          <img src="/logo-wordmark-white.svg" alt="HERMITE" width={320} height={58} className="relative" />
         </div>
       </div>
 

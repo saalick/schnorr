@@ -40,11 +40,24 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild>
-              <Link prefetch={false} href="/function/tasks">
+            <SidebarMenuButton asChild className="h-12">
+              <Link prefetch={false} href="/function/tasks" aria-label={APP_CONFIG.name}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo.svg" alt="Hermite" width={32} height={32} className="shrink-0" />
-                <span className="font-semibold text-base">{APP_CONFIG.name}</span>
+                <img
+                  src="/logo.svg"
+                  alt=""
+                  width={28}
+                  height={28}
+                  className="shrink-0 group-data-[collapsible=icon]:block hidden"
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo-wordmark.svg"
+                  alt={APP_CONFIG.name}
+                  width={160}
+                  height={28}
+                  className="h-7 w-auto group-data-[collapsible=icon]:hidden"
+                />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
