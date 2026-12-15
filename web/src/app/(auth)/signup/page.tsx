@@ -52,29 +52,13 @@ export default function SignupPage() {
   return (
     <OnboardingShell
       step={1}
-      eyebrow={t("Create account · Step 1 of 3")}
-      title={
-        <>
-          Scan
-          <br />
-          what you own.
-          <br />
-          <span className="text-muted-foreground">Nothing more.</span>
-        </>
-      }
-      lede={t(
-        "Hermite is an autonomous pentesting agent that only runs against domains you have proven to control through DNS. Sign up now — verify in the next step.",
-      )}
+      title={t("Create your account")}
+      lede={t("A minute now, and Hermite starts scanning the domains you own.")}
     >
-      <div className="space-y-6">
-        <div className="space-y-1">
-          <h2 className="font-serif text-2xl">{t("Create your account")}</h2>
-          <p className="text-muted-foreground text-sm">{t("Takes less than a minute.")}</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="space-y-2">
-            <Label htmlFor="username" className="text-[11px] text-muted-foreground uppercase tracking-wider">
+      <form onSubmit={handleSubmit} className="space-y-3.5">
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="username" className="text-[11px] uppercase tracking-wider text-muted-foreground">
               {t("Username")}
             </Label>
             <Input
@@ -85,12 +69,12 @@ export default function SignupPage() {
               autoFocus
               disabled={submitting}
               autoComplete="username"
-              className="h-11 bg-background text-base shadow-none"
+              className="h-10 rounded-lg border-foreground/10 bg-foreground/[0.02] px-3.5 text-[14px] shadow-none backdrop-blur-sm transition-colors focus-visible:border-foreground/30 focus-visible:ring-0 dark:border-white/10 dark:bg-white/[0.03]"
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="email" className="text-[11px] text-muted-foreground uppercase tracking-wider">
-              {t("Email")} <span className="text-muted-foreground/60">· optional</span>
+          <div className="space-y-1.5">
+            <Label htmlFor="email" className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              {t("Email")} <span className="text-muted-foreground/60">· {t("optional")}</span>
             </Label>
             <Input
               id="email"
@@ -100,59 +84,65 @@ export default function SignupPage() {
               placeholder="you@example.com"
               disabled={submitting}
               autoComplete="email"
-              className="h-11 bg-background text-base shadow-none"
+              className="h-10 rounded-lg border-foreground/10 bg-foreground/[0.02] px-3.5 text-[14px] shadow-none backdrop-blur-sm transition-colors focus-visible:border-foreground/30 focus-visible:ring-0 dark:border-white/10 dark:bg-white/[0.03]"
             />
           </div>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-[11px] text-muted-foreground uppercase tracking-wider">
-                {t("Password")}
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={submitting}
-                autoComplete="new-password"
-                className="h-11 bg-background text-base shadow-none"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirm" className="text-[11px] text-muted-foreground uppercase tracking-wider">
-                {t("Confirm")}
-              </Label>
-              <Input
-                id="confirm"
-                type="password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                disabled={submitting}
-                autoComplete="new-password"
-                className="h-11 bg-background text-base shadow-none"
-              />
-            </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="password" className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              {t("Password")}
+            </Label>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={t("10+ chars")}
+              disabled={submitting}
+              autoComplete="new-password"
+              className="h-10 rounded-lg border-foreground/10 bg-foreground/[0.02] px-3.5 text-[14px] shadow-none backdrop-blur-sm transition-colors focus-visible:border-foreground/30 focus-visible:ring-0 dark:border-white/10 dark:bg-white/[0.03]"
+            />
           </div>
-          <p className="text-muted-foreground text-xs">{t("At least 10 characters. Mix it up.")}</p>
+          <div className="space-y-1.5">
+            <Label htmlFor="confirm" className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              {t("Confirm")}
+            </Label>
+            <Input
+              id="confirm"
+              type="password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              placeholder={t("Re-enter")}
+              disabled={submitting}
+              autoComplete="new-password"
+              className="h-10 rounded-lg border-foreground/10 bg-foreground/[0.02] px-3.5 text-[14px] shadow-none backdrop-blur-sm transition-colors focus-visible:border-foreground/30 focus-visible:ring-0 dark:border-white/10 dark:bg-white/[0.03]"
+            />
+          </div>
+        </div>
 
-          {error && (
-            <p className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-destructive text-sm">
-              {error}
-            </p>
-          )}
+        {error && (
+          <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            {error}
+          </p>
+        )}
 
-          <Button type="submit" disabled={submitting} className="h-12 w-full text-sm uppercase tracking-wider">
-            {submitting ? t("Creating account…") : t("Continue →")}
-          </Button>
-        </form>
+        <Button
+          type="submit"
+          disabled={submitting}
+          className="h-11 w-full rounded-full text-[13px] font-medium transition-transform hover:translate-y-[-1px]"
+        >
+          {submitting ? t("Creating account…") : t("Continue")}
+        </Button>
 
-        <div className="border-t pt-5 text-muted-foreground text-sm">
+        <p className="pt-1 text-center text-[13px] text-muted-foreground">
           {t("Already have an account?")}{" "}
-          <Link href="/login" className="font-medium text-foreground underline underline-offset-4">
+          <Link href="/login" className="text-foreground underline-offset-4 transition hover:underline">
             {t("Sign in")}
           </Link>
-        </div>
-      </div>
+        </p>
+      </form>
     </OnboardingShell>
   );
 }

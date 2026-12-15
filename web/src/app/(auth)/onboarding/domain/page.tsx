@@ -17,32 +17,8 @@ import type { VerifiedDomain } from "@/lib/types";
 
 type Phase = "add" | "verify" | "verified";
 
-function DNSPreview({ domain, txtValue }: { domain: string; txtValue?: string }) {
-  return (
-    <div className="max-w-xl overflow-hidden rounded-md border bg-card/60 font-mono text-[12px] shadow-inner">
-      <div className="flex items-center gap-2 border-b bg-muted/40 px-3 py-2 text-[10px] text-muted-foreground uppercase tracking-wider">
-        <span className="size-2 rounded-full bg-muted-foreground/40" />
-        <span className="size-2 rounded-full bg-muted-foreground/40" />
-        <span className="size-2 rounded-full bg-muted-foreground/40" />
-        <span className="ml-2">dig _hermite.{domain} TXT</span>
-      </div>
-      <pre className="whitespace-pre-wrap px-3 py-4 text-foreground/90 leading-relaxed">
-        {`; <<>> HERMITE scope-check <<>>
-;; QUESTION
-;_hermite.${domain}.    IN    TXT
-
-;; ANSWER
-_hermite.${domain}. 300 IN TXT  ` +
-          (txtValue ? `"${txtValue}"` : `"hermite-verify=<your token>"`) +
-          `
-
-;; STATUS: ${txtValue ? "AWAITING VERIFY" : "PENDING"}
-;; HERMITE WILL CHECK THIS RECORD WHEN YOU PRESS VERIFY
-`}
-      </pre>
-    </div>
-  );
-}
+const INPUT_CLS =
+  "h-11 rounded-xl border-foreground/10 bg-foreground/[0.02] px-4 text-base shadow-none backdrop-blur-sm transition-colors focus-visible:border-foreground/30 focus-visible:ring-0 dark:border-white/10 dark:bg-white/[0.03]";
 
 export default function OnboardingDomainPage() {
   const router = useRouter();
@@ -115,124 +91,69 @@ export default function OnboardingDomainPage() {
     setTimeout(() => setCopied(null), 1400);
   }
 
-  // Shared aside (left-column content below the lede) for all sub-phases.
-  const previewDomain = current?.domain || (domainInput.trim() ? domainInput.trim().toLowerCase() : "example.com");
-
   if (phase === "add") {
     return (
       <OnboardingShell
         step={2}
-        eyebrow={t("Prove ownership · Step 2 of 3")}
-        title={
-          <>
-            Which
-            <br />
-            domain
-            <br />
-            <span className="text-muted-foreground">do you own?</span>
-          </>
-        }
-        lede={t(
-          "Enter the apex domain you want Hermite to scan. We'll generate a one-time DNS TXT record for proof-of-ownership. Subdomains are covered automatically.",
-        )}
-        aside={<DNSPreview domain={previewDomain} />}
+        title={t("Add your first domain")}
+        lede={t("Enter the apex domain. Hermite covers every subdomain under it automatically.")}
       >
-        <div className="space-y-6">
-          <div className="space-y-1">
-            <h2 className="font-serif text-2xl">{t("Add your first domain")}</h2>
-            <p className="text-muted-foreground text-sm">{t("Only the apex — subdomains come for free.")}</p>
+        <form onSubmit={handleAdd} className="space-y-5">
+          <div className="space-y-1.5">
+            <Label htmlFor="domain" className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              {t("Apex domain")}
+            </Label>
+            <Input
+              id="domain"
+              placeholder="example.com"
+              value={domainInput}
+              onChange={(e) => setDomainInput(e.target.value)}
+              autoFocus
+              disabled={submitting}
+              className={`${INPUT_CLS} font-mono`}
+            />
           </div>
 
-          <form onSubmit={handleAdd} className="space-y-5">
-            <div className="space-y-2">
-              <Label htmlFor="domain" className="text-[11px] text-muted-foreground uppercase tracking-wider">
-                {t("Apex domain")}
-              </Label>
-              <Input
-                id="domain"
-                placeholder="example.com"
-                value={domainInput}
-                onChange={(e) => setDomainInput(e.target.value)}
-                autoFocus
-                disabled={submitting}
-                className="h-11 bg-background font-mono text-base shadow-none"
-              />
-              <p className="text-muted-foreground text-xs">
-                {t("Use the apex form like {ex}, not a subdomain.", { ex: "example.com" })}
-              </p>
-            </div>
-            {error && (
-              <p className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-destructive text-sm">
-                {error}
-              </p>
-            )}
-            <Button
-              type="submit"
-              disabled={submitting || !domainInput.trim()}
-              className="h-12 w-full text-sm uppercase tracking-wider"
-            >
-              {submitting ? t("Generating challenge…") : t("Generate TXT challenge →")}
-            </Button>
-          </form>
-        </div>
+          {error && (
+            <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              {error}
+            </p>
+          )}
+
+          <Button
+            type="submit"
+            disabled={submitting || !domainInput.trim()}
+            className="h-11 w-full rounded-full text-[13px] font-medium transition-transform hover:translate-y-[-1px]"
+          >
+            {submitting ? t("Generating challenge…") : t("Continue")}
+          </Button>
+        </form>
       </OnboardingShell>
     );
   }
 
   if (phase === "verified" && current) {
     return (
-      <OnboardingShell
-        step={2}
-        eyebrow={t("Verified · Step 2 of 3")}
-        title={
-          <>
-            Ownership
-            <br />
-            confirmed.
-          </>
-        }
-        lede={t("Hermite can now scan {domain} and any subdomain under it.", { domain: current.domain })}
-      >
-        <div className="flex items-center gap-4 rounded-md border bg-background p-5">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-foreground bg-foreground text-background">
+      <OnboardingShell step={2} title={t("Verified")} lede={t("Taking you to the final step…")}>
+        <div className="flex items-center justify-center gap-3 py-4">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
             <CheckIcon className="h-5 w-5" />
           </span>
-          <div className="space-y-0.5">
-            <div className="font-serif text-lg">{current.domain}</div>
-            <div className="text-muted-foreground text-xs">{t("Taking you to the next step…")}</div>
-          </div>
+          <span className="font-mono text-base">{current.domain}</span>
         </div>
       </OnboardingShell>
     );
   }
 
-  // phase === "verify"
   return (
     <OnboardingShell
       step={2}
-      eyebrow={t("Publish TXT · Step 2 of 3")}
-      title={
-        <>
-          One DNS
-          <br />
-          record away.
-        </>
-      }
-      lede={t(
-        "Add this TXT record to your DNS. Hermite will query it live when you press Verify. Propagation can take a few minutes.",
-      )}
-      aside={<DNSPreview domain={previewDomain} txtValue={current?.txt_value} />}
+      title={t("Publish TXT record")}
+      lede={t("Add this to your DNS, then press Verify. Propagation can take a few minutes.")}
     >
-      <div className="space-y-6">
-        <div className="space-y-1">
-          <h2 className="font-serif text-2xl">{t("Publish the record")}</h2>
-          <p className="text-muted-foreground text-sm">
-            {t("Where: your DNS provider. What: a new TXT record on the exact name below.")}
-          </p>
-        </div>
-
-        <div className="space-y-3 rounded-md border bg-background p-4 font-mono text-sm">
-          <RecordRow k={t("Type")} v="TXT" copyable={false} />
+      <div className="space-y-5">
+        <div className="space-y-3 rounded-2xl border border-foreground/[0.06] bg-foreground/[0.02] p-4 font-mono text-[13px] backdrop-blur-sm dark:border-white/[0.08] dark:bg-white/[0.02]">
+          <RecordRow k={t("Type")} v="TXT" />
           <RecordRow
             k={t("Name")}
             v={current?.txt_name ?? ""}
@@ -245,18 +166,22 @@ export default function OnboardingDomainPage() {
             onCopy={() => current && copy(current.txt_value, "value")}
             copied={copied === "value"}
           />
-          <RecordRow k="TTL" v={t("300 or less")} copyable={false} />
+          <RecordRow k="TTL" v={t("300 or less")} />
         </div>
 
         {error && (
-          <p className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-destructive text-sm">
+          <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {error}
           </p>
         )}
 
         <div className="space-y-3">
-          <Button onClick={handleVerify} disabled={submitting} className="h-12 w-full text-sm uppercase tracking-wider">
-            {submitting ? t("Checking DNS…") : t("Verify ownership →")}
+          <Button
+            onClick={handleVerify}
+            disabled={submitting}
+            className="h-11 w-full rounded-full text-[13px] font-medium transition-transform hover:translate-y-[-1px]"
+          >
+            {submitting ? t("Checking DNS…") : t("Verify ownership")}
           </Button>
           <button
             type="button"
@@ -266,7 +191,7 @@ export default function OnboardingDomainPage() {
               setPhase("add");
               setError(null);
             }}
-            className="text-muted-foreground text-xs underline underline-offset-4 hover:text-foreground"
+            className="block w-full text-center text-[13px] text-muted-foreground underline-offset-4 transition hover:text-foreground hover:underline"
           >
             {t("Use a different domain")}
           </button>
@@ -276,30 +201,18 @@ export default function OnboardingDomainPage() {
   );
 }
 
-function RecordRow({
-  k,
-  v,
-  copyable = true,
-  onCopy,
-  copied,
-}: {
-  k: string;
-  v: string;
-  copyable?: boolean;
-  onCopy?: () => void;
-  copied?: boolean;
-}) {
+function RecordRow({ k, v, onCopy, copied }: { k: string; v: string; onCopy?: () => void; copied?: boolean }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b pb-3 last:border-0 last:pb-0">
+    <div className="flex items-start justify-between gap-4 border-b border-foreground/[0.05] pb-3 last:border-0 last:pb-0 dark:border-white/[0.05]">
       <div className="min-w-0 flex-1">
-        <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{k}</div>
+        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{k}</div>
         <div className="break-all">{v}</div>
       </div>
-      {copyable && onCopy && (
+      {onCopy && (
         <button
           type="button"
           onClick={onCopy}
-          className="shrink-0 text-muted-foreground hover:text-foreground"
+          className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground dark:hover:bg-white/5"
           aria-label="Copy"
         >
           {copied ? <CheckIcon className="h-3.5 w-3.5" /> : <CopyIcon className="h-3.5 w-3.5" />}
