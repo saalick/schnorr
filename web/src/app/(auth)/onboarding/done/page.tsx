@@ -62,8 +62,8 @@ export default function OnboardingDonePage() {
               <c.icon className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="text-[13.5px] font-medium leading-tight">{c.title}</div>
-              <div className="text-[12.5px] leading-snug text-muted-foreground">{c.body}</div>
+              <div className="font-medium text-[13.5px] leading-tight">{c.title}</div>
+              <div className="text-[12.5px] text-muted-foreground leading-snug">{c.body}</div>
             </div>
             <ArrowRightIcon className="h-4 w-4 shrink-0 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-foreground" />
           </Link>

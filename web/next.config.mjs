@@ -31,10 +31,18 @@ const nextConfig = {
           images: { unoptimized: true },
         }
       : {
-          // Dev: reverse-proxy /api/* to the Go backend (default :8787, override with AUTOPENTEST_API).
+          // Dev: reverse-proxy /api/* to the Go backend (default :8787, override with AUTOPENTEST_API)
+          // EXCEPT /api/auth/* which is Neon Auth (served by Next.js app/api/auth/[...all]/route.ts).
+          // A Next.js catch-all under Turbopack can lose the race with a broad "/api/:path*" rewrite,
+          // so we exclude /api/auth explicitly by using a negative lookahead in the source regex.
           async rewrites() {
             const backend = process.env.AUTOPENTEST_API ?? "http://localhost:8787";
-            return [{ source: "/api/:path*", destination: `${backend}/api/:path*` }];
+            return [
+              {
+                source: "/api/:path((?!auth(?:/.*)?$).*)",
+                destination: `${backend}/api/:path`,
+              },
+            ];
           },
         }),
 };

@@ -10,8 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { t } from "@/i18n";
-import { api } from "@/lib/api";
-import { auth } from "@/lib/auth";
+import { authClient } from "@/lib/neon-auth-client";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -29,6 +28,10 @@ export default function SignupPage() {
       setError(t("Username is required"));
       return;
     }
+    if (!email.trim()) {
+      setError(t("Email is required"));
+      return;
+    }
     if (password.length < 10) {
       setError(t("Password must be at least 10 characters"));
       return;
@@ -39,8 +42,17 @@ export default function SignupPage() {
     }
     setSubmitting(true);
     try {
-      const { token } = await api.signup(username.trim(), password, email.trim() || undefined);
-      auth.setToken(token);
+      // Neon Auth / Better Auth email signup. Session cookie is set by the
+      // /api/auth handler; no token needs to be stored client-side.
+      const { error: signupError } = await authClient.signUp.email({
+        email: email.trim(),
+        password,
+        name: username.trim(),
+      });
+      if (signupError) {
+        setError(signupError.message ?? t("Signup failed"));
+        return;
+      }
       router.replace("/onboarding/domain");
     } catch (err) {
       setError(err instanceof Error ? err.message : t("Signup failed"));
@@ -57,7 +69,7 @@ export default function SignupPage() {
     >
       <form onSubmit={handleSubmit} className="space-y-2.5">
         <div className="space-y-1.5">
-          <Label htmlFor="username" className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          <Label htmlFor="username" className="text-[11px] text-muted-foreground uppercase tracking-wider">
             {t("Username")}
           </Label>
           <Input
@@ -73,8 +85,8 @@ export default function SignupPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="email" className="text-[11px] uppercase tracking-wider text-muted-foreground">
-            {t("Email")} <span className="text-muted-foreground/60">· {t("optional")}</span>
+          <Label htmlFor="email" className="text-[11px] text-muted-foreground uppercase tracking-wider">
+            {t("Email")}
           </Label>
           <Input
             id="email"
@@ -89,7 +101,7 @@ export default function SignupPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="password" className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          <Label htmlFor="password" className="text-[11px] text-muted-foreground uppercase tracking-wider">
             {t("Password")}
           </Label>
           <Input
@@ -105,7 +117,7 @@ export default function SignupPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="confirm" className="text-[11px] uppercase tracking-wider text-muted-foreground">
+          <Label htmlFor="confirm" className="text-[11px] text-muted-foreground uppercase tracking-wider">
             {t("Confirm password")}
           </Label>
           <Input
@@ -121,7 +133,7 @@ export default function SignupPage() {
         </div>
 
         {error && (
-          <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-destructive text-sm">
             {error}
           </p>
         )}
@@ -129,12 +141,12 @@ export default function SignupPage() {
         <Button
           type="submit"
           disabled={submitting}
-          className="relative h-11 w-full rounded-full text-[13px] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_6px_16px_-4px_rgba(0,0,0,0.3)] transition-all duration-200 hover:translate-y-[-1px] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_10px_24px_-6px_rgba(0,0,0,0.4)] active:translate-y-0 active:scale-[0.99]"
+          className="relative h-11 w-full rounded-full font-medium text-[13px] shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_6px_16px_-4px_rgba(0,0,0,0.3)] transition-all duration-200 hover:translate-y-[-1px] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_10px_24px_-6px_rgba(0,0,0,0.4)] active:translate-y-0 active:scale-[0.99]"
         >
           {submitting ? t("Creating account…") : t("Continue")}
         </Button>
 
-        <p className="border-t border-foreground/[0.06] pt-4 text-center text-[13px] text-muted-foreground dark:border-white/[0.06]">
+        <p className="border-foreground/[0.06] border-t pt-4 text-center text-[13px] text-muted-foreground dark:border-white/[0.06]">
           {t("Already have an account?")}{" "}
           <Link href="/login" className="text-foreground underline-offset-4 transition hover:underline">
             {t("Sign in")}

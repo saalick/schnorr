@@ -39,12 +39,15 @@
     "test:query": "node --import ./scripts/register-alias.mjs --test src/lib/query/query.test.mjs"
   },
   "lint-staged": {
-    "*.{js,ts,jsx,tsx}": ["biome check --write --no-errors-on-unmatched"]
+    "*.{js,ts,jsx,tsx}": [
+      "biome check --write --no-errors-on-unmatched"
+    ]
   },
   "dependencies": {
     "@antv/g6": "^5.1.1",
     "@base-ui/react": "^1.6.0",
     "@dnd-kit/core": "^6.3.1",
+    "@neon/auth": "^0.8.2",
     "@tanstack/react-query": "5.108.4",
     "@xyflow/react": "^13.0.3",
     "class-variance-authority": "^0.7.1",

@@ -16,15 +16,28 @@ const STEPS = [
 
 export function OnboardingShell({
   step,
+  eyebrow,
   title,
   lede,
+  topRight,
   children,
 }: {
-  step: 1 | 2 | 3;
+  /** 1-3 to show the signup/domain/ready step ticker. Omit for stepless pages (e.g. /login). */
+  step?: 1 | 2 | 3;
+  /** Overrides the default eyebrow (STEPS[step-1].label). */
+  eyebrow?: string;
   title: ReactNode;
   lede?: ReactNode;
+  /** Replaces the top-right "Sign in" link (e.g. on /login we want a "Create account" link instead). */
+  topRight?: ReactNode;
   children: ReactNode;
 }) {
+  const computedEyebrow = eyebrow ?? (step != null ? STEPS[step - 1].label : undefined);
+  const defaultTopRight = (
+    <Link href="/login" className="transition-colors hover:text-foreground">
+      Sign in
+    </Link>
+  );
   return (
     <div className="relative min-h-dvh overflow-hidden bg-background text-foreground">
       {/* ── Ambient layer: mesh gradient blobs + grain ─────────── */}
@@ -39,10 +52,8 @@ export function OnboardingShell({
           <img src="/hermite-wordmark-white.png" alt="HERMITE" className="hidden h-[18px] w-auto dark:block" />
         </Link>
         <nav className="flex items-center gap-7 text-[13px] text-muted-foreground">
-          <StepTicker current={step} />
-          <Link href="/login" className="transition-colors hover:text-foreground">
-            Sign in
-          </Link>
+          {step != null && <StepTicker current={step} />}
+          {topRight ?? defaultTopRight}
           <a
             href="https://github.com/hermite-sec/hermite"
             target="_blank"
@@ -59,16 +70,18 @@ export function OnboardingShell({
       <main
         className={cn(
           "relative z-10 mx-auto flex min-h-[calc(100dvh-72px)] w-full max-w-[440px] flex-col justify-center px-6 pb-10",
-          "animate-in fade-in slide-in-from-bottom-2 duration-700",
+          "fade-in slide-in-from-bottom-2 animate-in duration-700",
         )}
       >
         {/* Heading */}
         <div className="mb-5 space-y-1.5 text-center">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground">{STEPS[step - 1].label}</p>
-          <h1 className="hermite-display bg-gradient-to-b from-foreground to-foreground/70 bg-clip-text text-[36px] leading-[1.05] tracking-tight text-transparent sm:text-[42px]">
+          {computedEyebrow && (
+            <p className="text-[11px] text-muted-foreground uppercase tracking-[0.22em]">{computedEyebrow}</p>
+          )}
+          <h1 className="hermite-display bg-gradient-to-b from-foreground to-foreground/70 bg-clip-text text-[36px] text-transparent leading-[1.05] tracking-tight sm:text-[42px]">
             {title}
           </h1>
-          {lede && <p className="mx-auto max-w-sm pt-1 text-[13.5px] leading-relaxed text-muted-foreground">{lede}</p>}
+          {lede && <p className="mx-auto max-w-sm pt-1 text-[13.5px] text-muted-foreground leading-relaxed">{lede}</p>}
         </div>
 
         {/* Glass card */}
@@ -123,12 +136,12 @@ function Ambient() {
       {/* Drifting blobs */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -left-24 top-[-10%] h-[460px] w-[460px] animate-pulse rounded-full bg-foreground/[0.03] blur-[120px] dark:bg-white/[0.08]"
+        className="pointer-events-none absolute top-[-10%] -left-24 h-[460px] w-[460px] animate-pulse rounded-full bg-foreground/[0.03] blur-[120px] dark:bg-white/[0.08]"
         style={{ animationDuration: "9s" }}
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute right-[-10%] top-[20%] h-[520px] w-[520px] animate-pulse rounded-full bg-foreground/[0.03] blur-[140px] dark:bg-white/[0.05]"
+        className="pointer-events-none absolute top-[20%] right-[-10%] h-[520px] w-[520px] animate-pulse rounded-full bg-foreground/[0.03] blur-[140px] dark:bg-white/[0.05]"
         style={{ animationDuration: "11s", animationDelay: "1.5s" }}
       />
       <div
@@ -157,9 +170,9 @@ function GrainOverlay() {
 function StepTicker({ current }: { current: 1 | 2 | 3 }) {
   return (
     <div className="flex items-center gap-3 text-[13px]">
-      <span className="font-mono tabular-nums text-foreground">{String(current).padStart(2, "0")}</span>
+      <span className="font-mono text-foreground tabular-nums">{String(current).padStart(2, "0")}</span>
       <span className="h-px w-8 bg-foreground/15" />
-      <span className="font-mono tabular-nums text-muted-foreground">{String(STEPS.length).padStart(2, "0")}</span>
+      <span className="font-mono text-muted-foreground tabular-nums">{String(STEPS.length).padStart(2, "0")}</span>
     </div>
   );
 }

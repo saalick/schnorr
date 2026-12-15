@@ -103,7 +103,7 @@ export default function OnboardingDomainPage() {
       >
         <form onSubmit={handleAdd} className="space-y-5">
           <div className="space-y-1.5">
-            <Label htmlFor="domain" className="text-[11px] uppercase tracking-wider text-muted-foreground">
+            <Label htmlFor="domain" className="text-[11px] text-muted-foreground uppercase tracking-wider">
               {t("Apex domain")}
             </Label>
             <Input
@@ -118,7 +118,7 @@ export default function OnboardingDomainPage() {
           </div>
 
           {error && (
-            <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-destructive text-sm">
               {error}
             </p>
           )}
@@ -169,7 +169,7 @@ export default function OnboardingDomainPage() {
         </div>
 
         {error && (
-          <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-destructive text-sm">
             {error}
           </p>
         )}
@@ -198,9 +198,9 @@ export default function OnboardingDomainPage() {
 
 function RecordRow({ k, v, onCopy, copied }: { k: string; v: string; onCopy?: () => void; copied?: boolean }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-foreground/[0.05] pb-3 last:border-0 last:pb-0 dark:border-white/[0.05]">
+    <div className="flex items-start justify-between gap-4 border-foreground/[0.05] border-b pb-3 last:border-0 last:pb-0 dark:border-white/[0.05]">
       <div className="min-w-0 flex-1">
-        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{k}</div>
+        <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{k}</div>
         <div className="break-all">{v}</div>
       </div>
       {onCopy && (
