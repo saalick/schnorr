@@ -780,7 +780,7 @@ func (s *Server) runHTTPTool(ctx context.Context, key string, execRaw json.RawMe
 	// mode too: the sandbox scope says where the panel may connect, not which
 	// targets the operator approved.
 	if proxy := toolProxy.own; proxy != "" {
-		// The proxy is a direct hop: ARTEX dials it itself, so its pin binds
+		// The proxy is a direct hop: HERMITE dials it itself, so its pin binds
 		// the addresses the approval resolved, not the name alone.
 		if res := intercept.GateRenderedURL(intercept.WithDirectHop(ctx), key, gateProxyURL(proxy)); res.Code != "" {
 			return actool.Errorf(guard.TargetBlockMessage(res)), nil
@@ -1266,8 +1266,8 @@ func execScriptInSandbox(ctx context.Context, key, code string, rawParams []byte
 	var nonce [8]byte
 	_, _ = rand.Read(nonce[:])
 	tag := hex.EncodeToString(nonce[:])
-	scriptName := ".artex-tool-" + tag + ".py"
-	paramsName := ".artex-tool-" + tag + ".json"
+	scriptName := ".hermite-tool-" + tag + ".py"
+	paramsName := ".hermite-tool-" + tag + ".json"
 
 	writeFile := func(name string, data []byte) error {
 		f, err := root.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)

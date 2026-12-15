@@ -29,7 +29,7 @@ func TestTaskArchiveSandboxDocker(t *testing.T) {
 			// runner on this daemon. Refuse to reuse or clean up its containers.
 			assertNoContainers := func() {
 				t.Helper()
-				for _, name := range []string{"artex-worker-" + task.ID, "artex-egress-" + task.ID} {
+				for _, name := range []string{"hermite-worker-" + task.ID, "hermite-egress-" + task.ID} {
 					out, err := exec.Command("docker", "container", "ls", "-aq", "--filter", "name=^/"+name+"$").CombinedOutput()
 					if err != nil || len(out) != 0 {
 						t.Fatalf("sandbox container still present: %s: %s %v", name, out, err)
@@ -37,7 +37,7 @@ func TestTaskArchiveSandboxDocker(t *testing.T) {
 				}
 			}
 			assertNoContainers()
-			prefix := fmt.Sprintf("artex-archive-test-%d-", time.Now().UnixNano())
+			prefix := fmt.Sprintf("hermite-archive-test-%d-", time.Now().UnixNano())
 			backend := sandbox.NewDockerBackend(sandbox.DockerConfig{
 				WorkerImage: os.Getenv("HERMITE_TEST_WORKER_IMAGE"), ProxyImage: os.Getenv("HERMITE_TEST_PROXY_IMAGE"),
 				WorkspaceRoot: filepath.Join(s.m.dir, "tasks"), AuditRoot: filepath.Join(s.m.dir, "audit"),

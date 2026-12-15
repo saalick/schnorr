@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify ARTEX locally, reproducing the checks from .github/workflows/ci.yml.
+# Verify HERMITE locally, reproducing the checks from .github/workflows/ci.yml.
 #
 # Usage:
 #   scripts/verify.sh [--full] [--security] [--go-only] [--web-only] [--keep-going]
@@ -125,7 +125,7 @@ if want_go; then
 
   if [ "$FULL" -eq 1 ]; then
     RACE_PKGS=(
-      ./agent ./cmd/artex ./config ./db ./evidence ./guard
+      ./agent ./cmd/hermite ./config ./db ./evidence ./guard
       ./intercept ./llmpool ./llmrec ./mcphttp ./notify ./server
       ./sidequestion ./traffic ./traffic/rewrite
     )

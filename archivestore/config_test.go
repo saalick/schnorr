@@ -35,7 +35,7 @@ func TestArchiveStorageEnvironment(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if uri := store.URI(1, 2, "checksum"); uri != "s3://test-bucket/artex/tasks/task-1-2-checksum.tar.zst" {
+	if uri := store.URI(1, 2, "checksum"); uri != "s3://test-bucket/hermite/tasks/task-1-2-checksum.tar.zst" {
 		t.Fatal("unexpected default object location", uri)
 	}
 	t.Setenv("HERMITE_ARCHIVE_S3_SECRET_ACCESS_KEY", "")

@@ -1,4 +1,4 @@
-# ARTEX sandbox compatibility overlay.
+# HERMITE sandbox compatibility overlay.
 #
 # Since 0.7.1 the runner, worker and egress proxy are part of
 # docker-compose.yml and docker-compose.ghcr.yml, so a plain
@@ -7,14 +7,14 @@
 # it is no longer required.
 #
 # Security boundary:
-# - artex (panel): holds DB credentials, keys, LLM keys; never mounts docker.sock;
-#   routes every agent execution to artex-runner over internal runner-net.
-# - artex-runner: ONLY service mounting /var/run/docker.sock; listens on :8789 on
+# - hermite (panel): holds DB credentials, keys, LLM keys; never mounts docker.sock;
+#   routes every agent execution to hermite-runner over internal runner-net.
+# - hermite-runner: ONLY service mounting /var/run/docker.sock; listens on :8789 on
 #   runner-net only; requires Authorization: Bearer $HERMITE_RUNNER_TOKEN.
-# - artex-worker / artex-egress-proxy: built via compose, instantiated per task by
-#   artex-runner on an isolated internal: true network artex-task-<id>.
+# - hermite-worker / hermite-egress-proxy: built via compose, instantiated per task by
+#   hermite-runner on an isolated internal: true network hermite-task-<id>.
 services:
-  artex:
+  hermite:
     networks:
       - default
       - runner-net
@@ -24,18 +24,18 @@ services:
       # container an operator attaches would reach :8787 and :8788.
       - capture-net
     depends_on:
-      artex-runner:
+      hermite-runner:
         condition: service_healthy
     environment:
       HERMITE_SANDBOX: ${HERMITE_SANDBOX:-required}
-      HERMITE_RUNNER_URL: ${HERMITE_RUNNER_URL:-http://artex-runner:8789}
+      HERMITE_RUNNER_URL: ${HERMITE_RUNNER_URL:-http://hermite-runner:8789}
       HERMITE_RUNNER_TOKEN: ${HERMITE_RUNNER_TOKEN:?Please set HERMITE_RUNNER_TOKEN in .env}
 
-  artex-runner:
+  hermite-runner:
     build:
       context: .
       dockerfile: Dockerfile.runner
-    image: artex-runner:local
+    image: hermite-runner:local
     networks:
       - runner-net
     volumes:
@@ -52,8 +52,8 @@ services:
     environment:
       DOCKER_SOCK: /var/run/docker.sock
       HERMITE_RUNNER_TOKEN: ${HERMITE_RUNNER_TOKEN:?Please set HERMITE_RUNNER_TOKEN in .env}
-      HERMITE_WORKER_IMAGE: ${HERMITE_WORKER_IMAGE:-artex-worker:local}
-      HERMITE_EGRESS_PROXY_IMAGE: ${HERMITE_EGRESS_PROXY_IMAGE:-artex-egress-proxy:local}
+      HERMITE_WORKER_IMAGE: ${HERMITE_WORKER_IMAGE:-hermite-worker:local}
+      HERMITE_EGRESS_PROXY_IMAGE: ${HERMITE_EGRESS_PROXY_IMAGE:-hermite-egress-proxy:local}
       # Extra operator bind mounts added to every worker (HOST:/mnt/extra/<subpath>[:ro], read-only, strictly under /mnt/extra outside /workspace); see .env.example.
       HERMITE_WORKER_EXTRA_BINDS: ${HERMITE_WORKER_EXTRA_BINDS:-}
       # Allowlist of host roots (comma-separated absolute paths) extra-bind sources
@@ -68,7 +68,7 @@ services:
       # resolve into it. Unset => derived from the host data dir (keys/ is a sibling
       # of data/). Set this only if your keys live outside the compose install dir.
       HERMITE_HOST_KEYS_ROOT: ${HERMITE_HOST_KEYS_ROOT:-}
-      HERMITE_TASK_NET_PREFIX: ${HERMITE_TASK_NET_PREFIX:-artex-task-}
+      HERMITE_TASK_NET_PREFIX: ${HERMITE_TASK_NET_PREFIX:-hermite-task-}
       HERMITE_EGRESS_NET: ${HERMITE_EGRESS_NET:-egress-net}
       HERMITE_TASK_DNS: ${HERMITE_TASK_DNS:-}
       HERMITE_WORKER_KVM: ${HERMITE_WORKER_KVM:-}
@@ -79,7 +79,7 @@ services:
       # first, then sends it through here to be recorded. Set to an empty value
       # to keep worker traffic out of the recording (the proxy then dials
       # targets directly).
-      HERMITE_CAPTURE_UPSTREAM: ${HERMITE_CAPTURE_UPSTREAM-artex:8788}
+      HERMITE_CAPTURE_UPSTREAM: ${HERMITE_CAPTURE_UPSTREAM-hermite:8788}
       HERMITE_CAPTURE_NET: ${HERMITE_CAPTURE_NET:-capture-net}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -H \"Authorization: Bearer $$HERMITE_RUNNER_TOKEN\" http://127.0.0.1:8789/v1/health"]
@@ -88,18 +88,18 @@ services:
       retries: 10
     restart: unless-stopped
 
-  artex-worker:
+  hermite-worker:
     build:
       context: .
       dockerfile: Dockerfile.worker
-    image: artex-worker:local
+    image: hermite-worker:local
     profiles: ["build-only"]
 
-  artex-egress-proxy:
+  hermite-egress-proxy:
     build:
       context: .
       dockerfile: Dockerfile.egress-proxy
-    image: artex-egress-proxy:local
+    image: hermite-egress-proxy:local
     profiles: ["build-only"]
 
 networks:

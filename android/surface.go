@@ -19,7 +19,7 @@ import (
 )
 
 // SchemaVersion identifies the JSON document emitted by this package.
-const SchemaVersion = "artex.android_surface.v1"
+const SchemaVersion = "hermite.android_surface.v1"
 
 const (
 	maxManifestBytes       = 8 << 20
@@ -50,7 +50,7 @@ type AppInfo struct {
 	Label              string `json:"label,omitempty"`
 	Debuggable         *bool  `json:"debuggable,omitempty"`
 	AllowBackup        *bool  `json:"allow_backup,omitempty"`
-	UsesCleartext      *bool  `json:"uses_cleartext_traffic,omitempty"`
+	UsesClehermitet      *bool  `json:"uses_clehermitet_traffic,omitempty"`
 	TestOnly           *bool  `json:"test_only,omitempty"`
 	NetworkSecurityRef string `json:"network_security_config_ref,omitempty"`
 }
@@ -93,13 +93,13 @@ type Component struct {
 // DomainConfig is one <domain-config> in a network security configuration.
 type DomainConfig struct {
 	Domain    string `json:"domain"`
-	Cleartext *bool  `json:"cleartext,omitempty"`
+	Clehermitet *bool  `json:"clehermitet,omitempty"`
 }
 
 // NetworkSecurityConfig summarizes one res/xml network security config.
 type NetworkSecurityConfig struct {
 	File          string         `json:"file"`
-	BaseCleartext *bool          `json:"base_cleartext,omitempty"`
+	BaseClehermitet *bool          `json:"base_clehermitet,omitempty"`
 	Domains       []DomainConfig `json:"domains,omitempty"`
 	Pins          []string       `json:"pins,omitempty"`
 }
@@ -383,7 +383,7 @@ func (s *Surface) applyApplication(appNode *xmlNode) {
 	app.Label = attrString(appNode, "label")
 	app.Debuggable = attrBool(appNode, "debuggable")
 	app.AllowBackup = attrBool(appNode, "allowBackup")
-	app.UsesCleartext = attrBool(appNode, "usesCleartextTraffic")
+	app.UsesClehermitet = attrBool(appNode, "usesClehermitetTraffic")
 	app.TestOnly = attrBool(appNode, "testOnly")
 	app.NetworkSecurityRef = attrString(appNode, "networkSecurityConfig")
 	for _, kid := range appNode.Kids {
@@ -481,15 +481,15 @@ func parseNetworkSecurityConfig(name string, data []byte) (NetworkSecurityConfig
 	for _, kid := range root.Kids {
 		switch strings.ToLower(kid.Tag) {
 		case "base-config":
-			if nsc.BaseCleartext == nil {
-				nsc.BaseCleartext = attrBool(kid, "cleartextTrafficPermitted")
+			if nsc.BaseClehermitet == nil {
+				nsc.BaseClehermitet = attrBool(kid, "clehermitetTrafficPermitted")
 			}
 		case "domain-config":
-			cleartext := attrBool(kid, "cleartextTrafficPermitted")
+			clehermitet := attrBool(kid, "clehermitetTrafficPermitted")
 			for _, dk := range kid.Kids {
 				if strings.EqualFold(dk.Tag, "domain") {
 					if dom := strings.TrimSpace(dk.Text); dom != "" {
-						nsc.Domains = append(nsc.Domains, DomainConfig{Domain: dom, Cleartext: cleartext})
+						nsc.Domains = append(nsc.Domains, DomainConfig{Domain: dom, Clehermitet: clehermitet})
 					}
 				}
 			}

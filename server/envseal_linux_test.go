@@ -50,7 +50,7 @@ func TestSealedEnvironmentHandoff(t *testing.T) {
 		return
 	}
 	want := map[string]string{
-		"HERMITE_PG_DSN":      "postgres://artex:p@ss@db.internal/artex?sslmode=disable\nsecond line\twith tab",
+		"HERMITE_PG_DSN":      "postgres://hermite:p@ss@db.internal/hermite?sslmode=disable\nsecond line\twith tab",
 		"HERMITE_PG_PASSWORD": "p/ss w@rd?#%",
 		"HERMITE_SECRET_KEY":  "",
 		"ANTHROPIC_API_KEY": "sk-ant-test",

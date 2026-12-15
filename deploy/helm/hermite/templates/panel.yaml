@@ -1,5 +1,5 @@
-{{- $full := include "artex.fullname" . }}
-{{- $secret := include "artex.secretName" . }}
+{{- $full := include "hermite.fullname" . }}
+{{- $secret := include "hermite.secretName" . }}
 {{- $pg := .Values.postgres }}
 {{- $pgHost := printf "%s-postgres" $full }}
 {{- if not $pg.enabled }}
@@ -11,7 +11,7 @@ kind: ServiceAccount
 metadata:
   name: {{ $full }}-panel
   labels:
-    {{- include "artex.labels" (list . "panel") | nindent 4 }}
+    {{- include "hermite.labels" (list . "panel") | nindent 4 }}
 automountServiceAccountToken: false
 ---
 apiVersion: apps/v1
@@ -19,7 +19,7 @@ kind: Deployment
 metadata:
   name: {{ $full }}-panel
   labels:
-    {{- include "artex.labels" (list . "panel") | nindent 4 }}
+    {{- include "hermite.labels" (list . "panel") | nindent 4 }}
 spec:
   # The data and keys volumes have one writer: never run two panels at once.
   replicas: 1
@@ -27,13 +27,13 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      {{- include "artex.selector" (list . "panel") | nindent 6 }}
+      {{- include "hermite.selector" (list . "panel") | nindent 6 }}
   template:
     metadata:
       labels:
-        {{- include "artex.labels" (list . "panel") | nindent 8 }}
+        {{- include "hermite.labels" (list . "panel") | nindent 8 }}
     spec:
-      {{- with include "artex.pullSecrets" . }}{{ . | nindent 6 }}{{ end }}
+      {{- with include "hermite.pullSecrets" . }}{{ . | nindent 6 }}{{ end }}
       serviceAccountName: {{ $full }}-panel
       automountServiceAccountToken: false
       enableServiceLinks: false
@@ -48,7 +48,7 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if include "artex.pinToNode" . }}
+      {{- if include "hermite.pinToNode" . }}
       # ReadWriteOnce sandbox volume: run on the runner's node.
       affinity:
         podAffinity:
@@ -56,7 +56,7 @@ spec:
             - topologyKey: kubernetes.io/hostname
               labelSelector:
                 matchLabels:
-                  {{- include "artex.selector" (list . "runner") | nindent 18 }}
+                  {{- include "hermite.selector" (list . "runner") | nindent 18 }}
       {{- else if .Values.panel.affinity }}
       affinity:
         {{- toYaml .Values.panel.affinity | nindent 8 }}
@@ -72,7 +72,7 @@ spec:
         # replaces a link there instead of writing through it, and chown -h
         # changes links, not what they point to.
         - name: volume-permissions
-          image: {{ include "artex.image" (list . .Values.images.artex) | quote }}
+          image: {{ include "hermite.image" (list . .Values.images.hermite) | quote }}
           imagePullPolicy: {{ .Values.images.pullPolicy }}
           command:
             - sh
@@ -108,8 +108,8 @@ spec:
             - name: skills
               mountPath: /skills
       containers:
-        - name: artex
-          image: {{ include "artex.image" (list . .Values.images.artex) | quote }}
+        - name: hermite
+          image: {{ include "hermite.image" (list . .Values.images.hermite) | quote }}
           imagePullPolicy: {{ .Values.images.pullPolicy }}
           # The recording proxy stays on loopback unless recordingProxy.enabled.
           args: ["-addr", ":8787", "-proxy", {{ ternary ":8788" "127.0.0.1:8788" .Values.panel.recordingProxy.enabled | quote }}]
@@ -209,13 +209,13 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: {{ include "artex.dataClaim" . }}
+            claimName: {{ include "hermite.dataClaim" . }}
         - name: keys
           persistentVolumeClaim:
-            claimName: {{ include "artex.keysClaim" . }}
+            claimName: {{ include "hermite.keysClaim" . }}
         - name: sandbox
           persistentVolumeClaim:
-            claimName: {{ include "artex.sandboxClaim" . }}
+            claimName: {{ include "hermite.sandboxClaim" . }}
         - name: tmp
           emptyDir:
             sizeLimit: 4Gi
@@ -228,11 +228,11 @@ kind: Service
 metadata:
   name: {{ $full }}-panel
   labels:
-    {{- include "artex.labels" (list . "panel") | nindent 4 }}
+    {{- include "hermite.labels" (list . "panel") | nindent 4 }}
 spec:
   type: {{ .Values.panel.service.type }}
   selector:
-    {{- include "artex.selector" (list . "panel") | nindent 4 }}
+    {{- include "hermite.selector" (list . "panel") | nindent 4 }}
   ports:
     - name: http
       port: {{ .Values.panel.service.port }}
@@ -250,7 +250,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: {{ $full }}-{{ $name }}
   labels:
-    {{- include "artex.labels" (list $ "panel") | nindent 4 }}
+    {{- include "hermite.labels" (list $ "panel") | nindent 4 }}
   annotations:
     helm.sh/resource-policy: keep
 spec:
@@ -270,7 +270,7 @@ kind: Ingress
 metadata:
   name: {{ $full }}
   labels:
-    {{- include "artex.labels" (list . "panel") | nindent 4 }}
+    {{- include "hermite.labels" (list . "panel") | nindent 4 }}
   {{- with .Values.ingress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

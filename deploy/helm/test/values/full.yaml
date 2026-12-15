@@ -4,10 +4,10 @@
 images:
   tag: "0.8.0"
   worker:
-    repository: registry.example.com:5000/artex-worker
+    repository: registry.example.com:5000/hermite-worker
     digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
   pullSecrets: [regcred]
-existingSecret: artex-secrets
+existingSecret: hermite-secrets
 panel:
   recordingProxy:
     enabled: true
@@ -50,7 +50,7 @@ networkPolicy:
 ingress:
   enabled: true
   className: nginx
-  host: artex.example.com
+  host: hermite.example.com
   tls:
-    - hosts: [artex.example.com]
-      secretName: artex-tls
+    - hosts: [hermite.example.com]
+      secretName: hermite-tls

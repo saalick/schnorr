@@ -67,12 +67,12 @@ func TestRotateSecretKeyAtomicallyReencryptsAndInvalidatesSessions(t *testing.T)
 	t.Cleanup(func() { _ = d.DeleteProxyPoolEntry(poolEntry.ID) })
 
 	// A live session of any user is revoked in the rotation transaction.
-	artex, err := d.GetUserByUsername("ARTEX")
-	if err != nil || artex == nil {
-		t.Fatalf("ARTEX user: %v, %v", artex, err)
+	hermite, err := d.GetUserByUsername("HERMITE")
+	if err != nil || hermite == nil {
+		t.Fatalf("HERMITE user: %v, %v", hermite, err)
 	}
 	sessID := fmt.Sprintf("rotate-session-%d", time.Now().UnixNano())
-	if _, err := d.CreateSession(sessID, artex.ID, time.Now().Add(time.Hour), "", ""); err != nil {
+	if _, err := d.CreateSession(sessID, hermite.ID, time.Now().Add(time.Hour), "", ""); err != nil {
 		t.Fatal(err)
 	}
 

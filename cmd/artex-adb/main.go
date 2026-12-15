@@ -1,6 +1,6 @@
-// Command artex-adb is the adb client shim installed as /usr/local/bin/adb in
+// Command hermite-adb is the adb client shim installed as /usr/local/bin/adb in
 // the sandboxed worker and REA MCP images. It starts the task-scoped
-// artex-adb-broker on loopback when needed, points ADB_SERVER_SOCKET at that
+// hermite-adb-broker on loopback when needed, points ADB_SERVER_SOCKET at that
 // broker, and executes the pinned real adb client. The worker never talks to
 // the configured ADB endpoint directly; the broker tunnels every connection
 // through the task's SOCKS5 egress proxy.
@@ -20,9 +20,9 @@ import (
 
 const (
 	brokerListen = "127.0.0.1:5037"
-	brokerBin    = "/usr/local/bin/artex-adb-broker"
-	realADBBin   = "/usr/local/lib/artex-adb/adb.real"
-	stateDir     = "/tmp/artex-adb"
+	brokerBin    = "/usr/local/bin/hermite-adb-broker"
+	realADBBin   = "/usr/local/lib/hermite-adb/adb.real"
+	stateDir     = "/tmp/hermite-adb"
 )
 
 func main() {

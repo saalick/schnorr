@@ -15,13 +15,13 @@ import (
 // packages are avoided when running `go test ./...`.
 func TestMain(m *testing.M) {
 	// The executor tests (execpriv_root_linux_test.go) start this binary as the bash
-	// shim and as the MCP drop shim, the way cmd/artex's main does.
+	// shim and as the MCP drop shim, the way cmd/hermite's main does.
 	RunExecShimIfRequested(os.Args)
 	// Norma keeps background-task output in os.TempDir()/norma. The tests get a temp
 	// directory of their own, so a session they start never writes the host's
 	// <temp>/norma. It is world-writable and sticky like /tmp: MkdirTemp makes it
 	// 0700, which the executor of the root tests could not traverse.
-	tmp, err := os.MkdirTemp("", "artex-test-tmp-")
+	tmp, err := os.MkdirTemp("", "hermite-test-tmp-")
 	if err != nil {
 		log.Fatalf("test temp directory: %v", err)
 	}

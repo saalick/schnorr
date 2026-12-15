@@ -48,7 +48,7 @@
       "additionalProperties": false,
       "properties": {
         "tag": { "$ref": "#/definitions/tag" },
-        "artex": { "$ref": "#/definitions/image" },
+        "hermite": { "$ref": "#/definitions/image" },
         "runner": { "$ref": "#/definitions/image" },
         "worker": { "$ref": "#/definitions/image" },
         "egressProxy": { "$ref": "#/definitions/image" },

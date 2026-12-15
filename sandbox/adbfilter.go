@@ -21,7 +21,7 @@ func relayADBFiltered(client net.Conn, clientBuf *bufio.Reader, upstream net.Con
 	_ = upstream.SetDeadline(deadline)
 
 	if !ValidADBSerial(serial) {
-		_ = ADBWriteFail(client, "artex-adb: HERMITE_ADB_SERIAL is not configured for this task")
+		_ = ADBWriteFail(client, "hermite-adb: HERMITE_ADB_SERIAL is not configured for this task")
 		return 0, true
 	}
 	req, err := ADBReadRequest(clientBuf)
@@ -33,7 +33,7 @@ func relayADBFiltered(client net.Conn, clientBuf *bufio.Reader, upstream net.Con
 
 	if reqSerial, tport, ok := ADBTransportSerial(s); ok {
 		if reqSerial != serial {
-			_ = ADBWriteFail(client, "artex-adb: device is not allowed for this task")
+			_ = ADBWriteFail(client, "hermite-adb: device is not allowed for this task")
 			return n, true
 		}
 		if err := ADBWriteRequest(upstream, req); err != nil {
@@ -63,7 +63,7 @@ func relayADBFiltered(client net.Conn, clientBuf *bufio.Reader, upstream net.Con
 			return n + m, !ok
 		}
 		if !ADBAllowedDeviceService(nextStr) {
-			_ = ADBWriteFail(client, "artex-adb: device service is not allowed for this task")
+			_ = ADBWriteFail(client, "hermite-adb: device service is not allowed for this task")
 			return n, true
 		}
 		if err := ADBWriteRequest(upstream, next); err != nil {
@@ -108,7 +108,7 @@ func relayADBFiltered(client net.Conn, clientBuf *bufio.Reader, upstream net.Con
 		_ = ADBWriteOK(client, nil)
 		return n, false
 	default:
-		_ = ADBWriteFail(client, "artex-adb: host request is not allowed for this task")
+		_ = ADBWriteFail(client, "hermite-adb: host request is not allowed for this task")
 		return n, true
 	}
 }

@@ -40,11 +40,11 @@ import (
 // token is refused, so a header a model controls cannot point the proxy at a
 // port of the panel; a request inside an intercepted tunnel is never read for
 // one, so the route of a connection cannot be changed once it is open.
-const CaptureMarkerUser = "artex-capture"
+const CaptureMarkerUser = "hermite-capture"
 
 // pinLegUser is the Proxy-Authorization user the recording proxy sends to its
 // own pinned leg; the password is the ticket of one PinUpstream call.
-const pinLegUser = "artex-pin"
+const pinLegUser = "hermite-pin"
 
 // pinAcceptWait bounds how long PinUpstream waits for the recording proxy to
 // accept the connection it pins.

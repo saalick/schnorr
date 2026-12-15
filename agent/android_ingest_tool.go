@@ -65,11 +65,11 @@ func androidIntentFilterHasData(f android.IntentFilter) bool {
 
 func androidNetworkConfigRisky(configs []android.NetworkSecurityConfig) bool {
 	for _, c := range configs {
-		if c.BaseCleartext != nil && *c.BaseCleartext {
+		if c.BaseClehermitet != nil && *c.BaseClehermitet {
 			return true
 		}
 		for _, d := range c.Domains {
-			if d.Cleartext != nil && *d.Cleartext {
+			if d.Clehermitet != nil && *d.Clehermitet {
 				return true
 			}
 		}
@@ -149,7 +149,7 @@ func androidSurfaceCells(s *android.Surface, pkg string, appAssetID int64, calle
 
 	riskyConfig := (s.App.Debuggable != nil && *s.App.Debuggable) ||
 		(s.App.AllowBackup != nil && *s.App.AllowBackup) ||
-		(s.App.UsesCleartext != nil && *s.App.UsesCleartext) ||
+		(s.App.UsesClehermitet != nil && *s.App.UsesClehermitet) ||
 		androidNetworkConfigRisky(s.NetworkSecurity)
 	if riskyConfig && !full() {
 		add(db.AndroidFrontierCell{
@@ -203,7 +203,7 @@ func androidQuotedJSON(v any) string {
 }
 
 // ingestAndroidSurface reads the JSON document produced by
-// artex-android-surface; it registers the app asset and declared-scope hosts,
+// hermite-android-surface; it registers the app asset and declared-scope hosts,
 // records SDK/out-of-scope hosts only as third_party_intel facts, and seeds
 // vector/device-required frontier candidates only when the app package is a
 // declared task scope root. It never adds task_scope rows or network scope.
@@ -211,7 +211,7 @@ func (t *ToolSet) ingestAndroidSurface() actool.CoreTool {
 	const name = "ingest_android_surface"
 	return actool.Build(actool.Spec{
 		Name: name,
-		Description: "Ingest the JSON output of artex-android-surface (-o android_surface.json) by path.\n" +
+		Description: "Ingest the JSON output of hermite-android-surface (-o android_surface.json) by path.\n" +
 			"path is relative to your working directory; a path outside it, a symlink or a non-regular file is refused.\n" +
 			"Registers the app asset, registers embedded hosts only when they are not third_party and fall inside a declared domain/IP root through insert_assets, and records every SDK/third-party or out-of-scope host as a third_party_intel fact (never an asset and never task_scope). " +
 			"Seeds frontier candidates with their entry vector and requires_device flag (exported components, deep links, provider authorities, risky app config, hardcoded-secret kinds) only when the app package is a declared app scope root and the task is in coverage mode; otherwise it returns frontier_skipped and adds no blocking cell. " +
@@ -219,7 +219,7 @@ func (t *ToolSet) ingestAndroidSurface() actool.CoreTool {
 			"Never paste secret values into notes: the surface document only carries redacted previews/hashes.\n" +
 			"Returns: {package, app_asset_id, exported_components, frontier_candidates, frontier_cells_added, ledger_entries_added, frontier_capped, frontier_skipped, app_in_declared_scope, coverage_mode, assets_written, asset_errors, hosts_in_scope, hosts_third_party_intel, hosts_out_of_scope_intel, intel_facts_written, intel_facts_existing, fact_errors}",
 		Schema: obj(map[string]any{
-			"path": str("path of the artex-android-surface JSON file, relative to your working directory"),
+			"path": str("path of the hermite-android-surface JSON file, relative to your working directory"),
 			"actor": map[string]any{
 				"type":        "string",
 				"maxLength":   db.MaxCoverageActor,
@@ -267,7 +267,7 @@ func (t *ToolSet) runIngestAndroidSurface(ctx context.Context, in json.RawMessag
 	}
 	var surf android.Surface
 	if err := json.Unmarshal(raw, &surf); err != nil {
-		return actool.Errorf("the file could not be read as an artex.android_surface.v1 document"), nil
+		return actool.Errorf("the file could not be read as an hermite.android_surface.v1 document"), nil
 	}
 	if surf.Schema != android.SchemaVersion {
 		return actool.Errorf(fmt.Sprintf("unsupported surface schema %q (want %s)", surf.Schema, android.SchemaVersion)), nil

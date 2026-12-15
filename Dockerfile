@@ -45,7 +45,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build \
     HERMITE_SKIP_FRONTEND=1 \
     HERMITE_SKIP_NPM_CI=1 \
     HERMITE_COMPRESS=0 \
-    HERMITE_OUTPUT=/out/artex \
+    HERMITE_OUTPUT=/out/hermite \
     HERMITE_BUILD_VERSION="${HERMITE_VERSION}" \
     HERMITE_REVISION="${HERMITE_REVISION}" \
     bash ./build.sh --target "${TARGETOS:-linux}/${TARGETARCH:-amd64}"
@@ -242,7 +242,7 @@ RUN set -eux; \
     wc -l /opt/wordlists/*.txt
 
 # bbot recursive recon orchestrator (#117): blacklanternsecurity/bbot, AGPL-3.0
-# (same license as ARTEX; standalone CLI dependency, not linked code). Own venv to
+# (same license as HERMITE; standalone CLI dependency, not linked code). Own venv to
 # isolate it from the image python, installed from a fully hashed lock
 # (requirements-bbot.lock, 60 packages, generated for CPython 3.12). Module
 # dependencies are preinstalled (--install-all-deps) so scans never need pip at
@@ -319,17 +319,17 @@ WORKDIR /app
 # programs that look their own user up refuse to start without an entry: ssh
 # exits with "No user exists for uid 10001". The home is the executor home the
 # server prepares under the data directory. A custom -exec-uid needs its own entry.
-RUN groupadd --gid 10001 artex-exec \
+RUN groupadd --gid 10001 hermite-exec \
     && useradd --uid 10001 --gid 10001 --no-create-home --home-dir /app/data/exec-home \
-       --shell /usr/sbin/nologin artex-exec
+       --shell /usr/sbin/nologin hermite-exec
 # Binary compiled from source in the build stage above.
-COPY --from=build /out/artex /app/artex
+COPY --from=build /out/hermite /app/hermite
 # Daemon startup script: relaunches the process after a crash and forwards SIGTERM
-# to artex — docker stop only signals PID 1; without forwarding, artex never receives it,
+# to hermite — docker stop only signals PID 1; without forwarding, hermite never receives it,
 # cannot shut down gracefully, and is hard-killed by SIGKILL after 10 seconds.
 COPY start.sh /app/start.sh
 RUN chmod 0711 /app \
-    && chmod +x /app/artex /app/start.sh \
+    && chmod +x /app/hermite /app/start.sh \
     && mkdir -p -m 0700 /app/keys \
     && chmod 0711 /root
 # No setuid or setgid programs (su, passwd, mount, bbot's chrome_sandbox, ...): an
@@ -341,7 +341,7 @@ COPY skills/ /app/skills/
 # revision changes on each commit, so declaring it earlier rebuilt the whole stage.
 ARG HERMITE_VERSION=dev
 ARG HERMITE_REVISION=
-LABEL org.opencontainers.image.title="ARTEX" \
+LABEL org.opencontainers.image.title="HERMITE" \
       org.opencontainers.image.version="${HERMITE_VERSION}" \
       org.opencontainers.image.revision="${HERMITE_REVISION}"
 # persistence points: data/ (traffic index, task files, transcripts) and keys/ (jwt.key, secret.key, via HERMITE_JWT_KEY_DIR)

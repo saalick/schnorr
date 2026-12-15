@@ -93,14 +93,14 @@ func TestCheckIsolationReportsEachExposure(t *testing.T) {
 		UID: 10001, GID: 10001, ServerPID: os.Getpid(),
 		Unreadable: []string{secret, filepath.Join(dir, "absent.key")},
 		Unwritable: []string{dir},
-		DB:         []isolationProbeDB{{Host: host, Port: port, User: "artex", Database: "artex"}},
+		DB:         []isolationProbeDB{{Host: host, Port: port, User: "hermite", Database: "hermite"}},
 	})
 	for _, want := range []string{
 		"not the executor uid 10001",
 		"Bash opened " + secret + " for reading (mode=-rw-------",
 		"Bash can create files in " + dir,
 		"HERMITE_ISOLATION_CANARY reached Bash",
-		`database session as "artex"`,
+		`database session as "hermite"`,
 	} {
 		if !hasFailure(failures, want) {
 			t.Errorf("no failure %q in %q", want, failures)
@@ -142,7 +142,7 @@ func TestConnectWithoutPasswordRefused(t *testing.T) {
 	}
 	port := uint16(ln.Addr().(*net.TCPAddr).Port)
 	ln.Close() // nothing listens there now
-	if err := connectWithoutPassword(&isolationProbeDB{Host: "127.0.0.1", Port: port, User: "artex", Database: "artex"}); err == nil {
+	if err := connectWithoutPassword(&isolationProbeDB{Host: "127.0.0.1", Port: port, User: "hermite", Database: "hermite"}); err == nil {
 		t.Fatal("no database listening, yet a session opened")
 	}
 }
@@ -177,15 +177,15 @@ func TestIsolationSpecUsesTheDSNHosts(t *testing.T) {
 		dsn  string
 		want string
 	}{
-		{"postgres://artex:pw@db.internal:6543/artex?sslmode=disable", "db.internal:6543"},
-		{"postgres://artex:pw@db1.internal:6543,db2.internal:6544/artex?sslmode=prefer", "db1.internal:6543 db2.internal:6544"},
-		{"host=10.20.30.40 port=5433 user=artex password=pw dbname=artex", "10.20.30.40:5433"},
-		{"host=/var/run/postgresql user=artex dbname=artex", "/var/run/postgresql:5432"},
+		{"postgres://hermite:pw@db.internal:6543/hermite?sslmode=disable", "db.internal:6543"},
+		{"postgres://hermite:pw@db1.internal:6543,db2.internal:6544/hermite?sslmode=prefer", "db1.internal:6543 db2.internal:6544"},
+		{"host=10.20.30.40 port=5433 user=hermite password=pw dbname=hermite", "10.20.30.40:5433"},
+		{"host=/var/run/postgresql user=hermite dbname=hermite", "/var/run/postgresql:5432"},
 	} {
 		var got []string
 		for _, db := range isolationSpec(p, IsolationTargets{DSN: c.dsn}).DB {
 			got = append(got, fmt.Sprintf("%s:%d", db.Host, db.Port))
-			if db.User != "artex" || db.Database != "artex" {
+			if db.User != "hermite" || db.Database != "hermite" {
 				t.Errorf("%s: user %q database %q", c.dsn, db.User, db.Database)
 			}
 		}
@@ -280,7 +280,7 @@ func TestSkillTreeFailures(t *testing.T) {
 func TestIsolationSpecHasNoPassword(t *testing.T) {
 	spec := isolationSpec(ExecPrivilege{Enabled: true, UID: 10001, GID: 10002}, IsolationTargets{
 		DataDir: "/app/data", KeyDir: "/app/keys", ConfigPath: "/app/config.json",
-		DSN: "postgres://artex:s3cr3t-pw@postgres:5432/artex?sslmode=disable",
+		DSN: "postgres://hermite:s3cr3t-pw@postgres:5432/hermite?sslmode=disable",
 	})
 	for _, want := range []string{"/app/keys", "/app/keys/jwt.key", "/app/keys/secret.key", "/app/config.json", "/app/data/traffic/_ca/mitmproxy-ca.pem",
 		"/app/data/traffic/_index", "/app/data/traffic/_index/index.sqlite"} {
@@ -292,7 +292,7 @@ func TestIsolationSpecHasNoPassword(t *testing.T) {
 			t.Errorf("%s missing from the unreadable files %v", want, spec.Unreadable)
 		}
 	}
-	if len(spec.DB) != 1 || spec.DB[0].Host != "postgres" || spec.DB[0].Port != 5432 || spec.DB[0].User != "artex" || spec.DB[0].Database != "artex" {
+	if len(spec.DB) != 1 || spec.DB[0].Host != "postgres" || spec.DB[0].Port != 5432 || spec.DB[0].User != "hermite" || spec.DB[0].Database != "hermite" {
 		t.Fatalf("db = %+v", spec.DB)
 	}
 	if spec.UID != 10001 || spec.GID != 10002 || spec.ServerPID != os.Getpid() {

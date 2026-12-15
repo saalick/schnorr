@@ -33,14 +33,14 @@ const (
 	BackendDocker     = "docker"
 	BackendKubernetes = "kubernetes"
 
-	DefaultRunnerURL     = "http://artex-runner:8789"
+	DefaultRunnerURL     = "http://hermite-runner:8789"
 	DefaultRunnerAddr    = ":8789"
-	DefaultWorkerImage   = "artex-worker:local"
-	DefaultProxyImage    = "artex-egress-proxy:local"
+	DefaultWorkerImage   = "hermite-worker:local"
+	DefaultProxyImage    = "hermite-egress-proxy:local"
 	DefaultWorkspaceRoot = "/app/data/tasks"
 	DefaultAuditRoot     = "/app/data/egress-audit"
 	DefaultKeysRoot      = "/app/keys"
-	DefaultTaskNetPrefix = "artex-task-"
+	DefaultTaskNetPrefix = "hermite-task-"
 	DefaultEgressNet     = "egress-net"
 
 	DefaultProxyPort = 3128
@@ -65,9 +65,9 @@ const (
 	DefaultCaptureDirectPort = 3129
 	// CaptureMarkerUser is the Proxy-Authorization user the egress proxy sends
 	// to the recording proxy; the password is "<direct leg port>:<token>".
-	CaptureMarkerUser = "artex-capture"
+	CaptureMarkerUser = "hermite-capture"
 	// WorkerCaptureDir holds the recording proxy CA in the worker (read-only).
-	WorkerCaptureDir = "/etc/artex-capture"
+	WorkerCaptureDir = "/etc/hermite-capture"
 	// MaxCaptureCAPEMBytes bounds ExecCapture.CACertPEM.
 	MaxCaptureCAPEMBytes = 16 << 10
 	// MaxCaptureTokenBytes bounds ExecCapture.Token.
@@ -89,19 +89,19 @@ const (
 	// (128 KiB) with E2BIG, which would keep the proxy from starting.
 	MaxDenyEnvBytes = 120 << 10
 
-	LabelTask      = "artex.task"
-	LabelComponent = "artex.component"
-	LabelManagedBy = "artex.managed_by"
+	LabelTask      = "hermite.task"
+	LabelComponent = "hermite.component"
+	LabelManagedBy = "hermite.managed_by"
 
 	ComponentWorker = "worker"
 	ComponentProxy  = "egress-proxy"
-	ManagedByRunner = "artex-runner"
+	ManagedByRunner = "hermite-runner"
 
 	WorkerUID = 10001
 	WorkerGID = 10001
 
 	// WorkerPycachePrefix is prebuilt by Dockerfile.worker on the read-only rootfs.
-	WorkerPycachePrefix = "/usr/local/lib/artex-pycache"
+	WorkerPycachePrefix = "/usr/local/lib/hermite-pycache"
 
 	// WorkerExtraBindRoot is the dedicated, root-owned, read-only container
 	// prefix under which operator-configured extra bind mounts may land. Keeping
@@ -113,7 +113,7 @@ const (
 
 // ProxyName is the Docker container name of a task's egress proxy. The worker
 // reaches it by that name through HTTP_PROXY and ALL_PROXY.
-func ProxyName(taskID string) string { return "artex-egress-" + taskID }
+func ProxyName(taskID string) string { return "hermite-egress-" + taskID }
 
 // Typed client / runner errors.
 var (

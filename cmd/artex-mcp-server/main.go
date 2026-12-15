@@ -1,7 +1,7 @@
-// Command artex-mcp-server exposes a running ARTEX instance over the Model
+// Command hermite-mcp-server exposes a running HERMITE instance over the Model
 // Context Protocol (MCP) JSON-RPC 2.0 stdio transport so external MCP clients
 // and IDEs can inspect tasks, coverage, findings, and reports or launch tasks
-// and finding retests through ARTEX's authenticated HTTP API.
+// and finding retests through HERMITE's authenticated HTTP API.
 package main
 
 import (
@@ -24,7 +24,7 @@ import (
 
 const (
 	protocolVersion  = "2024-11-05"
-	serverName       = "artex-mcp-server"
+	serverName       = "hermite-mcp-server"
 	serverVersion    = "0.1.0"
 	maxRPCRequest    = 1 << 20 // 1 MiB
 	maxHTTPBodyBytes = 512 << 10
@@ -101,14 +101,14 @@ func (c *apiClient) do(ctx context.Context, method, path string, body any) (stri
 		truncated = true
 	}
 	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
-		return "", fmt.Errorf("ARTEX server returned redirect HTTP %d (redirects are refused to protect credentials)", resp.StatusCode)
+		return "", fmt.Errorf("HERMITE server returned redirect HTTP %d (redirects are refused to protect credentials)", resp.StatusCode)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		snippet := strings.TrimSpace(c.sanitizeErr(string(raw)))
 		if len(snippet) > 512 {
 			snippet = snippet[:512] + "..."
 		}
-		return "", fmt.Errorf("ARTEX API HTTP %d: %s", resp.StatusCode, snippet)
+		return "", fmt.Errorf("HERMITE API HTTP %d: %s", resp.StatusCode, snippet)
 	}
 	out := string(raw)
 	if truncated {
@@ -177,26 +177,26 @@ func newMCPServer(client *apiClient) *mcpServer {
 		client: client,
 		tools: []mcpTool{
 			{
-				Name:        "artex_health",
-				Description: "Check ARTEX server health, version, and build commit.",
+				Name:        "hermite_health",
+				Description: "Check HERMITE server health, version, and build commit.",
 				InputSchema: obj(map[string]any{}),
 				Annotations: ro,
 			},
 			{
-				Name:        "artex_list_tasks",
-				Description: "List ARTEX penetration testing tasks and the active task ID.",
+				Name:        "hermite_list_tasks",
+				Description: "List HERMITE penetration testing tasks and the active task ID.",
 				InputSchema: obj(map[string]any{}),
 				Annotations: ro,
 			},
 			{
-				Name:        "artex_get_task",
-				Description: "Get detailed metadata and status for a single ARTEX task.",
+				Name:        "hermite_get_task",
+				Description: "Get detailed metadata and status for a single HERMITE task.",
 				InputSchema: obj(map[string]any{"task_id": str("numeric task ID")}, "task_id"),
 				Annotations: ro,
 			},
 			{
-				Name:        "artex_create_task",
-				Description: "Create a new ARTEX task with a target description, goal, and optional task_mode ('goal' or 'coverage') and coverage_profile ('web_api', 'auth_access', 'recon_surface').",
+				Name:        "hermite_create_task",
+				Description: "Create a new HERMITE task with a target description, goal, and optional task_mode ('goal' or 'coverage') and coverage_profile ('web_api', 'auth_access', 'recon_surface').",
 				InputSchema: obj(map[string]any{
 					"name":             str("optional display name for the task"),
 					"description":      str("target scope, context, and instructions"),
@@ -207,19 +207,19 @@ func newMCPServer(client *apiClient) *mcpServer {
 				Annotations: wr,
 			},
 			{
-				Name:        "artex_list_findings",
+				Name:        "hermite_list_findings",
 				Description: "List vulnerability findings, optionally filtered to a single task_id.",
 				InputSchema: obj(map[string]any{"task_id": str("optional numeric task ID filter")}),
 				Annotations: ro,
 			},
 			{
-				Name:        "artex_get_task_coverage",
+				Name:        "hermite_get_task_coverage",
 				Description: "Get asset test coverage and coverage gaps for a task.",
 				InputSchema: obj(map[string]any{"task_id": str("numeric task ID")}, "task_id"),
 				Annotations: ro,
 			},
 			{
-				Name:        "artex_get_task_frontier",
+				Name:        "hermite_get_task_frontier",
 				Description: "Get the Active-SLAM coverage frontier report for a coverage-mode task.",
 				InputSchema: obj(map[string]any{
 					"task_id": str("numeric task ID"),
@@ -228,19 +228,19 @@ func newMCPServer(client *apiClient) *mcpServer {
 				Annotations: ro,
 			},
 			{
-				Name:        "artex_get_task_egress",
+				Name:        "hermite_get_task_egress",
 				Description: "Get the applied sandbox egress allowlist and recent proxy decisions for a task.",
 				InputSchema: obj(map[string]any{"task_id": str("numeric task ID")}, "task_id"),
 				Annotations: ro,
 			},
 			{
-				Name:        "artex_get_task_report",
+				Name:        "hermite_get_task_report",
 				Description: "Get the structured vulnerability report for a task.",
 				InputSchema: obj(map[string]any{"task_id": str("numeric task ID")}, "task_id"),
 				Annotations: ro,
 			},
 			{
-				Name:        "artex_start_finding_retest",
+				Name:        "hermite_start_finding_retest",
 				Description: "Start an independent vulnerability retest session for a finding.",
 				InputSchema: obj(map[string]any{
 					"finding_id": str("numeric standalone finding ID"),
@@ -266,11 +266,11 @@ func (s *mcpServer) callTool(ctx context.Context, name string, rawArgs json.RawM
 		rawArgs = json.RawMessage(`{}`)
 	}
 	switch name {
-	case "artex_health":
+	case "hermite_health":
 		return s.client.do(ctx, http.MethodGet, "/api/health", nil)
-	case "artex_list_tasks":
+	case "hermite_list_tasks":
 		return s.client.do(ctx, http.MethodGet, "/api/tasks", nil)
-	case "artex_get_task":
+	case "hermite_get_task":
 		var a struct {
 			TaskID string `json:"task_id"`
 		}
@@ -282,7 +282,7 @@ func (s *mcpServer) callTool(ctx context.Context, name string, rawArgs json.RawM
 			return "", err
 		}
 		return s.client.do(ctx, http.MethodGet, "/api/tasks/"+id, nil)
-	case "artex_create_task":
+	case "hermite_create_task":
 		var a struct {
 			Name            string `json:"name"`
 			Description     string `json:"description"`
@@ -308,7 +308,7 @@ func (s *mcpServer) callTool(ctx context.Context, name string, rawArgs json.RawM
 			payload["coverage_profile"] = p
 		}
 		return s.client.do(ctx, http.MethodPost, "/api/tasks", payload)
-	case "artex_list_findings":
+	case "hermite_list_findings":
 		var a struct {
 			TaskID string `json:"task_id"`
 		}
@@ -324,7 +324,7 @@ func (s *mcpServer) callTool(ctx context.Context, name string, rawArgs json.RawM
 			path += "?task=" + url.QueryEscape(id)
 		}
 		return s.client.do(ctx, http.MethodGet, path, nil)
-	case "artex_get_task_coverage":
+	case "hermite_get_task_coverage":
 		var a struct {
 			TaskID string `json:"task_id"`
 		}
@@ -336,7 +336,7 @@ func (s *mcpServer) callTool(ctx context.Context, name string, rawArgs json.RawM
 			return "", err
 		}
 		return s.client.do(ctx, http.MethodGet, "/api/tasks/"+id+"/coverage", nil)
-	case "artex_get_task_frontier":
+	case "hermite_get_task_frontier":
 		var a struct {
 			TaskID string `json:"task_id"`
 			Limit  int    `json:"limit"`
@@ -356,7 +356,7 @@ func (s *mcpServer) callTool(ctx context.Context, name string, rawArgs json.RawM
 			path += "?limit=" + strconv.Itoa(a.Limit)
 		}
 		return s.client.do(ctx, http.MethodGet, path, nil)
-	case "artex_get_task_egress":
+	case "hermite_get_task_egress":
 		var a struct {
 			TaskID string `json:"task_id"`
 		}
@@ -368,7 +368,7 @@ func (s *mcpServer) callTool(ctx context.Context, name string, rawArgs json.RawM
 			return "", err
 		}
 		return s.client.do(ctx, http.MethodGet, "/api/tasks/"+id+"/egress", nil)
-	case "artex_get_task_report":
+	case "hermite_get_task_report":
 		var a struct {
 			TaskID string `json:"task_id"`
 		}
@@ -380,7 +380,7 @@ func (s *mcpServer) callTool(ctx context.Context, name string, rawArgs json.RawM
 			return "", err
 		}
 		return s.client.do(ctx, http.MethodGet, "/api/report?task="+url.QueryEscape(id), nil)
-	case "artex_start_finding_retest":
+	case "hermite_start_finding_retest":
 		var a struct {
 			FindingID string `json:"finding_id"`
 			Notes     string `json:"notes"`

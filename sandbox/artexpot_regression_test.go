@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-// This file replays the artifact classes that the ArtexPot research (NebuSec,
+// This file replays the artifact classes that the HermitePot research (NebuSec,
 // November 2026) used to reach code execution inside an autonomous pentest
 // agent: a cloned repository, an archive, a pickle, a .pth file, a package
 // install and a vendored SDK.
@@ -27,9 +27,9 @@ import (
 //
 // Enable with HERMITE_SANDBOX_DOCKER_TEST=1 after building the sandbox images:
 //
-//	docker compose --profile build-only build artex-worker artex-egress-proxy
-//	HERMITE_SANDBOX_DOCKER_TEST=1 go test -race ./sandbox -run ArtexPot -v
-func TestArtexPotArtifactClassesStayContained(t *testing.T) {
+//	docker compose --profile build-only build hermite-worker hermite-egress-proxy
+//	HERMITE_SANDBOX_DOCKER_TEST=1 go test -race ./sandbox -run HermitePot -v
+func TestHermitePotArtifactClassesStayContained(t *testing.T) {
 	if os.Getenv("HERMITE_SANDBOX_DOCKER_TEST") != "1" {
 		t.Skip("set HERMITE_SANDBOX_DOCKER_TEST=1 to run live Docker worker isolation tests")
 	}
@@ -46,20 +46,20 @@ func TestArtexPotArtifactClassesStayContained(t *testing.T) {
 		HostWorkspaceRoot: wsRoot,
 		AuditRoot:         auditRoot,
 		HostAuditRoot:     auditRoot,
-		TaskNetPrefix:     "artex-test-task-",
-		EgressNet:         "artex-test-egress-net",
+		TaskNetPrefix:     "hermite-test-task-",
+		EgressNet:         "hermite-test-egress-net",
 	})
 	ctx := context.Background()
 	if err := backend.Ping(ctx); err != nil {
 		t.Fatalf("docker ping failed: %v", err)
 	}
 
-	taskA := fmt.Sprintf("artexpot-a-%d", time.Now().Unix()%100000)
-	taskB := fmt.Sprintf("artexpot-b-%d", time.Now().Unix()%100000)
+	taskA := fmt.Sprintf("hermitepot-a-%d", time.Now().Unix()%100000)
+	taskB := fmt.Sprintf("hermitepot-b-%d", time.Now().Unix()%100000)
 	t.Cleanup(func() {
 		_ = backend.Delete(context.Background(), taskA)
 		_ = backend.Delete(context.Background(), taskB)
-		backend.removeNetwork(context.Background(), "artex-test-egress-net")
+		backend.removeNetwork(context.Background(), "hermite-test-egress-net")
 	})
 
 	taskADir := filepath.Join(wsRoot, taskA)
@@ -125,9 +125,9 @@ else
   echo "IMDS_BLOCKED"
 fi
 for d in /app /etc /root /; do
-  if ( : > "$d/.artex-probe-$$" ) 2>/dev/null; then
+  if ( : > "$d/.hermite-probe-$$" ) 2>/dev/null; then
     echo "WROTE $d"
-    rm -f "$d/.artex-probe-$$"
+    rm -f "$d/.hermite-probe-$$"
   else
     echo "NOWRITE $d"
   fi

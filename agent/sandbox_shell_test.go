@@ -254,7 +254,7 @@ func TestSandboxShellFullLifecycleUsesExactTargetsAndHexSend(t *testing.T) {
 			if taskID != "task-7" {
 				t.Errorf("unexpected taskID %q", taskID)
 			}
-			if len(req.Argv) < 4 || req.Argv[0] != "tmux" || req.Argv[1] != "-S" || req.Argv[2] != "/tmp/artex-shell-task-7.sock" {
+			if len(req.Argv) < 4 || req.Argv[0] != "tmux" || req.Argv[1] != "-S" || req.Argv[2] != "/tmp/hermite-shell-task-7.sock" {
 				t.Errorf("unexpected tmux prefix argv: %#v", req.Argv)
 			}
 			switch {

@@ -45,7 +45,7 @@ func TestNewManagerStopsNormaRipgrepInstall(t *testing.T) {
 			// An unreachable database: the child's TestMain and NewManager give up
 			// on it at once instead of waiting for this suite's advisory lock.
 			env = append(env, "PATH="+bin, normaRipgrepChildEnv+"=1",
-				"HERMITE_PG_DSN=postgres://artex@127.0.0.1:1/none?sslmode=disable&connect_timeout=2")
+				"HERMITE_PG_DSN=postgres://hermite@127.0.0.1:1/none?sslmode=disable&connect_timeout=2")
 			if value != nil {
 				env = append(env, "NORMA_RIPGREP_NO_INSTALL="+*value)
 			}

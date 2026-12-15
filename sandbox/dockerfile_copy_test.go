@@ -22,10 +22,10 @@ func TestSandboxDockerfilesCopyEveryModulePackageTheyBuild(t *testing.T) {
 		dockerfile string
 		roots      []string
 	}{
-		{"Dockerfile.runner", []string{"cmd/artex-runner"}},
-		{"Dockerfile.egress-proxy", []string{"cmd/artex-egress-proxy"}},
-		{"Dockerfile.worker", []string{"cmd/artex-exec-wrap", "cmd/artex-nmap", "cmd/artex-adb-relay", "cmd/artex-adb-broker", "cmd/artex-adb", "cmd/artex-android-surface"}},
-		{"Dockerfile.mcp-rea", []string{"cmd/artex-mcp-bridge", "cmd/artex-exec-wrap", "cmd/artex-adb-broker", "cmd/artex-adb"}},
+		{"Dockerfile.runner", []string{"cmd/hermite-runner"}},
+		{"Dockerfile.egress-proxy", []string{"cmd/hermite-egress-proxy"}},
+		{"Dockerfile.worker", []string{"cmd/hermite-exec-wrap", "cmd/hermite-nmap", "cmd/hermite-adb-relay", "cmd/hermite-adb-broker", "cmd/hermite-adb", "cmd/hermite-android-surface"}},
+		{"Dockerfile.mcp-rea", []string{"cmd/hermite-mcp-bridge", "cmd/hermite-exec-wrap", "cmd/hermite-adb-broker", "cmd/hermite-adb"}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.dockerfile, func(t *testing.T) {

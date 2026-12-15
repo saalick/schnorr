@@ -77,11 +77,11 @@ set +e
 PATH="$TMP/bin:$PATH" IPTABLES_BIN="$TMP/bin/iptables" IP6TABLES_BIN="$TMP/bin/ip6tables" \
   DNSMASQ_STARTED_FILE="$TMP/started" \
   EGRESS_MODE=enforce HERMITE_SUBNET=172.31.250.0/24 HERMITE_GATEWAY=172.31.250.1 \
-  HERMITE_SUBNET6=fd00:artex::/64 \
+  HERMITE_SUBNET6=fd00:hermite::/64 \
   bash "$TMP/entrypoint_test.sh" >/tmp/eg418_t1.log 2>&1
 set -e
 test -f "$TMP/started" || { echo "FAIL: dnsmasq did not start"; cat /tmp/eg418_t1.log; exit 1; }
-if ! grep -q -- "-s fd00:artex::/64 .* -j DROP" "$IP6_STATE"; then
+if ! grep -q -- "-s fd00:hermite::/64 .* -j DROP" "$IP6_STATE"; then
   echo "FAIL: IPv6 DROP rule was deleted by remove_bootstrap_deny! Active ip6tables rules:"
   cat "$IP6_STATE"
   exit 1
@@ -94,7 +94,7 @@ set +e
 PATH="$TMP/bin:$PATH" IPTABLES_BIN="$TMP/bin/iptables" IP6TABLES_BIN="$TMP/bin/ip6tables" \
   FAIL_DNSMASQ_TEST=1 DNSMASQ_STARTED_FILE="$TMP/started2" \
   EGRESS_MODE=enforce HERMITE_SUBNET=172.31.250.0/24 HERMITE_GATEWAY=172.31.250.1 \
-  HERMITE_SUBNET6=fd00:artex::/64 \
+  HERMITE_SUBNET6=fd00:hermite::/64 \
   bash "$TMP/entrypoint_test.sh" >/tmp/eg418_t2.log 2>&1
 rc=$?
 set -e
@@ -102,7 +102,7 @@ if [ "$rc" -eq 0 ]; then
   echo "FAIL: entrypoint exited 0 when dnsmasq --test failed"
   exit 1
 fi
-if ! grep -q "artex-egress-bootstrap-deny" "$IP6_STATE"; then
+if ! grep -q "hermite-egress-bootstrap-deny" "$IP6_STATE"; then
   echo "FAIL: bootstrap-deny was already removed before dnsmasq --test failed"
   exit 1
 fi
@@ -122,7 +122,7 @@ set +e
 PATH="$TMP/bin:$PATH" IPTABLES_BIN="$TMP/bin/iptables" IP6TABLES_BIN="$TMP/bin/ip6tables" \
   DNSMASQ_STARTED_FILE="$TMP/started4" \
   EGRESS_MODE="" HERMITE_SUBNET=172.31.250.0/24 HERMITE_GATEWAY=172.31.250.1 \
-  HERMITE_SUBNET6=fd00:artex::/64 \
+  HERMITE_SUBNET6=fd00:hermite::/64 \
   bash "$TMP/entrypoint_test.sh" >"$TMP/t4.log" 2>&1
 set -e
 if ! grep -q "defaulting to EGRESS_MODE=enforce" "$TMP/t4.log"; then

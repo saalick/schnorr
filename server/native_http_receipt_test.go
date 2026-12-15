@@ -113,7 +113,7 @@ func TestNativeHTTPReceiptRealSends(t *testing.T) {
 			t.Fatalf("task %s: result %s, error %v, activities %+v", id, result.Flatten(), err, activities)
 		}
 		head := takeHeader()
-		if head.Get("User-Agent") != expectedUA || head.Get("X-Request-ID") != "" || head.Get("Proxy-Artex-Assessment") != "" {
+		if head.Get("User-Agent") != expectedUA || head.Get("X-Request-ID") != "" || head.Get("Proxy-Hermite-Assessment") != "" {
 			t.Fatalf("unexpected receiver headers %v (independent client %v)", head, externalHeader)
 		}
 		a := activities[0]

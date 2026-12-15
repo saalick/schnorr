@@ -1,4 +1,4 @@
-# ARTEX on Kubernetes: the panel, PostgreSQL and artex-runner with the
+# HERMITE on Kubernetes: the panel, PostgreSQL and hermite-runner with the
 # Kubernetes sandbox backend (HERMITE_RUNNER_BACKEND=kubernetes). Every agent
 # command runs in a per-task worker pod behind its own egress-proxy pod. Needs
 # Kubernetes 1.31+ and a CNI that enforces NetworkPolicy. The release
@@ -22,24 +22,24 @@ images:
   # have no Kubernetes backend. A tag or digest per image overrides it.
   tag: ""
   # Panel (web UI, API and agent engine).
-  artex:
-    repository: ghcr.io/baarai/artex
+  hermite:
+    repository: ghcr.io/baarai/hermite
     tag: ""
     # sha256:... pulls the image by digest instead of tag.
     digest: ""
   # Sandbox runner: creates the task pods through the Kubernetes API.
   runner:
-    repository: ghcr.io/baarai/artex-runner
+    repository: ghcr.io/baarai/hermite-runner
     tag: ""
     digest: ""
   # Task worker and egress proxy. The runner creates task pods with exactly
   # these references, and the admission policies admit no other image.
   worker:
-    repository: ghcr.io/baarai/artex-worker
+    repository: ghcr.io/baarai/hermite-worker
     tag: ""
     digest: ""
   egressProxy:
-    repository: ghcr.io/baarai/artex-egress-proxy
+    repository: ghcr.io/baarai/hermite-egress-proxy
     tag: ""
     digest: ""
   pullPolicy: IfNotPresent
@@ -167,8 +167,8 @@ postgres:
   image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
   # Separate from images.pullPolicy, which may be Never for side-loaded images.
   pullPolicy: IfNotPresent
-  user: artex
-  database: artex
+  user: hermite
+  database: hermite
   # Fixed after install (StatefulSet volume claim template).
   storage:
     size: 10Gi
@@ -217,5 +217,5 @@ ingress:
   enabled: false
   className: ""
   annotations: {}
-  host: artex.example.com
+  host: hermite.example.com
   tls: []

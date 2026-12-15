@@ -1,4 +1,4 @@
-// Command artex runs the ARTEX backend: the dual PostgreSQL graph stores,
+// Command hermite runs the HERMITE backend: the dual PostgreSQL graph stores,
 // the event-driven exploration engine, and the JSON HTTP API consumed by the
 // shadcn/ui frontend.
 package main
@@ -320,9 +320,9 @@ func run() int {
 		h, herr := sandboxClient.Health(hctx)
 		hcancel()
 		if herr != nil || !h.OK || !h.Docker {
-			slog.Warn("[sandbox] HERMITE_SANDBOX=required: runner is currently unavailable; tasks will be refused until artex-runner is healthy", "runner_url", sandboxCfg.RunnerURL, "err", herr)
+			slog.Warn("[sandbox] HERMITE_SANDBOX=required: runner is currently unavailable; tasks will be refused until hermite-runner is healthy", "runner_url", sandboxCfg.RunnerURL, "err", herr)
 		} else {
-			slog.Info("[sandbox] HERMITE_SANDBOX=required: connected to artex-runner", "runner_url", sandboxCfg.RunnerURL, "workers", h.Workers, "version", h.Version)
+			slog.Info("[sandbox] HERMITE_SANDBOX=required: connected to hermite-runner", "runner_url", sandboxCfg.RunnerURL, "workers", h.Workers, "version", h.Version)
 		}
 	} else {
 		server.LogSandboxOffBanner()
@@ -341,7 +341,7 @@ func run() int {
 	}
 
 	go func() {
-		slog.Info("ARTEX backend listening", "version", version, "addr", *addr, "data", *dataDir, "workers", mgr.Workers())
+		slog.Info("HERMITE backend listening", "version", version, "addr", *addr, "data", *dataDir, "workers", mgr.Workers())
 		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("serve: %v", err)
 		}

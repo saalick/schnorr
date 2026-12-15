@@ -228,7 +228,7 @@ func sandboxCapture(ex *SandboxExecutor) *sandbox.ExecCapture {
 }
 
 // sandboxBashTool wraps the SDK Bash tool so all Bash invocations route through
-// artex-runner when HERMITE_SANDBOX=required (CONTRACT.md §§3, 6).
+// hermite-runner when HERMITE_SANDBOX=required (CONTRACT.md §§3, 6).
 type sandboxBashTool struct {
 	actool.CoreTool
 }

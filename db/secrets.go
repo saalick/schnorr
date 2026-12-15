@@ -24,12 +24,12 @@ import (
 // Secrets at rest: AES-256-GCM, a random nonce per value, AAD "<table>.<column>"
 // ("settings.<key>" for the secret settings).
 // TEXT stores "enc:v1:<base64(nonce||ciphertext)>"; JSONB stores
-// {"__artex_enc":"enc:v1:..."} over the canonical JSON. Empty values stay empty.
+// {"__hermite_enc":"enc:v1:..."} over the canonical JSON. Empty values stay empty.
 // A value that fails to decrypt is an error, never returned as-is.
 
 const (
 	secretPrefix  = "enc:v1:"
-	sealedJSONKey = "__artex_enc"
+	sealedJSONKey = "__hermite_enc"
 	secretKeyEnv  = "HERMITE_SECRET_KEY"
 	secretKeyFile = "secret.key"
 )
@@ -136,7 +136,7 @@ var activeSecretBox atomic.Pointer[secretBox]
 
 // trafficTraceDomain separates the rewrite-trace fingerprint key from the
 // secret key it is derived from.
-const trafficTraceDomain = "artex-traffic-trace"
+const trafficTraceDomain = "hermite-traffic-trace"
 
 var trafficTraceKey atomic.Pointer[[]byte]
 
@@ -192,7 +192,7 @@ func (b *secretBox) decrypt(aad, v string) (string, error) {
 	return string(plain), nil
 }
 
-// sealedJSON returns the ciphertext of a {"__artex_enc":"enc:v1:..."} envelope.
+// sealedJSON returns the ciphertext of a {"__hermite_enc":"enc:v1:..."} envelope.
 func sealedJSON(raw string) (string, bool) {
 	if !strings.Contains(raw, `"`+sealedJSONKey+`"`) {
 		return "", false

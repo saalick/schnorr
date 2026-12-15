@@ -1,6 +1,6 @@
-// artex-evidence-verify checks a findings Markdown ZIP (md-zip export) offline.
+// hermite-evidence-verify checks a findings Markdown ZIP (md-zip export) offline.
 //
-// It needs only the ZIP: no database, no running ARTEX, no credentials and no
+// It needs only the ZIP: no database, no running HERMITE, no credentials and no
 // network. It reads the archive in place and never extracts it.
 //
 // Exit status:
@@ -29,7 +29,7 @@ func main() {
 
 func run(args []string, stdout, stderr io.Writer) int {
 	limits := exportverify.DefaultLimits()
-	fs := flag.NewFlagSet("artex-evidence-verify", flag.ContinueOnError)
+	fs := flag.NewFlagSet("hermite-evidence-verify", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	expected := fs.String("sha256", "", "SHA-256 of the ZIP the sender gave you through a channel you trust")
 	asJSON := fs.Bool("json", false, "print the result as JSON")
@@ -39,7 +39,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	fs.Int64Var(&limits.MaxManifestBytes, "max-manifest-bytes", limits.MaxManifestBytes, "fail a binding whose manifest.json is larger than this")
 	fs.Int64Var(&limits.MaxExpandedBytes, "max-expanded-bytes", limits.MaxExpandedBytes, "refuse a ZIP whose entries expand past this in total")
 	fs.Usage = func() {
-		fmt.Fprintln(stderr, "usage: artex-evidence-verify [flags] findings.zip")
+		fmt.Fprintln(stderr, "usage: hermite-evidence-verify [flags] findings.zip")
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
@@ -50,7 +50,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	if _, err := exportverify.ParsePin(*expected); err != nil {
-		fmt.Fprintln(stderr, "artex-evidence-verify: -sha256:", err)
+		fmt.Fprintln(stderr, "hermite-evidence-verify: -sha256:", err)
 		return 2
 	}
 

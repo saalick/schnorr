@@ -14,7 +14,7 @@ import (
 
 // EgressGuardScope is the operator-approved scope of a set of tasks in the
 // form the egress-guard overlay reads (egress-guard/lists/scope-domains.txt
-// and scope-cidrs.txt). The overlay has one allowlist for the whole ARTEX
+// and scope-cidrs.txt). The overlay has one allowlist for the whole HERMITE
 // network, so this is the union over the tasks.
 type EgressGuardScope struct {
 	TaskIDs []int64
@@ -128,7 +128,7 @@ func (s EgressGuardScope) Render(w io.Writer) error {
 	for _, id := range s.TaskIDs {
 		ids = append(ids, strconv.FormatInt(id, 10))
 	}
-	b.WriteString("# artex egress-guard scope export v1\n")
+	b.WriteString("# hermite egress-guard scope export v1\n")
 	fmt.Fprintf(&b, "# tasks: %s\n", strings.Join(ids, ","))
 	for _, d := range s.Domains {
 		fmt.Fprintf(&b, "domain %s\n", d)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ARTEX cross-platform release builder.
+# HERMITE cross-platform release builder.
 #
 # The default mode builds one target and embeds the already-exported frontend.
 # `./build.sh --release` builds and packages all supported desktop/server targets.
@@ -9,7 +9,7 @@
 #   HERMITE_TARGET_ARCH=amd64           One target arch in single-target mode.
 #   HERMITE_TARGETS=linux/amd64,...     Comma-separated targets for multi-target mode.
 #   HERMITE_BUILD_VERSION=vX.Y.Z        Version embedded in the binary and archive name.
-#   HERMITE_OUTPUT=/path/to/artex       Explicit binary path in single-target mode.
+#   HERMITE_OUTPUT=/path/to/hermite       Explicit binary path in single-target mode.
 #   HERMITE_OUTPUT_DIR=dist             Directory for default binary paths.
 #   HERMITE_PACKAGE=1                   Create a zip archive for each target.
 #   HERMITE_PACKAGE_DIR=dist            Directory for release archives.
@@ -179,7 +179,7 @@ package_binary() {
   binary="$1"
   goos="$2"
   goarch="$3"
-  package_name="artex-${HERMITE_BUILD_VERSION}-${goos}-${goarch}"
+  package_name="hermite-${HERMITE_BUILD_VERSION}-${goos}-${goarch}"
   package_root="${HERMITE_PACKAGE_DIR}/${package_name}"
   archive="${HERMITE_PACKAGE_DIR}/${package_name}.zip"
 
@@ -187,11 +187,11 @@ package_binary() {
   rm -rf "$package_root" "$archive"
   mkdir -p "$package_root"
   # HERMITE_OUTPUT controls the build path, but the launchers use a fixed name.
-  local packaged_binary=artex
-  if [ "$goos" = windows ]; then packaged_binary=artex.exe; fi
+  local packaged_binary=hermite
+  if [ "$goos" = windows ]; then packaged_binary=hermite.exe; fi
   cp "$binary" "$package_root/$packaged_binary"
   # The guardian start script is the official entry point: the page's one-click
-  # update relies on it to relaunch the process after it exits; running the artex
+  # update relies on it to relaunch the process after it exits; running the hermite
   # binary directly means it never comes back up after an update. Ship only the one
   # matching the target OS.
   if [ "$goos" = "windows" ]; then
@@ -223,12 +223,12 @@ build_target() {
     *) die "unsupported OS: $goos (supported: linux, darwin, windows)" ;;
   esac
 
-  binary_name="artex"
-  [ "$goos" = "windows" ] && binary_name="artex.exe"
+  binary_name="hermite"
+  [ "$goos" = "windows" ] && binary_name="hermite.exe"
   if [ -n "${HERMITE_OUTPUT:-}" ] && [ "$HERMITE_RELEASE" != "1" ]; then
     output="$HERMITE_OUTPUT"
   else
-    output="${HERMITE_OUTPUT_DIR}/artex-${goos}-${goarch}/${binary_name}"
+    output="${HERMITE_OUTPUT_DIR}/hermite-${goos}-${goarch}/${binary_name}"
   fi
   mkdir -p "$(dirname "$output")"
 
@@ -244,7 +244,7 @@ build_target() {
     -trimpath \
     -ldflags "${LDFLAGS}" \
     -o "$output" \
-    ./cmd/artex
+    ./cmd/hermite
 
   compress_binary "$output" "$goos"
   if command -v file >/dev/null 2>&1; then file "$output"; fi

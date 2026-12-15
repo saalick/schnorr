@@ -1,5 +1,5 @@
 // Package agent wires real LLM-driven planner and work agents (on top of the
-// agent-core SDK) to the dual PostgreSQL graph. See the ARTEX architecture design doc
+// agent-core SDK) to the dual PostgreSQL graph. See the HERMITE architecture design doc
 // §4.3 (planner) and §4.4 (work agent).
 //
 // Provider configuration is read from the environment so the system runs with
@@ -556,7 +556,7 @@ func IsQuotaExhaustedMessage(message string) bool {
 		!strings.Contains(message, "too many requests")
 }
 
-// ParseExtraBody accepts only additional request fields, not fields that ARTEX
+// ParseExtraBody accepts only additional request fields, not fields that HERMITE
 // itself owns when constructing a Responses API call.
 func ParseExtraBody(raw string) (map[string]json.RawMessage, error) {
 	if strings.TrimSpace(raw) == "" {

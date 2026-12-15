@@ -62,7 +62,7 @@ func BaseDir() string {
 // it at the /app/keys volume) or, for a local start, keys/ under the base dir.
 // Never the browsable data dir.
 //
-// The server chmods the key dir to 0700. The base dir holds the artex binary that
+// The server chmods the key dir to 0700. The base dir holds the hermite binary that
 // the Bash shim runs as the unprivileged executor, so a key dir equal to the base
 // dir locks the executor out of that binary and the isolation self-test fails at
 // startup. An install whose keys already sit in the base dir (jwt.key or

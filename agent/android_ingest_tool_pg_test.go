@@ -29,7 +29,7 @@ func androidTestSurface() android.Surface {
 		Schema: android.SchemaVersion,
 		APK:    android.APKInfo{SHA256: "not-a-sha", Size: 1234},
 		App: android.AppInfo{
-			Package: "com.example.lab", Label: "Artex Lab", Debuggable: &yes, AllowBackup: &no,
+			Package: "com.example.lab", Label: "Hermite Lab", Debuggable: &yes, AllowBackup: &no,
 		},
 		Components: []android.Component{
 			{

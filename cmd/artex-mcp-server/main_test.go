@@ -33,14 +33,14 @@ func TestNewAPIClientValidation(t *testing.T) {
 }
 
 func TestAPIClientRefusesRedirectsAndRedactsToken(t *testing.T) {
-	const secret = "artex-jwt-super-secret-value"
+	const secret = "hermite-jwt-super-secret-value"
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/redirect":
 			http.Redirect(w, r, "http://evil.invalid/steal", http.StatusFound)
 		case "/api/fail":
 			w.WriteHeader(http.StatusInternalServerError)
-			_, _ = w.Write([]byte("echoed " + secret + " postgres://u:pw@db/artex"))
+			_, _ = w.Write([]byte("echoed " + secret + " postgres://u:pw@db/hermite"))
 		}
 	}))
 	defer ts.Close()
@@ -107,12 +107,12 @@ func TestMCPStdioServeFullProtocolAndTools(t *testing.T) {
 		`{"jsonrpc":"2.0","method":"notifications/initialized"}`,
 		`{"jsonrpc":"2.0","id":2,"method":"ping"}`,
 		`{"jsonrpc":"2.0","id":3,"method":"tools/list"}`,
-		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"artex_health","arguments":{}}}`,
-		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"artex_create_task","arguments":{"description":"target https://app.test","goal":"audit api","task_mode":"coverage","coverage_profile":"web_api"}}}`,
-		`{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"artex_get_task_frontier","arguments":{"task_id":"12","limit":25}}}`,
-		`{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"artex_list_findings","arguments":{"task_id":"12"}}}`,
-		`{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"artex_start_finding_retest","arguments":{"finding_id":"9","notes":"verify fix"}}}`,
-		`{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"artex_get_task","arguments":{"task_id":"../etc/passwd"}}}`,
+		`{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"hermite_health","arguments":{}}}`,
+		`{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"hermite_create_task","arguments":{"description":"target https://app.test","goal":"audit api","task_mode":"coverage","coverage_profile":"web_api"}}}`,
+		`{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"hermite_get_task_frontier","arguments":{"task_id":"12","limit":25}}}`,
+		`{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"hermite_list_findings","arguments":{"task_id":"12"}}}`,
+		`{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"hermite_start_finding_retest","arguments":{"finding_id":"9","notes":"verify fix"}}}`,
+		`{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"hermite_get_task","arguments":{"task_id":"../etc/passwd"}}}`,
 		`{"jsonrpc":"2.0","id":10,"method":"unknown/method"}`,
 		`{not-valid-json`,
 	}, "\n") + "\n"
@@ -133,7 +133,7 @@ func TestMCPStdioServeFullProtocolAndTools(t *testing.T) {
 		t.Errorf("bad initialize response: %s", lines[0])
 	}
 	// Verify tools/list exposes read/operator tools and never exposes approval bypass.
-	if !strings.Contains(lines[2], `"artex_get_task_frontier"`) || strings.Contains(lines[2], `"decide_approval"`) {
+	if !strings.Contains(lines[2], `"hermite_get_task_frontier"`) || strings.Contains(lines[2], `"decide_approval"`) {
 		t.Errorf("unexpected tools/list: %s", lines[2])
 	}
 	// Verify path traversal task_id was rejected with isError:true and never hit HTTP server.

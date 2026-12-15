@@ -472,7 +472,7 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
-	// cmd/artex runs this before the isolation self-test and fails the start on
+	// cmd/hermite runs this before the isolation self-test and fails the start on
 	// an error unless the operator opts out (HERMITE_ALLOW_UNISOLATED=1), as for the
 	// key directory. Here it covers every other way a Manager is built, and only
 	// logs: the start decision is made there.

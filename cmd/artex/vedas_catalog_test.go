@@ -12,8 +12,8 @@ import (
 
 func TestVEDASOptionsRequireCatalogRoot(t *testing.T) {
 	if os.Getenv("HERMITE_TEST_VEDAS_OPTION") == "1" {
-		flag.CommandLine = flag.NewFlagSet("artex", flag.ContinueOnError)
-		os.Args = []string{"artex", os.Getenv("HERMITE_TEST_VEDAS_ARG")}
+		flag.CommandLine = flag.NewFlagSet("hermite", flag.ContinueOnError)
+		os.Args = []string{"hermite", os.Getenv("HERMITE_TEST_VEDAS_ARG")}
 		os.Exit(run())
 	}
 	for _, option := range []string{
@@ -37,8 +37,8 @@ func TestVEDASOptionsRequireCatalogRoot(t *testing.T) {
 
 func TestVEDASModeRejectsConflictingCLIModes(t *testing.T) {
 	if os.Getenv("HERMITE_TEST_VEDAS_CONFLICT") == "1" {
-		flag.CommandLine = flag.NewFlagSet("artex", flag.ContinueOnError)
-		os.Args = append([]string{"artex"}, strings.Split(os.Getenv("HERMITE_TEST_VEDAS_ARGS"), "\x1f")...)
+		flag.CommandLine = flag.NewFlagSet("hermite", flag.ContinueOnError)
+		os.Args = append([]string{"hermite"}, strings.Split(os.Getenv("HERMITE_TEST_VEDAS_ARGS"), "\x1f")...)
 		os.Exit(run())
 	}
 	root := t.TempDir()

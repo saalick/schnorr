@@ -112,10 +112,10 @@ func SandboxShellSessionTools() []actool.CoreTool {
 
 func sandboxShellSocket(taskID string) string {
 	if sandboxShellTaskIDRe.MatchString(taskID) {
-		return "/tmp/artex-shell-" + taskID + ".sock"
+		return "/tmp/hermite-shell-" + taskID + ".sock"
 	}
 	sum := sha256.Sum256([]byte(taskID))
-	return "/tmp/artex-shell-" + hex.EncodeToString(sum[:8]) + ".sock"
+	return "/tmp/hermite-shell-" + hex.EncodeToString(sum[:8]) + ".sock"
 }
 
 // exactSessionTarget returns tmux's exact-match session selector ("=s1"),
