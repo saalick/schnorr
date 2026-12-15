@@ -42,21 +42,41 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
             <SidebarMenuButton asChild className="h-12">
               <Link prefetch={false} href="/function/tasks" aria-label={APP_CONFIG.name}>
+                {/* Collapsed icon — light variant */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/logo.svg"
                   alt=""
                   width={28}
                   height={28}
-                  className="shrink-0 group-data-[collapsible=icon]:block hidden"
+                  className="shrink-0 hidden group-data-[collapsible=icon]:block dark:group-data-[collapsible=icon]:hidden"
                 />
+                {/* Collapsed icon — dark variant */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo-mark-white.svg"
+                  alt=""
+                  width={28}
+                  height={28}
+                  className="shrink-0 hidden dark:group-data-[collapsible=icon]:block"
+                />
+                {/* Expanded wordmark — light variant */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/logo-wordmark.svg"
                   alt={APP_CONFIG.name}
                   width={160}
                   height={28}
-                  className="h-7 w-auto group-data-[collapsible=icon]:hidden"
+                  className="h-7 w-auto group-data-[collapsible=icon]:hidden dark:hidden"
+                />
+                {/* Expanded wordmark — dark variant */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logo-wordmark-white.svg"
+                  alt={APP_CONFIG.name}
+                  width={160}
+                  height={28}
+                  className="hidden h-7 w-auto dark:block dark:group-data-[collapsible=icon]:hidden"
                 />
               </Link>
             </SidebarMenuButton>

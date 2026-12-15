@@ -100,7 +100,9 @@ export default function LoginPage() {
       {/* Masthead */}
       <header className="mx-auto w-full max-w-5xl px-6 pt-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-wordmark.svg" alt="HERMITE" className="h-7 w-auto" />
+        <img src="/logo-wordmark.svg" alt="HERMITE" className="h-7 w-auto dark:hidden" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-wordmark-white.svg" alt="HERMITE" className="hidden h-7 w-auto dark:block" />
       </header>
 
       {/* Editorial body */}
