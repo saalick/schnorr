@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/hermite-sec/hermite/sandbox"
 	"github.com/Autumn-27/norma/mcp"
 	actool "github.com/Autumn-27/norma/tool"
 )

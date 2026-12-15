@@ -16,10 +16,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence/exportverify"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/hermite-sec/hermite/agent"
+	"github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/evidence/exportverify"
+	"github.com/hermite-sec/hermite/traffic"
 )
 
 func trafficEvidenceServer(t *testing.T) (*Server, *db.RecordedFinding, func(string, string, string) *httptest.ResponseRecorder) {

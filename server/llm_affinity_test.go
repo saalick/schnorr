@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/llmpolicy"
+	"github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/llmpolicy"
 )
 
 func TestAffinityInputCompatibility(t *testing.T) {

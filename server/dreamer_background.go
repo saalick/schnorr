@@ -15,9 +15,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/chatbridge"
-	"github.com/Autumn-27/artex/db"
+	"github.com/hermite-sec/hermite/agent"
+	"github.com/hermite-sec/hermite/chatbridge"
+	"github.com/hermite-sec/hermite/db"
 	"github.com/Autumn-27/norma/llm"
 )
 

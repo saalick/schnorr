@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/hermite-sec/hermite/egress"
+	"github.com/hermite-sec/hermite/intercept"
 )
 
 func makeSockaddrInBytes(family uint16, port uint16, ip [4]byte) []byte {

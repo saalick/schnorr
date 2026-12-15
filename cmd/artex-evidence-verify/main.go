@@ -20,7 +20,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/Autumn-27/artex/evidence/exportverify"
+	"github.com/hermite-sec/hermite/evidence/exportverify"
 )
 
 func main() {

@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/hermite-sec/hermite/db"
 )
 
 // --- proxy pool (#545) ---

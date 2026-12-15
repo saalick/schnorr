@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
-	pgdb "github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/hermite-sec/hermite/agent"
+	pgdb "github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/traffic"
 )
 
 func TestSeedAssociatesTargetAssetWithTask(t *testing.T) {

@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/llmpolicy"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/llmpolicy"
+	"github.com/hermite-sec/hermite/traffic"
 )
 
 // DTO/serialization layer: each handler emits EXACTLY the frontend's spec shapes

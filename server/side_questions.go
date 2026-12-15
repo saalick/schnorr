@@ -15,11 +15,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/llmrec"
-	"github.com/Autumn-27/artex/server/perm"
-	"github.com/Autumn-27/artex/sidequestion"
+	"github.com/hermite-sec/hermite/agent"
+	"github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/llmrec"
+	"github.com/hermite-sec/hermite/server/perm"
+	"github.com/hermite-sec/hermite/sidequestion"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/transcript"
 )

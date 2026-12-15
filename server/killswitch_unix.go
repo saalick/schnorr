@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
+	"github.com/hermite-sec/hermite/agent"
 )
 
 type procEntry struct {

@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/intercept"
 )
 
 // A plain ask that ties with a human-only ask never hands the call to Turbo,

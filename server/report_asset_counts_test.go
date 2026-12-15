@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/report"
+	"github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/report"
 )
 
 // The task report summarises the task's own assets, not every asset in the

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/hermite-sec/hermite/db"
 )
 
 // A failed coverage-flag read stays enabled: the log says so, the worker keeps

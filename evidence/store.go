@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/traffic"
 )
 
 type Store struct {

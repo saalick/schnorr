@@ -29,10 +29,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/notify"
+	"github.com/hermite-sec/hermite/agent"
+	"github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/intercept"
+	"github.com/hermite-sec/hermite/notify"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/skill"
 )

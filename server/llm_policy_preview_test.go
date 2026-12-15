@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Autumn-27/artex/llmpolicy"
+	"github.com/hermite-sec/hermite/llmpolicy"
 )
 
 func TestPreviewLLMPolicy(t *testing.T) {

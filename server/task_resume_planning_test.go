@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
+	"github.com/hermite-sec/hermite/agent"
+	"github.com/hermite-sec/hermite/db"
 )
 
 // planningRows counts the task's planner_progress rows.

@@ -8,9 +8,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Autumn-27/artex/config"
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/hermite-sec/hermite/config"
+	"github.com/hermite-sec/hermite/egress"
+	"github.com/hermite-sec/hermite/intercept"
 )
 
 func TestAssessmentEnrichmentUserAgent(t *testing.T) {

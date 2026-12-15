@@ -15,9 +15,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/guard"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/guard"
+	"github.com/hermite-sec/hermite/intercept"
 	actool "github.com/Autumn-27/norma/tool"
 )
 

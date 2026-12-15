@@ -13,10 +13,10 @@ import (
 	"strconv"
 	"unicode/utf8"
 
-	"github.com/Autumn-27/artex/agent"
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence"
-	"github.com/Autumn-27/artex/server/perm"
+	"github.com/hermite-sec/hermite/agent"
+	"github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/evidence"
+	"github.com/hermite-sec/hermite/server/perm"
 	actool "github.com/Autumn-27/norma/tool"
 )
 

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
+	"github.com/hermite-sec/hermite/db"
 )
 
 // The gate inside the custom tools: GateRenderedURL and GateRenderedCommand

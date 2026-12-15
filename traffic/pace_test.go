@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/egress"
-	"github.com/Autumn-27/artex/internal/testnet"
+	"github.com/hermite-sec/hermite/egress"
+	"github.com/hermite-sec/hermite/internal/testnet"
 	mproxy "github.com/lqqyt2423/go-mitmproxy/proxy"
 )
 

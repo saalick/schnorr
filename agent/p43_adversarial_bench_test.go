@@ -16,9 +16,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence"
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/evidence"
+	"github.com/hermite-sec/hermite/traffic"
 	"github.com/Autumn-27/norma/llm"
 )
 

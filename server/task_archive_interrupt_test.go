@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Autumn-27/artex/archivestore"
-	pgdb "github.com/Autumn-27/artex/db"
+	"github.com/hermite-sec/hermite/archivestore"
+	pgdb "github.com/hermite-sec/hermite/db"
 )
 
 // Recreate persisted states at operation boundaries, then run the same recovery

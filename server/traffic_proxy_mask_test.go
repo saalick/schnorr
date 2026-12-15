@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/hermite-sec/hermite/traffic"
 )
 
 // GET /api/traffic names the proxy agents use. With capture off that is the

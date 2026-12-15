@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/notify"
+	"github.com/hermite-sec/hermite/notify"
 )
 
 const testToken = "123456789:AAtest_token-abcdefghijklmnop"

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/hermite-sec/hermite/sandbox"
 )
 
 type recordingSandboxClient struct {

@@ -16,8 +16,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/intercept"
+	"github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/intercept"
 )
 
 const (

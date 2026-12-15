@@ -11,7 +11,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/Autumn-27/artex/traffic"
+	"github.com/hermite-sec/hermite/traffic"
 )
 
 // LockDownPrivateDataDirs keeps the traffic index, transcripts and noa

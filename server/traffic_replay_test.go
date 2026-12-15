@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/internal/testnet"
-	"github.com/Autumn-27/artex/traffic"
-	"github.com/Autumn-27/artex/traffic/rewrite"
+	"github.com/hermite-sec/hermite/internal/testnet"
+	"github.com/hermite-sec/hermite/traffic"
+	"github.com/hermite-sec/hermite/traffic/rewrite"
 )
 
 // replayServer wires a Server like ingestServer. With traffic off,

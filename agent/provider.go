@@ -25,8 +25,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/llmpolicy"
-	"github.com/Autumn-27/artex/llmrec"
+	"github.com/hermite-sec/hermite/llmpolicy"
+	"github.com/hermite-sec/hermite/llmrec"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/compaction"
 	"github.com/Autumn-27/norma/llm"

@@ -10,9 +10,9 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/Autumn-27/artex/agent"
-	pgdb "github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/llmrec"
+	"github.com/hermite-sec/hermite/agent"
+	pgdb "github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/llmrec"
 	"github.com/Autumn-27/norma/llm"
 )
 

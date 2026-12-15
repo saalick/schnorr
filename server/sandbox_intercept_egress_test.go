@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/sandbox"
 )
 
 // TestSandboxEgressFromTaskAllowRules covers the operator's task allow rules

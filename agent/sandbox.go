@@ -16,8 +16,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/Autumn-27/artex/intercept"
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/hermite-sec/hermite/intercept"
+	"github.com/hermite-sec/hermite/sandbox"
 	actool "github.com/Autumn-27/norma/tool"
 )
 

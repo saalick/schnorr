@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Autumn-27/artex/chatbridge"
-	"github.com/Autumn-27/artex/db"
+	"github.com/hermite-sec/hermite/chatbridge"
+	"github.com/hermite-sec/hermite/db"
 )
 
 // HTTP API of the inbound chat bridges. Mounted behind requireAuth like the

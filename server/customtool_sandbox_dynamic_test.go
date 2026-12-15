@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/sandbox"
+	"github.com/hermite-sec/hermite/sandbox"
 )
 
 // A scope approval or revocation that lands while an http tool call is in

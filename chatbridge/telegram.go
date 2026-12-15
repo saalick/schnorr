@@ -15,7 +15,7 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/Autumn-27/artex/notify"
+	"github.com/hermite-sec/hermite/notify"
 )
 
 // KindTelegram is the Telegram Bot API transport.

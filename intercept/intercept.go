@@ -26,8 +26,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/Autumn-27/artex/config"
-	"github.com/Autumn-27/artex/db"
+	"github.com/hermite-sec/hermite/config"
+	"github.com/hermite-sec/hermite/db"
 	shsyntax "mvdan.cc/sh/v3/syntax"
 )
 

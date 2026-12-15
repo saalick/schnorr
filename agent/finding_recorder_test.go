@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Autumn-27/artex/db"
-	"github.com/Autumn-27/artex/evidence"
+	"github.com/hermite-sec/hermite/db"
+	"github.com/hermite-sec/hermite/evidence"
 )
 
 type failingFindingRecorder struct{}
