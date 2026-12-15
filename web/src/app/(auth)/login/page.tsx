@@ -2,6 +2,7 @@
 
 import { useEffect, useReducer, useRef } from "react";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { AlertTriangle, ShieldCheck } from "lucide-react";
@@ -157,6 +158,12 @@ export default function LoginPage() {
               {loading ? t("Signing in...") : t("Sign in")}
             </Button>
           </form>
+          <p className="text-center text-sm text-muted-foreground">
+            {t("New to Hermite?")}{" "}
+            <Link href="/signup" className="font-medium text-primary hover:underline">
+              {t("Create an account")}
+            </Link>
+          </p>
         </div>
       </div>
 

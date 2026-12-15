@@ -874,9 +874,16 @@ func (s *Server) apiRoutes() *apiMux {
 	s.handle(mux, "GET /api/auth/status", perm.Public, s.authStatus)
 	s.handle(mux, "POST /api/auth/init", perm.Public, s.authInit)
 	s.handle(mux, "POST /api/auth/login", perm.Public, s.authLogin)
+	s.handle(mux, "POST /api/auth/signup", perm.Public, s.authSignup)
 	s.handle(mux, "POST /api/auth/change-password", perm.Public, s.authChangePassword)
 	s.handle(mux, "POST /api/auth/logout", perm.Public, s.authLogout)
 	s.handle(mux, "GET /api/me", perm.Authenticated, s.me)
+
+	// Hermite verified domains — users may only create tasks against domains they own.
+	s.handle(mux, "GET /api/domains", perm.Authenticated, s.listDomains)
+	s.handle(mux, "POST /api/domains", perm.Authenticated, s.addDomain)
+	s.handle(mux, "POST /api/domains/{id}/verify", perm.Authenticated, s.verifyDomain)
+	s.handle(mux, "DELETE /api/domains/{id}", perm.Authenticated, s.deleteDomain)
 
 	s.handle(mux, "GET /api/health", perm.Public, s.health)
 	s.handle(mux, "GET /api/ready", perm.Public, s.ready)
@@ -2007,6 +2014,10 @@ type createTaskReq struct {
 	// Credentials: test accounts declared at creation (#3). An empty password means
 	// "agent generates": the agent registers that account and records it back.
 	Credentials []taskCredentialReq `json:"credentials,omitempty"`
+	// TargetDomain: the domain this task targets. Required for all callers
+	// except the break-glass admin: the caller must have a 'verified' row in
+	// verified_domains for this domain (or any of its registrable ancestors).
+	TargetDomain string `json:"target_domain,omitempty"`
 }
 
 type taskCredentialReq struct {
@@ -2068,6 +2079,29 @@ func (s *Server) createTask(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeErr(w, 400, "invalid task-level intercept rules: "+err.Error())
 		return
+	}
+	// Hermite domain-ownership gate: the break-glass admin keeps the old
+	// unscoped behaviour, but every other user must specify a verified
+	// target_domain they own before a task starts.
+	if p, ok := requestPrincipal(r); ok && !strings.EqualFold(p.Username, hermiteUsername) {
+		target := db.NormalizeDomain(req.TargetDomain)
+		if target == "" || !db.ValidDomain(target) {
+			writeErr(w, 400, "target_domain is required and must be a valid domain you have verified")
+			return
+		}
+		pg := s.pg(w)
+		if pg == nil {
+			return
+		}
+		verified, err := pg.IsDomainVerifiedForUser(p.UserID, target)
+		if err != nil {
+			writeErr(w, 503, errDataSourceUnavailable)
+			return
+		}
+		if !verified {
+			writeErr(w, 403, "You have not verified ownership of "+target+". Add and verify it on the Domains page first.")
+			return
+		}
 	}
 	if err := s.checkSandboxReady(r.Context()); err != nil {
 		writeErr(w, http.StatusServiceUnavailable, err.Error())

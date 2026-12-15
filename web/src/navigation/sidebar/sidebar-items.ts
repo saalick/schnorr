@@ -19,6 +19,7 @@ import {
   Send,
   Settings2,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Target,
   Terminal,
@@ -71,6 +72,7 @@ export const sidebarItems: NavGroup[] = [
     label: t("Overview"),
     items: [
       { id: "dashboard", title: t("Dashboard"), url: "/dashboard", icon: LayoutDashboard },
+      { id: "domains", title: t("Verified Domains"), url: "/domains", icon: ShieldCheck },
       { id: "chat", title: t("Chat"), url: "/chat", icon: MessageSquare },
     ],
   },

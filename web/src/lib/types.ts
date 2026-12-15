@@ -6,6 +6,18 @@ export type EngineMode = "exploring" | "paused" | "stalled" | "idle";
 export type TaskMode = "goal" | "coverage";
 export type CoverageProfile = "web_api" | "auth_access" | "recon_surface";
 
+export type VerifiedDomainStatus = "pending" | "verified" | "revoked";
+
+export interface VerifiedDomain {
+  id: number;
+  domain: string;
+  status: VerifiedDomainStatus;
+  txt_name: string; // e.g. "_hermite.example.com"
+  txt_value: string; // e.g. "hermite-verify=<token>"
+  verified_at?: string;
+  created_at: string;
+}
+
 export interface Task {
   id: string;
   name?: string; // optional task name; empty/absent = untitled, display falls back to the description
