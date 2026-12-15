@@ -66,17 +66,17 @@ export default function SetupPage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-wordmark.svg" alt="HERMITE" className="h-7 w-auto dark:hidden" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-wordmark-white.svg" alt="HERMITE" className="hidden h-7 w-auto dark:block" />
+        <img src="/hermite-wordmark-white.png" alt="HERMITE" className="hidden h-7 w-auto dark:block" />
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 py-16">
         <div className="w-full max-w-md space-y-12">
           <div className="space-y-5">
-            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Setup</p>
+            <p className="text-muted-foreground text-xs uppercase tracking-[0.2em]">Setup</p>
             <h1 className="hermite-display text-6xl">
               {unavailable ? t("Backend unavailable.") : t("One last step.")}
             </h1>
-            <p className="max-w-sm text-base leading-relaxed text-muted-foreground">
+            <p className="max-w-sm text-base text-muted-foreground leading-relaxed">
               {unavailable
                 ? t(
                     "The backend or database is temporarily unreachable. To avoid overwriting an existing password, setup is paused — restore the service and retry.",
@@ -89,7 +89,7 @@ export default function SetupPage() {
 
           {unavailable ? (
             <div className="space-y-6">
-              {error && <p className="text-sm text-destructive">{error}</p>}
+              {error && <p className="text-destructive text-sm">{error}</p>}
               <Button
                 type="button"
                 className="h-12 w-full rounded-none text-sm uppercase tracking-wider"
@@ -101,7 +101,7 @@ export default function SetupPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="setup-token" className="text-xs uppercase tracking-wider text-muted-foreground">
+                <Label htmlFor="setup-token" className="text-muted-foreground text-xs uppercase tracking-wider">
                   {t("Setup token")}
                 </Label>
                 <Input
@@ -115,7 +115,7 @@ export default function SetupPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-xs uppercase tracking-wider text-muted-foreground">
+                <Label htmlFor="password" className="text-muted-foreground text-xs uppercase tracking-wider">
                   {t("New password")}
                 </Label>
                 <Input
@@ -129,7 +129,7 @@ export default function SetupPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="confirm" className="text-xs uppercase tracking-wider text-muted-foreground">
+                <Label htmlFor="confirm" className="text-muted-foreground text-xs uppercase tracking-wider">
                   {t("Confirm password")}
                 </Label>
                 <Input
@@ -142,7 +142,7 @@ export default function SetupPage() {
                   className="h-11 rounded-none border-x-0 border-t-0 border-b bg-transparent px-0 text-base shadow-none focus-visible:border-foreground focus-visible:ring-0"
                 />
               </div>
-              {error && <p className="text-sm text-destructive">{error}</p>}
+              {error && <p className="text-destructive text-sm">{error}</p>}
               <Button
                 type="submit"
                 className="h-12 w-full rounded-none text-sm uppercase tracking-wider"
@@ -150,7 +150,7 @@ export default function SetupPage() {
               >
                 {loading ? t("Saving…") : t("Set password and sign in →")}
               </Button>
-              <p className="border-t pt-4 text-xs leading-relaxed text-muted-foreground">
+              <p className="border-t pt-4 text-muted-foreground text-xs leading-relaxed">
                 {t(
                   "Traffic capture is off by default. Enable it in System → Settings after setup if you need provable HTTP findings.",
                 )}
@@ -160,7 +160,7 @@ export default function SetupPage() {
         </div>
       </main>
 
-      <footer className="mx-auto w-full max-w-5xl px-6 pb-8 text-xs text-muted-foreground">
+      <footer className="mx-auto w-full max-w-5xl px-6 pb-8 text-muted-foreground text-xs">
         <p>© {new Date().getFullYear()} Hermite. An autonomous pentesting console.</p>
       </footer>
     </div>

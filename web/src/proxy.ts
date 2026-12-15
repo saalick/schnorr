@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-const AUTH_PAGES = ["/login", "/setup", "/signup"];
+const AUTH_PAGES = ["/login", "/setup", "/signup", "/onboarding", "/_dev-bootstrap"];
 
 export function proxy(request: NextRequest) {
   // Mock demo: no real login; allow every page (the client-side auth guard also allows through).

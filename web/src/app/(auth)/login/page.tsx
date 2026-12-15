@@ -102,23 +102,23 @@ export default function LoginPage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-wordmark.svg" alt="HERMITE" className="h-7 w-auto dark:hidden" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-wordmark-white.svg" alt="HERMITE" className="hidden h-7 w-auto dark:block" />
+        <img src="/hermite-wordmark-white.png" alt="HERMITE" className="hidden h-7 w-auto dark:block" />
       </header>
 
       {/* Editorial body */}
       <main className="flex flex-1 items-center justify-center px-6 py-16">
         <div className="w-full max-w-md space-y-12">
           <div className="space-y-5">
-            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Sign in</p>
+            <p className="text-muted-foreground text-xs uppercase tracking-[0.2em]">Sign in</p>
             <h1 className="hermite-display text-6xl">{t("Welcome back.")}</h1>
-            <p className="max-w-sm text-base leading-relaxed text-muted-foreground">
+            <p className="max-w-sm text-base text-muted-foreground leading-relaxed">
               {t("Enter your credentials to continue a session on Hermite.")}
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="username" className="text-xs uppercase tracking-wider text-muted-foreground">
+              <Label htmlFor="username" className="text-muted-foreground text-xs uppercase tracking-wider">
                 {t("Username")}
               </Label>
               <Input
@@ -129,7 +129,7 @@ export default function LoginPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-xs uppercase tracking-wider text-muted-foreground">
+              <Label htmlFor="password" className="text-muted-foreground text-xs uppercase tracking-wider">
                 {t("Password")}
               </Label>
               <Input
@@ -150,7 +150,7 @@ export default function LoginPage() {
                 onCheckedChange={(v) => dispatch({ type: "formChanged", patch: { agreed: v === true } })}
                 className="mt-0.5"
               />
-              <Label htmlFor="agree-terms" className="text-sm font-normal leading-relaxed text-muted-foreground">
+              <Label htmlFor="agree-terms" className="font-normal text-muted-foreground text-sm leading-relaxed">
                 {agreeBefore}
                 <button
                   type="button"
@@ -162,7 +162,7 @@ export default function LoginPage() {
                 {agreeAfter}
               </Label>
             </div>
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {error && <p className="text-destructive text-sm">{error}</p>}
             <Button
               type="submit"
               className="h-12 w-full rounded-none text-sm uppercase tracking-wider"
@@ -172,7 +172,7 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <p className="border-t pt-6 text-sm text-muted-foreground">
+          <p className="border-t pt-6 text-muted-foreground text-sm">
             {t("New to Hermite?")}{" "}
             <Link href="/signup" className="underline underline-offset-4 hover:text-foreground">
               {t("Create an account.")}
@@ -181,7 +181,7 @@ export default function LoginPage() {
         </div>
       </main>
 
-      <footer className="mx-auto w-full max-w-5xl px-6 pb-8 text-xs text-muted-foreground">
+      <footer className="mx-auto w-full max-w-5xl px-6 pb-8 text-muted-foreground text-xs">
         <p>© {new Date().getFullYear()} Hermite. An autonomous pentesting console.</p>
       </footer>
 
@@ -193,7 +193,7 @@ export default function LoginPage() {
             </div>
             <div className="space-y-0.5">
               <DialogTitle className="text-base">{t("Hermite Terms of Use and Disclaimer")}</DialogTitle>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-muted-foreground text-xs">
                 {t(
                   "Version v1.1 · Effective 2026-10-11 · Please read all the following terms in full before signing in",
                 )}
@@ -204,7 +204,7 @@ export default function LoginPage() {
           <div
             ref={termsBodyRef}
             onScroll={handleTermsScroll}
-            className="max-h-[60vh] space-y-5 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-muted-foreground"
+            className="max-h-[60vh] space-y-5 overflow-y-auto px-6 py-5 text-muted-foreground text-sm leading-relaxed"
           >
             <p className="rounded-lg border bg-muted/40 p-3 text-foreground/80">
               {t(
@@ -220,7 +220,7 @@ export default function LoginPage() {
 
             <section className="space-y-1.5">
               <h4 className="flex items-center gap-2 font-medium text-foreground">
-                <span className="flex size-5 items-center justify-center rounded-md bg-muted text-xs font-semibold text-muted-foreground">
+                <span className="flex size-5 items-center justify-center rounded-md bg-muted font-semibold text-muted-foreground text-xs">
                   1
                 </span>
                 {t("Article 1 · Definitions and Open-Source License")}
@@ -234,7 +234,7 @@ export default function LoginPage() {
 
             <section className="space-y-1.5">
               <h4 className="flex items-center gap-2 font-medium text-foreground">
-                <span className="flex size-5 items-center justify-center rounded-md bg-muted text-xs font-semibold text-muted-foreground">
+                <span className="flex size-5 items-center justify-center rounded-md bg-muted font-semibold text-muted-foreground text-xs">
                   2
                 </span>
                 {t("Article 2 · Permitted Scope of Use")}
@@ -248,7 +248,7 @@ export default function LoginPage() {
 
             <section className="space-y-2">
               <h4 className="flex items-center gap-2 font-medium text-destructive">
-                <span className="flex size-5 items-center justify-center rounded-md bg-destructive/10 text-xs font-semibold text-destructive">
+                <span className="flex size-5 items-center justify-center rounded-md bg-destructive/10 font-semibold text-destructive text-xs">
                   3
                 </span>
                 <AlertTriangle className="size-4" />
@@ -280,7 +280,7 @@ export default function LoginPage() {
 
             <section className="space-y-1.5">
               <h4 className="flex items-center gap-2 font-medium text-foreground">
-                <span className="flex size-5 items-center justify-center rounded-md bg-muted text-xs font-semibold text-muted-foreground">
+                <span className="flex size-5 items-center justify-center rounded-md bg-muted font-semibold text-muted-foreground text-xs">
                   4
                 </span>
                 {t("Article 4 · Intellectual Property")}
@@ -294,7 +294,7 @@ export default function LoginPage() {
 
             <section className="space-y-1.5">
               <h4 className="flex items-center gap-2 font-medium text-foreground">
-                <span className="flex size-5 items-center justify-center rounded-md bg-muted text-xs font-semibold text-muted-foreground">
+                <span className="flex size-5 items-center justify-center rounded-md bg-muted font-semibold text-muted-foreground text-xs">
                   5
                 </span>
                 {t("Article 5 · Data and Privacy")}
@@ -308,7 +308,7 @@ export default function LoginPage() {
 
             <section className="space-y-1.5">
               <h4 className="flex items-center gap-2 font-medium text-foreground">
-                <span className="flex size-5 items-center justify-center rounded-md bg-muted text-xs font-semibold text-muted-foreground">
+                <span className="flex size-5 items-center justify-center rounded-md bg-muted font-semibold text-muted-foreground text-xs">
                   6
                 </span>
                 {t("Article 6 · Compliance and Legal Liability")}
@@ -328,7 +328,7 @@ export default function LoginPage() {
 
             <section className="space-y-1.5">
               <h4 className="flex items-center gap-2 font-medium text-foreground">
-                <span className="flex size-5 items-center justify-center rounded-md bg-muted text-xs font-semibold text-muted-foreground">
+                <span className="flex size-5 items-center justify-center rounded-md bg-muted font-semibold text-muted-foreground text-xs">
                   7
                 </span>
                 {t("Article 7 · Disclaimer and Limitation of Liability")}
@@ -342,7 +342,7 @@ export default function LoginPage() {
 
             <section className="space-y-1.5">
               <h4 className="flex items-center gap-2 font-medium text-foreground">
-                <span className="flex size-5 items-center justify-center rounded-md bg-muted text-xs font-semibold text-muted-foreground">
+                <span className="flex size-5 items-center justify-center rounded-md bg-muted font-semibold text-muted-foreground text-xs">
                   8
                 </span>
                 {t("Article 8 · Changes to the Terms and Final Interpretation")}
@@ -356,7 +356,7 @@ export default function LoginPage() {
           </div>
 
           <DialogFooter className="mx-0 mb-0 flex-col items-stretch gap-2 rounded-b-xl px-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-muted-foreground">
+            <p className="text-muted-foreground text-xs">
               {readToEnd ? t("You have read all the terms") : t("Scroll the terms to the bottom to confirm")}
             </p>
             <DialogClose asChild>
