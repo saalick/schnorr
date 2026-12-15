@@ -10,11 +10,11 @@
 Self-hosted multi-agent offensive security. A planner explores, workers run real tools,
 and every finding stays bound to the assets and HTTP traffic that prove it.
 
-[![Release](https://badgen.net/github/release/BaaRai/HERMITE?label=release&color=6b34db)](https://github.com/BaaRai/HERMITE/releases)
-[![License](https://img.shields.io/github/license/BaaRai/HERMITE?color=6b34db)](LICENSE)
+[![Release](https://badgen.net/github/release/hermite-sec/hermite?label=release&color=6b34db)](https://github.com/hermite-sec/hermite/releases)
+[![License](https://img.shields.io/github/license/hermite-sec/hermite?color=6b34db)](LICENSE)
 [![X](web/public/x-badge.svg)](https://x.com/racem_m3lm)
-[![CI](https://github.com/BaaRai/HERMITE/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BaaRai/HERMITE/actions/workflows/ci.yml)
-[![Go](https://img.shields.io/github/go-mod/go-version/BaaRai/HERMITE?color=6b34db)](go.mod)
+[![CI](https://github.com/hermite-sec/hermite/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hermite-sec/hermite/actions/workflows/ci.yml)
+[![Go](https://img.shields.io/github/go-mod/go-version/hermite-sec/hermite?color=6b34db)](go.mod)
 [![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh)
 
 [Quick start](#quick-start) · [Install guide](INSTALL.md) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Installation](#installation) · [Configuration](#configuration) · [Security](SECURITY.md)
@@ -50,7 +50,7 @@ justify it, and every autonomous action passes through scope rules, approval gat
 ## Quick start
 
 ```bash
-git clone https://github.com/BaaRai/HERMITE.git
+git clone https://github.com/hermite-sec/hermite.git
 cd HERMITE
 cp .env.example .env            # set POSTGRES_PASSWORD, HERMITE_RUNNER_TOKEN (and optionally an LLM key)
 docker compose build hermite hermite-runner
@@ -381,7 +381,7 @@ worker remains confined to the intent it claimed.
 ### Option 1: one-click install script (recommended)
 
 ```bash
-git clone https://github.com/BaaRai/HERMITE.git
+git clone https://github.com/hermite-sec/hermite.git
 cd HERMITE
 ./install.sh
 ```
@@ -402,7 +402,7 @@ first-run claim), or keep loopback and use a reverse proxy or SSH tunnel.
 Build from a checkout with Docker Compose:
 
 ```bash
-git clone https://github.com/BaaRai/HERMITE.git
+git clone https://github.com/hermite-sec/hermite.git
 cd HERMITE
 cp .env.example .env            # set POSTGRES_PASSWORD, optionally ANTHROPIC_API_KEY
 docker compose build hermite hermite-runner
@@ -474,8 +474,8 @@ checkout build. It pins `0.7.1` unless `HERMITE_IMAGE_TAG` overrides it. Downloa
 `.env.example` once:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/BaaRai/HERMITE/main/docker-compose.ghcr.yml
-curl -fsSLO https://raw.githubusercontent.com/BaaRai/HERMITE/main/.env.example
+curl -fsSLO https://raw.githubusercontent.com/hermite-sec/hermite/main/docker-compose.ghcr.yml
+curl -fsSLO https://raw.githubusercontent.com/hermite-sec/hermite/main/.env.example
 cp .env.example .env            # set POSTGRES_PASSWORD, HERMITE_RUNNER_TOKEN (openssl rand -hex 32)
 docker compose -f docker-compose.ghcr.yml --profile build-only pull
 # --profile build-only also pulls hermite-worker and hermite-egress-proxy. The runner
@@ -578,7 +578,7 @@ trust boundary, tool list, resource use and troubleshooting.
 
 ### Option 3: prebuilt binaries (Releases)
 
-Download the zip for your platform from [Releases](https://github.com/BaaRai/HERMITE/releases). It
+Download the zip for your platform from [Releases](https://github.com/hermite-sec/hermite/releases). It
 contains `hermite`, `start.sh` (`start.bat` on Windows), `skills/` and `config.example.json`:
 
 ```bash
@@ -598,7 +598,7 @@ neither.
 
 ```bash
 sha256sum -c SHA256SUMS                           # add --ignore-missing if you downloaded only some zips
-gh attestation verify <zip> --repo BaaRai/HERMITE   # built by this repository's release workflow
+gh attestation verify <zip> --repo hermite-sec/hermite   # built by this repository's release workflow
 ```
 
 ### Option 4: build the single binary from source

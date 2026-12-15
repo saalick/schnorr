@@ -31,7 +31,7 @@ script in the same pull request.
 ## Commands to record
 
 ```bash
-git clone https://github.com/BaaRai/HERMITE.git
+git clone https://github.com/hermite-sec/hermite.git
 cd HERMITE
 cp .env.example .env
 # edit .env: POSTGRES_PASSWORD=change-me-please, HERMITE_RUNNER_TOKEN=$(openssl rand -hex 32)

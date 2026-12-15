@@ -29,7 +29,7 @@ add it later in the UI.
 ## Option 1: one-click script, recommended
 
 ```bash
-git clone https://github.com/BaaRai/HERMITE.git
+git clone https://github.com/hermite-sec/hermite.git
 cd HERMITE
 ./install.sh
 ```
@@ -47,7 +47,7 @@ docker compose logs hermite | grep "Setup token"
 ## Option 2: Docker Compose manual
 
 ```bash
-git clone https://github.com/BaaRai/HERMITE.git
+git clone https://github.com/hermite-sec/hermite.git
 cd HERMITE
 cp .env.example .env            # set POSTGRES_PASSWORD, optionally an LLM key
 # set HERMITE_RUNNER_TOKEN too: Compose refuses to start while it is empty
