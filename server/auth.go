@@ -77,12 +77,12 @@ func validatePassword(pw string) string {
 }
 
 // jwtLegacyBaseDir is the second legacy key location (the executable's directory,
-// where releases before ARTEX_JWT_KEY_DIR wrote the key). A var so tests can point it
+// where releases before HERMITE_JWT_KEY_DIR wrote the key). A var so tests can point it
 // at a temp dir.
 var jwtLegacyBaseDir = config.BaseDir
 
 // loadOrCreateJWTKey reads the 32-byte signing key from keyDir/jwt.key. keyDir is
-// ARTEX_JWT_KEY_DIR (the /app/keys volume in Docker) or the project base dir, NOT
+// HERMITE_JWT_KEY_DIR (the /app/keys volume in Docker) or the project base dir, NOT
 // the browsable workspace root (dataDir) — the signing key must never be
 // listable/downloadable via the file manager. When keyDir/jwt.key is missing, a key
 // at dataDir/jwt.key, then at BaseDir()/jwt.key, is migrated (key preserved, so

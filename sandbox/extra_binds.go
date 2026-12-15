@@ -25,7 +25,7 @@ import (
 // gate is therefore default-deny:
 //
 //   - the host path must sit under one of the roots named in
-//     ARTEX_WORKER_EXTRA_BIND_ROOTS (empty => every extra bind is refused);
+//     HERMITE_WORKER_EXTRA_BIND_ROOTS (empty => every extra bind is refused);
 //   - each such root must also be identity bind-mounted read-only into the runner
 //     (ROOT:ROOT:ro) so the runner can resolve the real source and prove it stays
 //     inside the root; a source the runner cannot see is refused (no fallback);
@@ -54,8 +54,8 @@ import (
 // so an operator mistake is loud and the rest of the list is kept. Only the Docker
 // backend honours these vars; the Kubernetes backend ignores them.
 const (
-	EnvWorkerExtraBinds     = "ARTEX_WORKER_EXTRA_BINDS"
-	EnvWorkerExtraBindRoots = "ARTEX_WORKER_EXTRA_BIND_ROOTS"
+	EnvWorkerExtraBinds     = "HERMITE_WORKER_EXTRA_BINDS"
+	EnvWorkerExtraBindRoots = "HERMITE_WORKER_EXTRA_BIND_ROOTS"
 )
 
 // staticRefusedHostRoots are host subtrees a resolved extra-bind source may never

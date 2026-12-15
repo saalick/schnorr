@@ -106,7 +106,7 @@ refuse cluster-cidr-mapped 'sandbox/clusterCIDRs/0' "${M[@]}" --set-json 'sandbo
 refuse denied-ipv6 'sandbox/proxyDeniedCIDRs/0' "${M[@]}" --set-json 'sandbox.proxyDeniedCIDRs=["fd00::/8"]'
 refuse external-db-no-host 'postgres.external.host is required' "${M[@]}" --set postgres.enabled=false
 refuse env-secret-name "invalid propertyName 'FOO_TOKEN'" "${M[@]}" --set panel.env.FOO_TOKEN=x
-refuse env-chart-name "invalid propertyName 'ARTEX_PG_HOST'" "${M[@]}" --set panel.env.ARTEX_PG_HOST=x
+refuse env-chart-name "invalid propertyName 'HERMITE_PG_HOST'" "${M[@]}" --set panel.env.HERMITE_PG_HOST=x
 refuse quote-in-repository 'images/worker/repository' "${M[@]}" --set "images.worker.repository=evil'repo"
 refuse quote-in-dns-label 'sandbox/dns/podLabels/k8s-app' "${M[@]}" --set "sandbox.dns.podLabels.k8s-app=a'b"
 refuse quote-in-cpu-limit 'sandbox/worker/cpuLimit' "${M[@]}" --set "sandbox.worker.cpuLimit=2'"
@@ -123,10 +123,10 @@ go build -C "$ROOT/deploy/helm/test/chartcheck" -o "$OUT/chartcheck" .
 for set in "${SETS[@]}"; do
 	"$OUT/chartcheck" env "$OUT/$set-1.31.0.yaml" artex "${SERVICE_IP[$set]}" >"$OUT/req/$set-env.json"
 done
-# A Service IP outside both CIDR lists: the backend adds it to ARTEX_NEVER_CIDRS
+# A Service IP outside both CIDR lists: the backend adds it to HERMITE_NEVER_CIDRS
 # and the policies refuse its egress proxy pods (fail closed).
 "$OUT/chartcheck" env "$OUT/minimal-1.31.0.yaml" artex 192.0.2.10 >"$OUT/req/minimal+svcout-env.json"
-(cd "$ROOT" && ARTEX_CHART_CHECK_DIR=$OUT/req go test ./sandbox -run '^TestKubeChartRequests$' -count=1 -v) >"$OUT/requests.log" 2>&1 || true
+(cd "$ROOT" && HERMITE_CHART_CHECK_DIR=$OUT/req go test ./sandbox -run '^TestKubeChartRequests$' -count=1 -v) >"$OUT/requests.log" 2>&1 || true
 if ! grep -q '^--- PASS: TestKubeChartRequests ' "$OUT/requests.log"; then
 	fail "TestKubeChartRequests did not pass: $(tail -20 "$OUT/requests.log")"
 fi

@@ -55,7 +55,7 @@ func (f *denyDocker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// denyEnvs is the ARTEX_DENY_RULES value of every proxy created so far.
+// denyEnvs is the HERMITE_DENY_RULES value of every proxy created so far.
 func (f *denyDocker) denyEnvs() []string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -63,7 +63,7 @@ func (f *denyDocker) denyEnvs() []string {
 	for _, env := range f.proxies {
 		v := "(unset)"
 		for _, kv := range env {
-			if rest, ok := strings.CutPrefix(kv, "ARTEX_DENY_RULES="); ok {
+			if rest, ok := strings.CutPrefix(kv, "HERMITE_DENY_RULES="); ok {
 				v = rest
 			}
 		}

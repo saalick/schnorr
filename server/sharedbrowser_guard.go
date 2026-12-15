@@ -54,7 +54,7 @@ func browserMCPProxy(args []string, env map[string]string) (proxy string, caCert
 // isPreparedSharedBrowserMCP reports whether the row is the known Playwright
 // browser MCP pointed at the per-run authenticated CDP proxy. Requiring a
 // loopback endpoint prevents this exception from becoming a general stdio
-// escape hatch in ARTEX_SANDBOX=required mode.
+// escape hatch in HERMITE_SANDBOX=required mode.
 func isPreparedSharedBrowserMCP(m *db.MCPServer) bool {
 	if !isSharedBrowserMCP(m) {
 		return false

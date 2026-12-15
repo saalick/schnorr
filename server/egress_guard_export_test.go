@@ -14,9 +14,9 @@ import (
 
 func openEgressGuardExportPG(t *testing.T) *db.DB {
 	t.Helper()
-	dsn := strings.TrimSpace(os.Getenv("ARTEX_PG_DSN"))
+	dsn := strings.TrimSpace(os.Getenv("HERMITE_PG_DSN"))
 	if dsn == "" {
-		t.Skip("ARTEX_PG_DSN not set")
+		t.Skip("HERMITE_PG_DSN not set")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {
@@ -261,7 +261,7 @@ func TestEgressGuardExportFailsClosed(t *testing.T) {
 	})
 
 	t.Run("closed database", func(t *testing.T) {
-		closed, err := db.Open(strings.TrimSpace(os.Getenv("ARTEX_PG_DSN")))
+		closed, err := db.Open(strings.TrimSpace(os.Getenv("HERMITE_PG_DSN")))
 		if err != nil {
 			db.SkipPGUnavailable(t, err)
 		}

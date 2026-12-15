@@ -130,7 +130,7 @@ func (s *dnslogService) request(ctx context.Context, cfg dnslogConfigValue, meth
 	client := &http.Client{Transport: transport, Timeout: 15 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	resp, err := client.Do(req)
 	if err != nil {
-		return errors.New("DNSLog request failed; check connectivity, TLS trust and destination policy (ARTEX_DNSLOG_ALLOW_LOCAL=1 permits loopback only; no fallback attempted)")
+		return errors.New("DNSLog request failed; check connectivity, TLS trust and destination policy (HERMITE_DNSLOG_ALLOW_LOCAL=1 permits loopback only; no fallback attempted)")
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
@@ -498,7 +498,7 @@ func dnslogDialControl(_, address string, _ syscall.RawConn) error {
 	if ip.Zone() != "" {
 		return errors.New("DNSLog address zones are not supported")
 	}
-	local := os.Getenv("ARTEX_DNSLOG_ALLOW_LOCAL")
+	local := os.Getenv("HERMITE_DNSLOG_ALLOW_LOCAL")
 	if ip.IsLoopback() && (local == "1" || strings.EqualFold(local, "true")) {
 		return nil
 	}

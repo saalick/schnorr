@@ -21,12 +21,12 @@ import (
 )
 
 // SandboxInteractiveShellEnv opts a deployment into tmux-backed interactive
-// PTY tools (shell_open/send/read/close/list) inside ARTEX_SANDBOX=required
+// PTY tools (shell_open/send/read/close/list) inside HERMITE_SANDBOX=required
 // worker containers. Off by default so sandbox deployments keep the Bash-only
 // interception surface unless an operator explicitly opts in.
-const SandboxInteractiveShellEnv = "ARTEX_SANDBOX_INTERACTIVE_SHELL"
+const SandboxInteractiveShellEnv = "HERMITE_SANDBOX_INTERACTIVE_SHELL"
 
-// SandboxInteractiveShellEnabled reports whether ARTEX_SANDBOX_INTERACTIVE_SHELL
+// SandboxInteractiveShellEnabled reports whether HERMITE_SANDBOX_INTERACTIVE_SHELL
 // is explicitly enabled (1/true/on/yes, case-insensitive).
 func SandboxInteractiveShellEnabled() bool {
 	switch strings.ToLower(strings.TrimSpace(os.Getenv(SandboxInteractiveShellEnv))) {
@@ -130,7 +130,7 @@ func sandboxShellContext(ctx context.Context) (SandboxRunInfo, string, error) {
 		return SandboxRunInfo{}, "", errors.New("interactive shell is globally disabled (AGENT_CORE_DISABLE_INTERACTIVE_SHELL)")
 	}
 	if !SandboxRequired() {
-		return SandboxRunInfo{}, "", errors.New("sandbox interactive shell requires ARTEX_SANDBOX=required")
+		return SandboxRunInfo{}, "", errors.New("sandbox interactive shell requires HERMITE_SANDBOX=required")
 	}
 	info, ok := SandboxRunInfoFromContext(ctx)
 	if !ok || info.TaskID == "" {

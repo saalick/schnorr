@@ -93,7 +93,7 @@ func conflictSpec(taskID string) map[string]any {
 			LabelComponent: ComponentProxy,
 			LabelManagedBy: ManagedByRunner,
 		},
-		"Env": []string{"ARTEX_TASK_ID=" + taskID, "ARTEX_SCOPE_DOMAINS=example.com"},
+		"Env": []string{"HERMITE_TASK_ID=" + taskID, "HERMITE_SCOPE_DOMAINS=example.com"},
 	}
 }
 
@@ -107,7 +107,7 @@ func TestCreateConflictReclaimsMatchingHolder(t *testing.T) {
 	fake := &fakeDockerConflict{createAfter: 1, holder: &holderSpec{
 		id:     "existing-proxy",
 		image:  "artex-egress:latest",
-		env:    []string{"ARTEX_TASK_ID=t1", "ARTEX_SCOPE_DOMAINS=example.com", "EXTRA=1"},
+		env:    []string{"HERMITE_TASK_ID=t1", "HERMITE_SCOPE_DOMAINS=example.com", "EXTRA=1"},
 		labels: labels{LabelTask: "t1", LabelComponent: ComponentProxy, LabelManagedBy: ManagedByRunner},
 	}}
 	b := newConflictBackend(t, fake)
@@ -130,13 +130,13 @@ func TestCreateConflictReclaimsMatchingHolder(t *testing.T) {
 func TestCreateConflictReclaimsOutdatedHolder(t *testing.T) {
 	spec := conflictSpec("t1")
 	// Same task, but the holder predates a scope change: its env lacks the
-	// ARTEX_SCOPE_DOMAINS the spec carries. Every runner-managed same-task
+	// HERMITE_SCOPE_DOMAINS the spec carries. Every runner-managed same-task
 	// holder is reclaimed regardless (no holder is ever adopted), so a stale
 	// scope can never survive a 409.
 	fake := &fakeDockerConflict{createAfter: 1, holder: &holderSpec{
 		id:     "stale-proxy",
 		image:  "artex-egress:latest",
-		env:    []string{"ARTEX_TASK_ID=t1"},
+		env:    []string{"HERMITE_TASK_ID=t1"},
 		labels: labels{LabelTask: "t1", LabelComponent: ComponentProxy, LabelManagedBy: ManagedByRunner},
 	}}
 	b := newConflictBackend(t, fake)
@@ -159,16 +159,16 @@ func TestCreateConflictReclaimsOutdatedHolder(t *testing.T) {
 }
 
 // TestCreateConflictReclaimsRemovedSpecKey: once #821/#910 land, the spec may
-// REMOVE an ARTEX_* key (unset ARTEX_DENY_RULES / ARTEX_EGRESS_UPSTREAM). The
+// REMOVE an HERMITE_* key (unset HERMITE_DENY_RULES / HERMITE_EGRESS_UPSTREAM). The
 // holder that still carries the old value must be reclaimed, not adopted.
 func TestCreateConflictReclaimsRemovedSpecKey(t *testing.T) {
 	spec := conflictSpec("t1")
 	// Same task and image, spec is a subset of the holder env, but the
-	// holder carries an ARTEX_* key the spec no longer sets.
+	// holder carries an HERMITE_* key the spec no longer sets.
 	fake := &fakeDockerConflict{createAfter: 1, holder: &holderSpec{
 		id:     "stale-rules",
 		image:  "artex-egress:latest",
-		env:    []string{"ARTEX_TASK_ID=t1", "ARTEX_SCOPE_DOMAINS=example.com", "ARTEX_DENY_RULES=old-value"},
+		env:    []string{"HERMITE_TASK_ID=t1", "HERMITE_SCOPE_DOMAINS=example.com", "HERMITE_DENY_RULES=old-value"},
 		labels: labels{LabelTask: "t1", LabelComponent: ComponentProxy, LabelManagedBy: ManagedByRunner},
 	}}
 	b := newConflictBackend(t, fake)
@@ -177,7 +177,7 @@ func TestCreateConflictReclaimsRemovedSpecKey(t *testing.T) {
 		t.Fatalf("createContainer = %v, want reclaim+recreate", err)
 	}
 	if id == "stale-rules" {
-		t.Fatal("createContainer adopted a holder carrying a removed ARTEX_* key")
+		t.Fatal("createContainer adopted a holder carrying a removed HERMITE_* key")
 	}
 	if len(fake.removes) != 1 {
 		t.Fatalf("want exactly one reclaim, got removes %v", fake.removes)
@@ -217,7 +217,7 @@ func TestCreateConflictRefusesSpecWithoutLabels(t *testing.T) {
 		return &fakeDockerConflict{createAfter: 1, holder: &holderSpec{
 			id:     "managed-holder",
 			image:  "artex-egress:latest",
-			env:    []string{"ARTEX_TASK_ID=t1", "ARTEX_SCOPE_DOMAINS=example.com"},
+			env:    []string{"HERMITE_TASK_ID=t1", "HERMITE_SCOPE_DOMAINS=example.com"},
 			labels: labels{LabelTask: "t1", LabelComponent: ComponentProxy, LabelManagedBy: ManagedByRunner},
 		}}
 	}
@@ -247,7 +247,7 @@ func TestCreateConflictRefusesForeignHolder(t *testing.T) {
 	fake := &fakeDockerConflict{createAfter: 1, holder: &holderSpec{
 		id:     "foreign",
 		image:  "artex-egress:latest",
-		env:    []string{"ARTEX_TASK_ID=t1", "ARTEX_SCOPE_DOMAINS=example.com"},
+		env:    []string{"HERMITE_TASK_ID=t1", "HERMITE_SCOPE_DOMAINS=example.com"},
 		labels: labels{}, // no runner trust labels
 	}}
 	b := newConflictBackend(t, fake)
@@ -265,7 +265,7 @@ func TestCreateConflictRefusesOtherTasksHolder(t *testing.T) {
 	fake := &fakeDockerConflict{createAfter: 1, holder: &holderSpec{
 		id:     "other-task-proxy",
 		image:  "artex-egress:latest",
-		env:    []string{"ARTEX_TASK_ID=t2", "ARTEX_SCOPE_DOMAINS=example.com"},
+		env:    []string{"HERMITE_TASK_ID=t2", "HERMITE_SCOPE_DOMAINS=example.com"},
 		labels: labels{LabelTask: "t2", LabelComponent: ComponentProxy, LabelManagedBy: ManagedByRunner},
 	}}
 	b := newConflictBackend(t, fake)

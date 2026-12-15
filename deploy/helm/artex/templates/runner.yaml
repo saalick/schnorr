@@ -133,61 +133,61 @@ spec:
           image: {{ include "artex.image" (list . .Values.images.runner) | quote }}
           imagePullPolicy: {{ .Values.images.pullPolicy }}
           env:
-            - name: ARTEX_RUNNER_BACKEND
+            - name: HERMITE_RUNNER_BACKEND
               value: kubernetes
-            - name: ARTEX_RUNNER_ADDR
+            - name: HERMITE_RUNNER_ADDR
               value: ":8789"
-            - name: ARTEX_RUNNER_TOKEN
+            - name: HERMITE_RUNNER_TOKEN
               valueFrom:
                 secretKeyRef:
                   name: {{ include "artex.secretName" . }}
-                  key: ARTEX_RUNNER_TOKEN
-            - name: ARTEX_KUBE_NAMESPACE
+                  key: HERMITE_RUNNER_TOKEN
+            - name: HERMITE_KUBE_NAMESPACE
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.namespace
-            - name: ARTEX_KUBE_DATA_CLAIM
+            - name: HERMITE_KUBE_DATA_CLAIM
               value: {{ include "artex.sandboxClaim" . | quote }}
-            - name: ARTEX_KUBE_TASKS_SUBPATH
+            - name: HERMITE_KUBE_TASKS_SUBPATH
               value: tasks
-            - name: ARTEX_KUBE_AUDIT_SUBPATH
+            - name: HERMITE_KUBE_AUDIT_SUBPATH
               value: egress-audit
-            - name: ARTEX_KUBE_SERVICE_ACCOUNT
+            - name: HERMITE_KUBE_SERVICE_ACCOUNT
               value: {{ $full }}-task
-            - name: ARTEX_KUBE_IMAGE_PULL_POLICY
+            - name: HERMITE_KUBE_IMAGE_PULL_POLICY
               value: {{ .Values.images.pullPolicy | quote }}
-            - name: ARTEX_WORKER_IMAGE
+            - name: HERMITE_WORKER_IMAGE
               value: {{ include "artex.image" (list . .Values.images.worker) | quote }}
-            - name: ARTEX_EGRESS_PROXY_IMAGE
+            - name: HERMITE_EGRESS_PROXY_IMAGE
               value: {{ include "artex.image" (list . .Values.images.egressProxy) | quote }}
-            - name: ARTEX_WORKSPACE_ROOT
+            - name: HERMITE_WORKSPACE_ROOT
               value: /app/data/tasks
-            - name: ARTEX_AUDIT_ROOT
+            - name: HERMITE_AUDIT_ROOT
               value: /app/data/egress-audit
-            - name: ARTEX_KUBE_POD_READY_TIMEOUT
+            - name: HERMITE_KUBE_POD_READY_TIMEOUT
               value: {{ .Values.sandbox.podReadyTimeout | quote }}
-            - name: ARTEX_KUBE_WORKER_CPU_LIMIT
+            - name: HERMITE_KUBE_WORKER_CPU_LIMIT
               value: {{ .Values.sandbox.worker.cpuLimit | quote }}
-            - name: ARTEX_KUBE_WORKER_MEMORY_LIMIT
+            - name: HERMITE_KUBE_WORKER_MEMORY_LIMIT
               value: {{ .Values.sandbox.worker.memoryLimit | quote }}
-            - name: ARTEX_KUBE_DNS_NAMESPACE
+            - name: HERMITE_KUBE_DNS_NAMESPACE
               value: {{ .Values.sandbox.dns.namespace | quote }}
-            - name: ARTEX_KUBE_DNS_LABELS
+            - name: HERMITE_KUBE_DNS_LABELS
               value: {{ $l := list }}{{ range $k, $v := .Values.sandbox.dns.podLabels }}{{ $l = append $l (printf "%s=%s" $k $v) }}{{ end }}{{ join "," $l | quote }}
             {{- with include "artex.clusterCIDRs" . }}
-            - name: ARTEX_KUBE_CLUSTER_CIDRS
+            - name: HERMITE_KUBE_CLUSTER_CIDRS
               value: {{ . | quote }}
             {{- end }}
             {{- with .Values.sandbox.proxyDeniedCIDRs }}
-            - name: ARTEX_KUBE_PROXY_DENIED_CIDRS
+            - name: HERMITE_KUBE_PROXY_DENIED_CIDRS
               value: {{ join "," . | quote }}
             {{- end }}
             {{- with .Values.sandbox.runtimeClassName }}
-            - name: ARTEX_KUBE_RUNTIME_CLASS
+            - name: HERMITE_KUBE_RUNTIME_CLASS
               value: {{ . | quote }}
             {{- end }}
             {{- if include "artex.pinToNode" . }}
-            - name: ARTEX_KUBE_PIN_NODE
+            - name: HERMITE_KUBE_PIN_NODE
               valueFrom:
                 fieldRef:
                   fieldPath: spec.nodeName
@@ -198,7 +198,7 @@ spec:
           # The token reaches curl on stdin (printf is a shell builtin), never argv.
           readinessProbe:
             exec:
-              command: ["sh", "-c", "printf 'Authorization: Bearer %s\\n' \"$ARTEX_RUNNER_TOKEN\" | curl -fsS -H @- http://127.0.0.1:8789/v1/health"]
+              command: ["sh", "-c", "printf 'Authorization: Bearer %s\\n' \"$HERMITE_RUNNER_TOKEN\" | curl -fsS -H @- http://127.0.0.1:8789/v1/health"]
             periodSeconds: 10
             timeoutSeconds: 5
           livenessProbe:

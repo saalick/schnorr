@@ -96,8 +96,8 @@ if want_go; then
     exit 1
   fi
 
-  if [ -z "${ARTEX_PG_DSN:-}" ]; then
-    printf 'note: ARTEX_PG_DSN is unset; PostgreSQL-dependent tests will skip themselves\n'
+  if [ -z "${HERMITE_PG_DSN:-}" ]; then
+    printf 'note: HERMITE_PG_DSN is unset; PostgreSQL-dependent tests will skip themselves\n'
   fi
 
   check_gofmt() {

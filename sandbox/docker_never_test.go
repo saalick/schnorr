@@ -113,14 +113,14 @@ func TestDockerProxyNeverList(t *testing.T) {
 		if _, err := b.Exec(ctx, "n1", ExecRequest{Argv: []string{"true"}, TimeoutMS: 1000, ScopeCIDRs: c.scope}); err != nil {
 			t.Fatalf("scope %v: Exec: %v", c.scope, err)
 		}
-		never := f.envValue("ARTEX_NEVER_CIDRS")
+		never := f.envValue("HERMITE_NEVER_CIDRS")
 		for _, k := range kube {
 			if !slices.Contains(ParseCSV(never), k) {
-				t.Errorf("ARTEX_NEVER_CIDRS %q lacks %s from the Kubernetes list", never, k)
+				t.Errorf("HERMITE_NEVER_CIDRS %q lacks %s from the Kubernetes list", never, k)
 			}
 		}
 		// The policy as cmd/artex-egress-proxy builds it.
-		p, err := NewEgressPolicy("n1", nil, ParseCSV(f.envValue("ARTEX_SCOPE_CIDRS")), nil)
+		p, err := NewEgressPolicy("n1", nil, ParseCSV(f.envValue("HERMITE_SCOPE_CIDRS")), nil)
 		if err != nil {
 			t.Fatal(err)
 		}

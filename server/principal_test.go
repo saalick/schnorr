@@ -82,7 +82,7 @@ func pgPrincipalFixture(t *testing.T) *principalFixture {
 	}
 	// A closed pool: every session read fails with a real driver error.
 	f.breakStore = func(t *testing.T) func() {
-		closed, err := db.Open(strings.TrimSpace(os.Getenv("ARTEX_PG_DSN")))
+		closed, err := db.Open(strings.TrimSpace(os.Getenv("HERMITE_PG_DSN")))
 		if err != nil {
 			t.Fatal(err)
 		}

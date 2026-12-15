@@ -27,7 +27,7 @@ import (
 // TestKubeChartPolicy renders the Helm chart and compares the admission
 // policy data with what the backend sends to the API server: the worker's
 // volumes, mounts and environment, the egress proxy's environment and
-// ARTEX_NEVER_CIDRS, and the commands it runs in a proxy pod. A change to
+// HERMITE_NEVER_CIDRS, and the commands it runs in a proxy pod. A change to
 // those in kube.go fails here until deploy/helm/artex/templates/admission.yaml
 // follows. It needs helm: the ubuntu runners of CI have it, so CI never skips.
 func TestKubeChartPolicy(t *testing.T) {
@@ -158,12 +158,12 @@ func checkChartPolicy(t *testing.T, helm, serviceHost string, values []string) {
 	pol := renderChartPolicy(t, helm, values)
 	// The backend as the runner builds it from the environment the chart sets.
 	for _, kv := range os.Environ() {
-		if k, _, _ := strings.Cut(kv, "="); strings.HasPrefix(k, "ARTEX_") {
+		if k, _, _ := strings.Cut(kv, "="); strings.HasPrefix(k, "HERMITE_") {
 			t.Setenv(k, "")
 		}
 	}
 	for k, v := range pol.runnerEnv {
-		if strings.HasPrefix(k, "ARTEX_KUBE_") {
+		if strings.HasPrefix(k, "HERMITE_KUBE_") {
 			t.Setenv(k, v)
 		}
 	}
@@ -264,7 +264,7 @@ func checkChartPolicy(t *testing.T, helm, serviceHost string, values []string) {
 		t.Errorf("proxy env %v, the policy admits %v", names, pol.ProxyEnv)
 	}
 
-	// ARTEX_NEVER_CIDRS: the policy's list, masked as its CEL does.
+	// HERMITE_NEVER_CIDRS: the policy's list, masked as its CEL does.
 	var never []string
 	for _, c := range pol.NeverCIDRs {
 		if !strings.HasPrefix(c, "::ffff:") {
@@ -273,11 +273,11 @@ func checkChartPolicy(t *testing.T, helm, serviceHost string, values []string) {
 		never = append(never, c)
 	}
 	got := ""
-	if i := slices.Index(names, "ARTEX_NEVER_CIDRS"); i >= 0 {
+	if i := slices.Index(names, "HERMITE_NEVER_CIDRS"); i >= 0 {
 		got = vals[i]
 	}
 	if want := strings.Join(never, ","); got != want {
-		t.Errorf("ARTEX_NEVER_CIDRS from the backend:\n%s\nfrom the chart:\n%s", got, want)
+		t.Errorf("HERMITE_NEVER_CIDRS from the backend:\n%s\nfrom the chart:\n%s", got, want)
 	}
 
 	// Exec into a proxy pod: exactly the policy's probes, each run.
@@ -465,12 +465,12 @@ type chartRequest struct {
 // TestKubeChartRequests records every pod, service, network policy and exec
 // request the backend makes for a set of tasks, with the runner environment
 // the Helm chart renders. deploy/helm/test/check.sh writes <set>-env.json
-// files to ARTEX_CHART_CHECK_DIR, runs this test, and replays the
+// files to HERMITE_CHART_CHECK_DIR, runs this test, and replays the
 // <set>-requests.json it writes against the chart's admission policies, so a
 // change to the objects or commands of kube.go fails that check until the
 // policies follow.
 func TestKubeChartRequests(t *testing.T) {
-	dir := os.Getenv("ARTEX_CHART_CHECK_DIR")
+	dir := os.Getenv("HERMITE_CHART_CHECK_DIR")
 	if dir == "" {
 		t.Skip("run by deploy/helm/test/check.sh")
 	}
@@ -505,9 +505,9 @@ func recordChartRequests(t *testing.T, envFile string) []chartRequest {
 	if err != nil || len(in.Env) == 0 || in.ServiceHost == "" {
 		t.Fatalf("%s: %v", envFile, err)
 	}
-	// Only what the chart sets: clear ARTEX_* settings of the calling shell.
+	// Only what the chart sets: clear HERMITE_* settings of the calling shell.
 	for _, kv := range os.Environ() {
-		if k, _, _ := strings.Cut(kv, "="); strings.HasPrefix(k, "ARTEX_") {
+		if k, _, _ := strings.Cut(kv, "="); strings.HasPrefix(k, "HERMITE_") {
 			t.Setenv(k, "")
 		}
 	}

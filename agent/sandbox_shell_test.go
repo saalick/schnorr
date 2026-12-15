@@ -133,7 +133,7 @@ func TestSandboxShellToolsFailClosedWithoutSandboxOrContext(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !res.IsError || !strings.Contains(resultText(res), "ARTEX_SANDBOX=required") {
+	if !res.IsError || !strings.Contains(resultText(res), "HERMITE_SANDBOX=required") {
 		t.Fatalf("expected sandbox-required error, got %+v", res)
 	}
 

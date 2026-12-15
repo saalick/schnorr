@@ -192,7 +192,7 @@ func TestKubeExecCreatesIsolatedTaskAndRunsCommand(t *testing.T) {
 	p := f.pod("artex-p-" + h)
 	pc := dig(p, "spec", "containers", 0)
 	penv := envOf(pc)
-	if penv["ARTEX_SCOPE_DOMAINS"] != "example.com" || penv["ARTEX_SCOPE_CIDRS"] != "203.0.113.0/24,10.1.2.3" || penv["ARTEX_TASK_ID"] != taskID {
+	if penv["HERMITE_SCOPE_DOMAINS"] != "example.com" || penv["HERMITE_SCOPE_CIDRS"] != "203.0.113.0/24,10.1.2.3" || penv["HERMITE_TASK_ID"] != taskID {
 		t.Errorf("proxy env = %v", penv)
 	}
 	if dig(pc, "volumeMounts", 0, "subPath") != "egress-audit/"+taskID || dig(pc, "volumeMounts", 0, "mountPath") != "/audit" {
@@ -282,7 +282,7 @@ func TestKubeScopeChangeRecreatesPods(t *testing.T) {
 	if !strings.Contains(ops, "update networkpolicies/artex-p-"+h) {
 		t.Fatalf("proxy policy not updated: %s", ops)
 	}
-	if penv := envOf(dig(f.pod("artex-p-"+h), "spec", "containers", 0)); penv["ARTEX_SCOPE_DOMAINS"] != "b.example" {
+	if penv := envOf(dig(f.pod("artex-p-"+h), "spec", "containers", 0)); penv["HERMITE_SCOPE_DOMAINS"] != "b.example" {
 		t.Fatalf("proxy scope env = %v", penv)
 	}
 	if dig(f.obj("services", "artex-p-"+h), "spec", "clusterIP") != ip {
@@ -715,7 +715,7 @@ func TestKubeScopeCannotOpenClusterRanges(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := kubeTaskHash("t1")
-	if got := envOf(dig(f.pod("artex-p-"+h), "spec", "containers", 0))["ARTEX_SCOPE_CIDRS"]; got != "203.0.113.0/24" {
+	if got := envOf(dig(f.pod("artex-p-"+h), "spec", "containers", 0))["HERMITE_SCOPE_CIDRS"]; got != "203.0.113.0/24" {
 		t.Fatalf("scope without cluster CIDRs = %q", got)
 	}
 
@@ -737,11 +737,11 @@ func TestKubeScopeCannotOpenClusterRanges(t *testing.T) {
 		!strings.Contains(blocks["0.0.0.0/0"], "169.254.0.0/16") || !strings.Contains(blocks["0.0.0.0/0"], "192.0.2.1/32") {
 		t.Fatalf("scope blocks = %v", blocks)
 	}
-	never := envOf(dig(f.pod("artex-p-"+h), "spec", "containers", 0))["ARTEX_NEVER_CIDRS"]
+	never := envOf(dig(f.pod("artex-p-"+h), "spec", "containers", 0))["HERMITE_NEVER_CIDRS"]
 	for _, want := range []string{"169.254.0.0/16", "10.42.0.0/16", "10.43.0.0/16", "192.0.2.1/32", "fd00:ec2::254/128", "fd20:ce::254/128",
 		"0.0.0.0/8", "::/128", "::ffff:0.0.0.0/96", "64:ff9b::a9fe:0/112"} {
 		if !strings.Contains(never, want) {
-			t.Errorf("ARTEX_NEVER_CIDRS %q lacks %s", never, want)
+			t.Errorf("HERMITE_NEVER_CIDRS %q lacks %s", never, want)
 		}
 	}
 

@@ -243,15 +243,15 @@ const defaultOpenAIResponsesModel = "gpt-6.2-sol"
 
 // FromEnv resolves the LLM provider config:
 //
-//	ARTEX_LLM_PROVIDER = anthropic|openai|openai-responses|ollama (default: inferred from keys)
-//	ARTEX_LLM_MODEL    = model id        (default: per provider)
-//	ARTEX_LLM_BASE_URL = endpoint        (optional; ollama defaults to localhost:11434/v1)
-//	ARTEX_LLM_PROXY    = proxy URL        (optional; http/https/socks5)
+//	HERMITE_LLM_PROVIDER = anthropic|openai|openai-responses|ollama (default: inferred from keys)
+//	HERMITE_LLM_MODEL    = model id        (default: per provider)
+//	HERMITE_LLM_BASE_URL = endpoint        (optional; ollama defaults to localhost:11434/v1)
+//	HERMITE_LLM_PROXY    = proxy URL        (optional; http/https/socks5)
 //	ANTHROPIC_API_KEY / OPENAI_API_KEY         = credentials (unused for ollama)
 func FromEnv() (Config, bool) {
 	// Case- and space-insensitive: "Ollama" used to miss every case below and
 	// fall through to anthropic, sending ANTHROPIC_API_KEY to the Ollama base URL.
-	prov := strings.ToLower(strings.TrimSpace(os.Getenv("ARTEX_LLM_PROVIDER")))
+	prov := strings.ToLower(strings.TrimSpace(os.Getenv("HERMITE_LLM_PROVIDER")))
 	anthKey := os.Getenv("ANTHROPIC_API_KEY")
 	oaiKey := os.Getenv("OPENAI_API_KEY")
 
@@ -267,12 +267,12 @@ func FromEnv() (Config, bool) {
 	}
 
 	c := Config{
-		BaseURL: os.Getenv("ARTEX_LLM_BASE_URL"),
-		Model:   os.Getenv("ARTEX_LLM_MODEL"),
-		Proxy:   strings.TrimSpace(os.Getenv("ARTEX_LLM_PROXY")),
-		// Streaming by default; ARTEX_LLM_STREAM=false/0/off explicitly switches to
+		BaseURL: os.Getenv("HERMITE_LLM_BASE_URL"),
+		Model:   os.Getenv("HERMITE_LLM_MODEL"),
+		Proxy:   strings.TrimSpace(os.Getenv("HERMITE_LLM_PROXY")),
+		// Streaming by default; HERMITE_LLM_STREAM=false/0/off explicitly switches to
 		// non-streaming.
-		Stream: !isFalsy(os.Getenv("ARTEX_LLM_STREAM")),
+		Stream: !isFalsy(os.Getenv("HERMITE_LLM_STREAM")),
 	}
 	switch prov {
 	case "openai":
@@ -299,8 +299,8 @@ func FromEnv() (Config, bool) {
 		}
 	case "bedrock-gateway":
 		c.Format = FormatBedrockGateway
-		c.APIKey = strings.TrimSpace(os.Getenv("ARTEX_LLM_API_KEY"))
-		c.CustomHeaders = os.Getenv("ARTEX_LLM_CUSTOM_HEADERS")
+		c.APIKey = strings.TrimSpace(os.Getenv("HERMITE_LLM_API_KEY"))
+		c.CustomHeaders = os.Getenv("HERMITE_LLM_CUSTOM_HEADERS")
 		if c.BaseURL == "" || c.Model == "" {
 			return Config{}, false
 		}

@@ -16,7 +16,7 @@ import (
 	"github.com/hermite-sec/hermite/egress"
 )
 
-const transparentRedirectChildEnv = "ARTEX_TRANSPARENT_REDIRECT_CHILD"
+const transparentRedirectChildEnv = "HERMITE_TRANSPARENT_REDIRECT_CHILD"
 
 // TestTransparentTCPLinuxRealIptablesRedirect exercises real Linux kernel
 // iptables REDIRECT + getsockopt(SOL_IP, SO_ORIGINAL_DST) inside an isolated

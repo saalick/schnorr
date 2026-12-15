@@ -31,7 +31,7 @@ func TestSandboxSkipsStdioMCPDiscovery(t *testing.T) {
 	m := &db.MCPServer{Name: "t-sandbox-stdio", Transport: "stdio", Command: "sh", Args: args, Enabled: true}
 	s := &Server{}
 	err := s.discoverAndCacheMCP(context.Background(), m)
-	if err == nil || !strings.Contains(err.Error(), "ARTEX_SANDBOX=required") {
+	if err == nil || !strings.Contains(err.Error(), "HERMITE_SANDBOX=required") {
 		t.Fatalf("discovery error = %v, want the sandbox refusal", err)
 	}
 	if _, statErr := os.Stat(canary); statErr == nil {
@@ -106,7 +106,7 @@ func TestSandboxCreateMCPRejectsStdio(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !res.IsError || !strings.Contains(res.Flatten(), "ARTEX_SANDBOX=required") {
+	if !res.IsError || !strings.Contains(res.Flatten(), "HERMITE_SANDBOX=required") {
 		t.Fatalf("create_mcp result = %q, want the sandbox refusal", res.Flatten())
 	}
 }

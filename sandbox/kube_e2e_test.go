@@ -17,17 +17,17 @@ import (
 // backend=kubernetes, through its HTTP API, and inspects the cluster with kubectl.
 // scripts/k3d-e2e.sh sets everything up. Enable with:
 //
-//	ARTEX_SANDBOX_KUBE_E2E=1
-//	ARTEX_RUNNER_TOKEN=...                   (the release's ARTEX_RUNNER_TOKEN)
-//	ARTEX_E2E_NAMESPACE=artex
-//	ARTEX_E2E_KUBECONTEXT=k3d-artex          (optional)
-//	ARTEX_E2E_INTERNET=1                     (optional: test allowed egress to example.com)
+//	HERMITE_SANDBOX_KUBE_E2E=1
+//	HERMITE_RUNNER_TOKEN=...                   (the release's HERMITE_RUNNER_TOKEN)
+//	HERMITE_E2E_NAMESPACE=artex
+//	HERMITE_E2E_KUBECONTEXT=k3d-artex          (optional)
+//	HERMITE_E2E_INTERNET=1                     (optional: test allowed egress to example.com)
 func TestKubeSandboxE2E(t *testing.T) {
-	if os.Getenv("ARTEX_SANDBOX_KUBE_E2E") != "1" {
-		t.Skip("set ARTEX_SANDBOX_KUBE_E2E=1 (see scripts/k3d-e2e.sh)")
+	if os.Getenv("HERMITE_SANDBOX_KUBE_E2E") != "1" {
+		t.Skip("set HERMITE_SANDBOX_KUBE_E2E=1 (see scripts/k3d-e2e.sh)")
 	}
-	ns := envDefault("ARTEX_E2E_NAMESPACE", "artex")
-	kctx := os.Getenv("ARTEX_E2E_KUBECONTEXT")
+	ns := envDefault("HERMITE_E2E_NAMESPACE", "artex")
+	kctx := os.Getenv("HERMITE_E2E_KUBECONTEXT")
 	kubectl := func(args ...string) (string, error) {
 		full := []string{"-n", ns}
 		if kctx != "" {
@@ -41,7 +41,7 @@ func TestKubeSandboxE2E(t *testing.T) {
 	const pfPort = "18799"
 	var pf *exec.Cmd
 	startPF := func() {
-		args := []string{"-n", ns, "port-forward", "svc/" + envDefault("ARTEX_E2E_RUNNER_SVC", "artex-runner"), pfPort + ":8789"}
+		args := []string{"-n", ns, "port-forward", "svc/" + envDefault("HERMITE_E2E_RUNNER_SVC", "artex-runner"), pfPort + ":8789"}
 		if kctx != "" {
 			args = append([]string{"--context", kctx}, args...)
 		}
@@ -123,7 +123,7 @@ func TestKubeSandboxE2E(t *testing.T) {
 		if r := sh(t, `ls /var/run/secrets/kubernetes.io/serviceaccount 2>&1; echo rc=$?`); strings.Contains(r.Stdout, "token") {
 			t.Errorf("service account token mounted: %q", r.Stdout)
 		}
-		if r := sh(t, `env`); strings.Contains(r.Stdout, "KUBERNETES_") || strings.Contains(r.Stdout, "ARTEX_") || strings.Contains(r.Stdout, "ANTHROPIC") {
+		if r := sh(t, `env`); strings.Contains(r.Stdout, "KUBERNETES_") || strings.Contains(r.Stdout, "HERMITE_") || strings.Contains(r.Stdout, "ANTHROPIC") {
 			t.Errorf("worker env leaks cluster or server values: %q", r.Stdout)
 		}
 	})
@@ -226,8 +226,8 @@ func TestKubeSandboxE2E(t *testing.T) {
 	})
 
 	t.Run("in-scope egress through proxy", func(t *testing.T) {
-		if os.Getenv("ARTEX_E2E_INTERNET") != "1" {
-			t.Skip("set ARTEX_E2E_INTERNET=1 to test egress to example.com")
+		if os.Getenv("HERMITE_E2E_INTERNET") != "1" {
+			t.Skip("set HERMITE_E2E_INTERNET=1 to test egress to example.com")
 		}
 		r := run(t, ExecRequest{Argv: []string{"bash", "-c", `curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://example.com`},
 			ScopeDomains: []string{"example.com"}})

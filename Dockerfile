@@ -35,19 +35,19 @@ RUN go mod download
 COPY . .
 # Reuse the frontend built above; build.sh skips its own frontend step.
 COPY --from=web /src/web/out ./server/webui/dist
-ARG ARTEX_VERSION=dev
-ARG ARTEX_REVISION=
+ARG HERMITE_VERSION=dev
+ARG HERMITE_REVISION=
 ARG TARGETOS
 ARG TARGETARCH
-# Same flags as the release binaries job (ARTEX_COMPRESS=0, -trimpath,
+# Same flags as the release binaries job (HERMITE_COMPRESS=0, -trimpath,
 # -X main.version), driven through build.sh so there is one build path.
 RUN --mount=type=cache,target=/root/.cache/go-build \
-    ARTEX_SKIP_FRONTEND=1 \
-    ARTEX_SKIP_NPM_CI=1 \
-    ARTEX_COMPRESS=0 \
-    ARTEX_OUTPUT=/out/artex \
-    ARTEX_BUILD_VERSION="${ARTEX_VERSION}" \
-    ARTEX_REVISION="${ARTEX_REVISION}" \
+    HERMITE_SKIP_FRONTEND=1 \
+    HERMITE_SKIP_NPM_CI=1 \
+    HERMITE_COMPRESS=0 \
+    HERMITE_OUTPUT=/out/artex \
+    HERMITE_BUILD_VERSION="${HERMITE_VERSION}" \
+    HERMITE_REVISION="${HERMITE_REVISION}" \
     bash ./build.sh --target "${TARGETOS:-linux}/${TARGETARCH:-amd64}"
 
 # ------------------------------------------------------- third-party tools ---
@@ -339,12 +339,12 @@ RUN find / -xdev -perm /6000 -type f -exec chmod a-s {} +
 COPY skills/ /app/skills/
 # Declared last: an ARG is part of the cache key of every RUN after it, and the
 # revision changes on each commit, so declaring it earlier rebuilt the whole stage.
-ARG ARTEX_VERSION=dev
-ARG ARTEX_REVISION=
+ARG HERMITE_VERSION=dev
+ARG HERMITE_REVISION=
 LABEL org.opencontainers.image.title="ARTEX" \
-      org.opencontainers.image.version="${ARTEX_VERSION}" \
-      org.opencontainers.image.revision="${ARTEX_REVISION}"
-# persistence points: data/ (traffic index, task files, transcripts) and keys/ (jwt.key, secret.key, via ARTEX_JWT_KEY_DIR)
+      org.opencontainers.image.version="${HERMITE_VERSION}" \
+      org.opencontainers.image.revision="${HERMITE_REVISION}"
+# persistence points: data/ (traffic index, task files, transcripts) and keys/ (jwt.key, secret.key, via HERMITE_JWT_KEY_DIR)
 VOLUME ["/app/data", "/app/keys"]
 EXPOSE 8787 8788
 ENTRYPOINT ["/app/start.sh"]

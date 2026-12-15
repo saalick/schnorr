@@ -10,12 +10,12 @@ import (
 )
 
 // EnvADBAllowEndpoints is the task egress proxy's list of exact ip:port ADB
-// endpoints (the operator-configured ARTEX_ADB_ENDPOINTS, filtered to valid IP
+// endpoints (the operator-configured HERMITE_ADB_ENDPOINTS, filtered to valid IP
 // literals by the runner). A worker's SOCKS5 CONNECT to one of these exact
 // endpoints is allowed even when the address is private or in the never-list;
 // it is never an HTTP/HTTPS target, never a CIDR, and never written to
 // task_scope.
-const EnvADBAllowEndpoints = "ARTEX_ADB_ALLOW_ENDPOINTS"
+const EnvADBAllowEndpoints = "HERMITE_ADB_ALLOW_ENDPOINTS"
 
 // ParseADBAllowEndpoints parses a comma- or whitespace-separated list of exact
 // ip:port endpoints. Entries that are not an IP literal with a port (CIDR,

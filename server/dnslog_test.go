@@ -18,7 +18,7 @@ import (
 )
 
 func TestDNSLogSettingsAndTools(t *testing.T) {
-	t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", "1")
+	t.Setenv("HERMITE_DNSLOG_ALLOW_LOCAL", "1")
 	s, _, request := trafficEvidenceServer(t)
 	pg := s.m.pg
 	old, ok, err := pg.GetSetting(settingDNSLog)
@@ -155,7 +155,7 @@ func TestDNSLogSettingsAndTools(t *testing.T) {
 }
 
 func TestDNSLogToolBinding(t *testing.T) {
-	t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", "1")
+	t.Setenv("HERMITE_DNSLOG_ALLOW_LOCAL", "1")
 	s, _, _ := trafficEvidenceServer(t)
 	oldAugment, oldResolve := agent.ToolAugment(), agent.ToolResolve()
 	t.Cleanup(func() { agent.SetToolAugment(oldAugment); agent.SetToolResolve(oldResolve) })
@@ -205,7 +205,7 @@ type dnslogCancelBody struct {
 func (b dnslogCancelBody) Close() error { b.cancel(); return b.ReadCloser.Close() }
 
 func TestDNSLogConnectionTestReleasesQuota(t *testing.T) {
-	t.Setenv("ARTEX_DNSLOG_ALLOW_LOCAL", "1")
+	t.Setenv("HERMITE_DNSLOG_ALLOW_LOCAL", "1")
 	s, _, _ := trafficEvidenceServer(t)
 	old, present, err := s.m.pg.GetSetting(settingDNSLog)
 	if err != nil {

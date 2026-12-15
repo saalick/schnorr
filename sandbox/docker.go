@@ -62,7 +62,7 @@ type DockerConfig struct {
 	WorkerMemoryMiB int64
 	// ADBAllowEndpoints are exact ip:port ADB platform endpoints passed to
 	// each task egress proxy (SOCKS5 CONNECT only) and the first one to the
-	// worker and MCP containers as ARTEX_ADB_ENDPOINT for the task-scoped ADB
+	// worker and MCP containers as HERMITE_ADB_ENDPOINT for the task-scoped ADB
 	// broker. Never a CIDR, never written to task_scope, never an HTTP/HTTPS
 	// target.
 	ADBAllowEndpoints []netip.AddrPort
@@ -411,7 +411,7 @@ func (b *DockerBackend) ensureNetwork(ctx context.Context, name string, internal
 	return nil
 }
 
-// proxyNeverList is the ARTEX_NEVER_CIDRS of a task's proxy: neverCIDRs, the
+// proxyNeverList is the HERMITE_NEVER_CIDRS of a task's proxy: neverCIDRs, the
 // subnets of the egress network, of the capture network and of the task
 // network, the gateway of every bridge network (an address of the Docker
 // host), and the NAT64 forms of the denied IPv4 ranges. Every task's proxy is
@@ -822,7 +822,7 @@ func (b *DockerBackend) resolveHostAuditRoot(ctx context.Context) string {
 // that would expose jwt.key/secret.key to the runner on every install just to learn
 // the path -- so the host path is found without the mount, in order:
 //
-//  1. an explicit operator override: ARTEX_HOST_KEYS_ROOT (absolute, != KeysRoot);
+//  1. an explicit operator override: HERMITE_HOST_KEYS_ROOT (absolute, != KeysRoot);
 //  2. the key dir's own mount, if an operator still identity-mounts it (legacy);
 //  3. derived from the discovered host workspace root by applying the in-container
 //     offset from WorkspaceRoot to KeysRoot. Compose binds data/ and keys/ as
@@ -1007,7 +1007,7 @@ func (b *DockerBackend) usesGVisorRuntime(ctx context.Context) bool {
 }
 
 // writeTaskResolverFile writes the resolver file of the egress proxies. The
-// file is the same for every task (ARTEX_TASK_DNS), and it is kept out of the
+// file is the same for every task (HERMITE_TASK_DNS), and it is kept out of the
 // tasks' audit directories: a task's proxy has its audit directory mounted
 // read-write and owns it (10001:10001), so a file the runner wrote there by
 // name and bound by path could be swapped for a link, for the runner (root)
@@ -1312,14 +1312,14 @@ func (b *DockerBackend) ensureTaskStateCapture(ctx context.Context, tc *taskCont
 			denyJSON = string(raw)
 		}
 		proxyEnv := []string{
-			"ARTEX_TASK_ID=" + taskID,
-			"ARTEX_SCOPE_DOMAINS=" + strings.Join(scopeDomains, ","),
-			"ARTEX_SCOPE_CIDRS=" + strings.Join(scopeCIDRs, ","),
-			"ARTEX_DENY_RULES=" + denyJSON,
-			fmt.Sprintf("ARTEX_PROXY_PORT=%d", DefaultProxyPort),
-			fmt.Sprintf("ARTEX_SOCKS_PORT=%d", DefaultSocksPort),
-			"ARTEX_EGRESS_LOG_PATH=/audit/egress.jsonl",
-			"ARTEX_NEVER_CIDRS=" + never,
+			"HERMITE_TASK_ID=" + taskID,
+			"HERMITE_SCOPE_DOMAINS=" + strings.Join(scopeDomains, ","),
+			"HERMITE_SCOPE_CIDRS=" + strings.Join(scopeCIDRs, ","),
+			"HERMITE_DENY_RULES=" + denyJSON,
+			fmt.Sprintf("HERMITE_PROXY_PORT=%d", DefaultProxyPort),
+			fmt.Sprintf("HERMITE_SOCKS_PORT=%d", DefaultSocksPort),
+			"HERMITE_EGRESS_LOG_PATH=/audit/egress.jsonl",
+			"HERMITE_NEVER_CIDRS=" + never,
 			EnvADBAllowEndpoints + "=" + FormatADBAllowEndpoints(b.cfg.ADBAllowEndpoints),
 		}
 		if b.cfg.ADBSerial != "" {
@@ -1329,7 +1329,7 @@ func (b *DockerBackend) ensureTaskStateCapture(ctx context.Context, tc *taskCont
 			proxyEnv = append(proxyEnv,
 				EnvCaptureUpstream+"="+b.cfg.CaptureUpstream,
 				EnvCaptureToken+"="+tc.captureToken,
-				fmt.Sprintf("ARTEX_CAPTURE_DIRECT_PORT=%d", DefaultCaptureDirectPort))
+				fmt.Sprintf("HERMITE_CAPTURE_DIRECT_PORT=%d", DefaultCaptureDirectPort))
 		}
 		proxySpec := map[string]any{
 			"Image": b.cfg.ProxyImage,
@@ -1352,7 +1352,7 @@ func (b *DockerBackend) ensureTaskStateCapture(ctx context.Context, tc *taskCont
 			},
 		}
 		// Omit "Dns" when unset so the serialized spec stays byte-identical
-		// to the pre-feature form for ARTEX_TASK_DNS-less deployments.
+		// to the pre-feature form for HERMITE_TASK_DNS-less deployments.
 		if len(b.cfg.TaskDNS) > 0 {
 			hostCfg := proxySpec["HostConfig"].(map[string]any)
 			hostCfg["Dns"] = b.cfg.TaskDNS

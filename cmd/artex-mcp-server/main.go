@@ -40,17 +40,17 @@ type apiClient struct {
 func newAPIClient(rawURL, token string) (*apiClient, error) {
 	rawURL = strings.TrimSpace(rawURL)
 	if rawURL == "" {
-		return nil, errors.New("ARTEX_URL is required (for example http://127.0.0.1:8787)")
+		return nil, errors.New("HERMITE_URL is required (for example http://127.0.0.1:8787)")
 	}
 	u, err := url.Parse(rawURL)
 	if err != nil {
-		return nil, fmt.Errorf("invalid ARTEX_URL: %w", err)
+		return nil, fmt.Errorf("invalid HERMITE_URL: %w", err)
 	}
 	if (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		return nil, errors.New("ARTEX_URL must be an http:// or https:// URL with a host")
+		return nil, errors.New("HERMITE_URL must be an http:// or https:// URL with a host")
 	}
 	if u.User != nil {
-		return nil, errors.New("ARTEX_URL must not embed credentials; pass ARTEX_TOKEN instead")
+		return nil, errors.New("HERMITE_URL must not embed credentials; pass HERMITE_TOKEN instead")
 	}
 	base := strings.TrimRight(u.Scheme+"://"+u.Host+u.Path, "/")
 	return &apiClient{
@@ -483,7 +483,7 @@ func (s *mcpServer) serve(ctx context.Context, in io.Reader, out io.Writer) erro
 }
 
 func main() {
-	client, err := newAPIClient(os.Getenv("ARTEX_URL"), os.Getenv("ARTEX_TOKEN"))
+	client, err := newAPIClient(os.Getenv("HERMITE_URL"), os.Getenv("HERMITE_TOKEN"))
 	if err != nil {
 		fmt.Fprintln(os.Stderr, serverName+":", err)
 		os.Exit(1)

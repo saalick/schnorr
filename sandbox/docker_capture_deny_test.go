@@ -53,7 +53,7 @@ func newCaptureExecBackend(t *testing.T, f *captureExecDocker, upstream string) 
 }
 
 // TestDockerCaptureExecPreservesDenyRules verifies that a capture-enabled Exec
-// preserves ARTEX_DENY_RULES in the egress proxy environment alongside the
+// preserves HERMITE_DENY_RULES in the egress proxy environment alongside the
 // capture chain settings, and updates the scope fingerprint (recreating the
 // proxy) whenever deny rules change.
 func TestDockerCaptureExecPreservesDenyRules(t *testing.T) {
@@ -83,19 +83,19 @@ func TestDockerCaptureExecPreservesDenyRules(t *testing.T) {
 	}
 	if !slices.Contains(proxies[0], EnvCaptureUpstream+"=artex:8788") ||
 		!slices.Contains(proxies[0], EnvCaptureToken+"=token-1") ||
-		!slices.Contains(proxies[0], "ARTEX_CAPTURE_DIRECT_PORT=3129") {
+		!slices.Contains(proxies[0], "HERMITE_CAPTURE_DIRECT_PORT=3129") {
 		t.Fatalf("first proxy env = %v, want capture upstream, token, and direct port", proxies[0])
 	}
-	rawFirst := envValue(proxies[0], "ARTEX_DENY_RULES")
+	rawFirst := envValue(proxies[0], "HERMITE_DENY_RULES")
 	if rawFirst == "" {
-		t.Fatalf("first proxy env = %v, missing ARTEX_DENY_RULES", proxies[0])
+		t.Fatalf("first proxy env = %v, missing HERMITE_DENY_RULES", proxies[0])
 	}
 	var gotFirst []DenyRule
 	if err := json.Unmarshal([]byte(rawFirst), &gotFirst); err != nil {
-		t.Fatalf("unmarshal first ARTEX_DENY_RULES=%q: %v", rawFirst, err)
+		t.Fatalf("unmarshal first HERMITE_DENY_RULES=%q: %v", rawFirst, err)
 	}
 	if !slices.Equal(gotFirst, firstRules) {
-		t.Fatalf("first ARTEX_DENY_RULES = %+v, want %+v", gotFirst, firstRules)
+		t.Fatalf("first HERMITE_DENY_RULES = %+v, want %+v", gotFirst, firstRules)
 	}
 	firstHash := b.tasks["t-cap-deny"].scopeHash
 	wantFirstHash := scopeFingerprint([]string{"allowed.example"}, nil, firstRules) + "|capture=artex:8788|" + DefaultCaptureNet + "|token-1"
@@ -112,7 +112,7 @@ func TestDockerCaptureExecPreservesDenyRules(t *testing.T) {
 	}
 
 	// Updating deny rules while capture stays on must change scopeHash and
-	// recreate the proxy with the new ARTEX_DENY_RULES and capture env intact.
+	// recreate the proxy with the new HERMITE_DENY_RULES and capture env intact.
 	secondRules := []DenyRule{
 		{Kind: "exact_domain", Pattern: "admin.allowed.example"},
 		{Kind: "cidr", Pattern: "198.51.100.0/24"},
@@ -138,12 +138,12 @@ func TestDockerCaptureExecPreservesDenyRules(t *testing.T) {
 		!slices.Contains(proxies[1], EnvCaptureToken+"=token-1") {
 		t.Fatalf("second proxy env = %v, lost capture chain settings", proxies[1])
 	}
-	rawSecond := envValue(proxies[1], "ARTEX_DENY_RULES")
+	rawSecond := envValue(proxies[1], "HERMITE_DENY_RULES")
 	var gotSecond []DenyRule
 	if err := json.Unmarshal([]byte(rawSecond), &gotSecond); err != nil {
-		t.Fatalf("unmarshal second ARTEX_DENY_RULES=%q: %v", rawSecond, err)
+		t.Fatalf("unmarshal second HERMITE_DENY_RULES=%q: %v", rawSecond, err)
 	}
 	if !slices.Equal(gotSecond, secondRules) {
-		t.Fatalf("second ARTEX_DENY_RULES = %+v, want %+v", gotSecond, secondRules)
+		t.Fatalf("second HERMITE_DENY_RULES = %+v, want %+v", gotSecond, secondRules)
 	}
 }

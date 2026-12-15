@@ -11,9 +11,9 @@ import (
 )
 
 func TestVEDASOptionsRequireCatalogRoot(t *testing.T) {
-	if os.Getenv("ARTEX_TEST_VEDAS_OPTION") == "1" {
+	if os.Getenv("HERMITE_TEST_VEDAS_OPTION") == "1" {
 		flag.CommandLine = flag.NewFlagSet("artex", flag.ContinueOnError)
-		os.Args = []string{"artex", os.Getenv("ARTEX_TEST_VEDAS_ARG")}
+		os.Args = []string{"artex", os.Getenv("HERMITE_TEST_VEDAS_ARG")}
 		os.Exit(run())
 	}
 	for _, option := range []string{
@@ -26,7 +26,7 @@ func TestVEDASOptionsRequireCatalogRoot(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
 			cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestVEDASOptionsRequireCatalogRoot$")
-			cmd.Env = append(os.Environ(), "ARTEX_TEST_VEDAS_OPTION=1", "ARTEX_TEST_VEDAS_ARG="+option)
+			cmd.Env = append(os.Environ(), "HERMITE_TEST_VEDAS_OPTION=1", "HERMITE_TEST_VEDAS_ARG="+option)
 			output, err := cmd.CombinedOutput()
 			if ctx.Err() != nil || err == nil || !strings.Contains(string(output), "-vedas-catalog-root is required") {
 				t.Fatalf("expected missing-root error without server startup, got %v: %s", err, output)
@@ -36,9 +36,9 @@ func TestVEDASOptionsRequireCatalogRoot(t *testing.T) {
 }
 
 func TestVEDASModeRejectsConflictingCLIModes(t *testing.T) {
-	if os.Getenv("ARTEX_TEST_VEDAS_CONFLICT") == "1" {
+	if os.Getenv("HERMITE_TEST_VEDAS_CONFLICT") == "1" {
 		flag.CommandLine = flag.NewFlagSet("artex", flag.ContinueOnError)
-		os.Args = append([]string{"artex"}, strings.Split(os.Getenv("ARTEX_TEST_VEDAS_ARGS"), "\x1f")...)
+		os.Args = append([]string{"artex"}, strings.Split(os.Getenv("HERMITE_TEST_VEDAS_ARGS"), "\x1f")...)
 		os.Exit(run())
 	}
 	root := t.TempDir()
@@ -53,7 +53,7 @@ func TestVEDASModeRejectsConflictingCLIModes(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
 			cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestVEDASModeRejectsConflictingCLIModes$")
-			cmd.Env = append(os.Environ(), "ARTEX_TEST_VEDAS_CONFLICT=1", "ARTEX_TEST_VEDAS_ARGS="+strings.Join(tc.args, "\x1f"))
+			cmd.Env = append(os.Environ(), "HERMITE_TEST_VEDAS_CONFLICT=1", "HERMITE_TEST_VEDAS_ARGS="+strings.Join(tc.args, "\x1f"))
 			output, err := cmd.CombinedOutput()
 			if ctx.Err() != nil || err == nil || !strings.Contains(string(output), "mutually exclusive modes") {
 				t.Fatalf("expected mutually exclusive mode error, got %v: %s", err, output)

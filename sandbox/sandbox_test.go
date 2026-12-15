@@ -25,7 +25,7 @@ import (
 
 func TestValidateEnvRejectsForbiddenPatternsAndOversizedValues(t *testing.T) {
 	forbidden := []string{
-		"ARTEX_PG_DSN", "ARTEX_RUNNER_TOKEN", "artex_secret",
+		"HERMITE_PG_DSN", "HERMITE_RUNNER_TOKEN", "artex_secret",
 		"OPENAI_API_KEY", "JWT_KEY", "AUTH_TOKEN", "DB_PASSWORD", "CLIENT_SECRET",
 		"PGHOST", "PGPASSWORD", "PGUSER",
 		"AWS_ACCESS_KEY_ID", "GCP_PROJECT", "AZURE_CLIENT_ID",
@@ -226,7 +226,7 @@ func TestEgressPolicyAndProxyAllowDenyAndDNSPinning(t *testing.T) {
 		"192.168.1.1",
 		"evil.example",
 		"rebind.allowed.example",    // DNS rebinding to IMDS denied!
-		"ipv6-imds.allowed.example", // IPv6 IMDS denied unless in ARTEX_SCOPE_CIDRS!
+		"ipv6-imds.allowed.example", // IPv6 IMDS denied unless in HERMITE_SCOPE_CIDRS!
 	}
 	for _, h := range deniedHosts {
 		if _, err := polStrict.ResolveAndCheck(context.Background(), h); err == nil {
@@ -352,7 +352,7 @@ type composeProject struct {
 	} `json:"services"`
 }
 
-// composeRendered renders the sandbox overlay with any ARTEX_DOCKER_SOCK from
+// composeRendered renders the sandbox overlay with any HERMITE_DOCKER_SOCK from
 // the host environment removed, then appends extra env entries.
 func composeRendered(t *testing.T, extra ...string) composeProject {
 	t.Helper()
@@ -361,12 +361,12 @@ func composeRendered(t *testing.T, extra ...string) composeProject {
 	}
 	env := make([]string, 0, len(os.Environ())+3)
 	for _, kv := range os.Environ() {
-		if strings.HasPrefix(kv, "ARTEX_DOCKER_SOCK=") {
+		if strings.HasPrefix(kv, "HERMITE_DOCKER_SOCK=") {
 			continue
 		}
 		env = append(env, kv)
 	}
-	env = append(env, "POSTGRES_PASSWORD=test", "ARTEX_RUNNER_TOKEN=testtoken")
+	env = append(env, "POSTGRES_PASSWORD=test", "HERMITE_RUNNER_TOKEN=testtoken")
 	env = append(env, extra...)
 	cmd := exec.Command("docker", "compose", "-f", "../docker-compose.yml", "-f", "../docker-compose.sandbox.yml", "config", "--format", "json")
 	cmd.Env = env
@@ -422,8 +422,8 @@ func TestComposeSandboxConfigBoundary(t *testing.T) {
 		t.Fatalf("runner-net must be internal: true, got %+v", cfg.Networks)
 	}
 	artexSvc := cfg.Services["artex"]
-	if artexSvc.Environment["ARTEX_SANDBOX"] != "required" {
-		t.Fatalf("artex ARTEX_SANDBOX = %q, want required", artexSvc.Environment["ARTEX_SANDBOX"])
+	if artexSvc.Environment["HERMITE_SANDBOX"] != "required" {
+		t.Fatalf("artex HERMITE_SANDBOX = %q, want required", artexSvc.Environment["HERMITE_SANDBOX"])
 	}
 	runnerSvc := cfg.Services["artex-runner"]
 	if _, hasRunnerNet := runnerSvc.Networks["runner-net"]; len(runnerSvc.Networks) != 1 || !hasRunnerNet {
@@ -433,10 +433,10 @@ func TestComposeSandboxConfigBoundary(t *testing.T) {
 }
 
 // TestComposeRunnerSocketIsConfigurable covers the rootless Podman case (#742):
-// the host side follows ARTEX_DOCKER_SOCK while the in-container path does not.
+// the host side follows HERMITE_DOCKER_SOCK while the in-container path does not.
 func TestComposeRunnerSocketIsConfigurable(t *testing.T) {
 	const sock = "/run/user/1000/podman/podman.sock"
-	cfg := composeRendered(t, "ARTEX_DOCKER_SOCK="+sock)
+	cfg := composeRendered(t, "HERMITE_DOCKER_SOCK="+sock)
 	assertRunnerSocket(t, cfg, sock)
 }
 

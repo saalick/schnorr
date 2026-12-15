@@ -249,7 +249,7 @@ func TestKubeNAT64FormsOfDeniedRangesAreNeverReachable(t *testing.T) {
 		c.ClusterCIDRs = []string{"10.42.0.0/16", "fd00:42::/56"}
 		c.ProxyDeniedCIDRs = []string{"198.51.100.0/24"}
 	})
-	// The proxy gets the same list (ARTEX_NEVER_CIDRS). Every IPv4 range on it or
+	// The proxy gets the same list (HERMITE_NEVER_CIDRS). Every IPv4 range on it or
 	// denied by the proxy's public rule must have its NAT64 form covered.
 	never := mustParsePrefixes(ParseCSV(b.neverList()))
 	v4 := mustParsePrefixes(b.cfg.ProxyDeniedCIDRs)

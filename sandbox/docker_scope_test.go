@@ -100,15 +100,15 @@ func TestDockerBackendRecreatesProxyWhenScopeApproved(t *testing.T) {
 		return ""
 	}
 
-	// 1. Initial exec before approval: proxy starts with empty ARTEX_SCOPE_DOMAINS.
+	// 1. Initial exec before approval: proxy starts with empty HERMITE_SCOPE_DOMAINS.
 	if _, err := b.Exec(ctx, "6", ExecRequest{Argv: []string{"true"}, TimeoutMS: 1000}); err != nil {
 		t.Fatalf("Exec #1: %v", err)
 	}
-	// 2. Scope approved (root_domain xxx.com): proxy is deleted and recreated with ARTEX_SCOPE_DOMAINS=xxx.com.
+	// 2. Scope approved (root_domain xxx.com): proxy is deleted and recreated with HERMITE_SCOPE_DOMAINS=xxx.com.
 	if _, err := b.Exec(ctx, "6", ExecRequest{Argv: []string{"true"}, TimeoutMS: 1000, ScopeDomains: []string{"xxx.com"}}); err != nil {
 		t.Fatalf("Exec #2: %v", err)
 	}
-	// 3. Scope revoked: proxy is deleted and recreated with empty ARTEX_SCOPE_DOMAINS.
+	// 3. Scope revoked: proxy is deleted and recreated with empty HERMITE_SCOPE_DOMAINS.
 	resp, err := b.Exec(ctx, "6", ExecRequest{Argv: []string{"true"}, TimeoutMS: 1000})
 	if err != nil {
 		t.Fatalf("Exec #3: %v", err)
@@ -126,15 +126,15 @@ func TestDockerBackendRecreatesProxyWhenScopeApproved(t *testing.T) {
 	if proxyDeletes != 3 || len(proxyEnvs) != 3 {
 		t.Fatalf("proxyDeletes=%d len(proxyEnvs)=%d, want 3/3", proxyDeletes, len(proxyEnvs))
 	}
-	if got := envVal(proxyEnvs[0], "ARTEX_SCOPE_DOMAINS"); got != "" {
-		t.Fatalf("initial ARTEX_SCOPE_DOMAINS = %q, want empty", got)
+	if got := envVal(proxyEnvs[0], "HERMITE_SCOPE_DOMAINS"); got != "" {
+		t.Fatalf("initial HERMITE_SCOPE_DOMAINS = %q, want empty", got)
 	}
-	approvedDomains := envVal(proxyEnvs[1], "ARTEX_SCOPE_DOMAINS")
+	approvedDomains := envVal(proxyEnvs[1], "HERMITE_SCOPE_DOMAINS")
 	if approvedDomains != "xxx.com" {
-		t.Fatalf("approved ARTEX_SCOPE_DOMAINS = %q, want xxx.com", approvedDomains)
+		t.Fatalf("approved HERMITE_SCOPE_DOMAINS = %q, want xxx.com", approvedDomains)
 	}
-	if got := envVal(proxyEnvs[2], "ARTEX_SCOPE_DOMAINS"); got != "" {
-		t.Fatalf("revoked ARTEX_SCOPE_DOMAINS = %q, want empty", got)
+	if got := envVal(proxyEnvs[2], "HERMITE_SCOPE_DOMAINS"); got != "" {
+		t.Fatalf("revoked HERMITE_SCOPE_DOMAINS = %q, want empty", got)
 	}
 
 	// Verify artex-egress-proxy's policy builder accepts xxx.com from that env var and denies other domains.

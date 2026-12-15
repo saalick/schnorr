@@ -520,7 +520,7 @@ func (c *checker) replay(reqs []recorded, svcOut bool) {
 		}
 		if svcOut && rq.Op == "CREATE" && strings.HasPrefix(rq.Name, "artex-p-") && rq.Resource == "pods" {
 			why := strings.Join(c.admit(r), " | ")
-			c.result(strings.Contains(why, "ARTEX_NEVER_CIDRS"), "deny  "+label+" (Service IP outside the CIDRs)", why)
+			c.result(strings.Contains(why, "HERMITE_NEVER_CIDRS"), "deny  "+label+" (Service IP outside the CIDRs)", why)
 			continue
 		}
 		c.expect(true, label, r)
@@ -595,7 +595,7 @@ func (c *checker) variations(reqs []recorded) {
 		}
 		return ""
 	}
-	never := envOf(pod("egress-proxy"), "ARTEX_NEVER_CIDRS")
+	never := envOf(pod("egress-proxy"), "HERMITE_NEVER_CIDRS")
 	tr, zero, p22 := true, int64(0), intstr.FromInt(22)
 	q := resource.MustParse
 
@@ -652,7 +652,7 @@ func (c *checker) variations(reqs []recorded) {
 	w("container SELinux options", func(p *corev1.Pod) { sc(p).SELinuxOptions = &corev1.SELinuxOptions{Type: "spc_t"} })
 	w("env from a Secret key", func(p *corev1.Pod) {
 		c0(p).Env = append(c0(p).Env, corev1.EnvVar{Name: "T", ValueFrom: &corev1.EnvVarSource{SecretKeyRef: &corev1.SecretKeySelector{
-			LocalObjectReference: corev1.LocalObjectReference{Name: "artex-secrets"}, Key: "ARTEX_RUNNER_TOKEN"}}})
+			LocalObjectReference: corev1.LocalObjectReference{Name: "artex-secrets"}, Key: "HERMITE_RUNNER_TOKEN"}}})
 	})
 	w("hostIP", func(p *corev1.Pod) { c0(p).Ports = []corev1.ContainerPort{{ContainerPort: 80, HostIP: "0.0.0.0"}} })
 	w("block device", func(p *corev1.Pod) { c0(p).VolumeDevices = []corev1.VolumeDevice{{Name: "data", DevicePath: "/dev/x"}} })
@@ -828,24 +828,24 @@ func (c *checker) variations(reqs []recorded) {
 		p.Spec.DNSConfig.Options = append(p.Spec.DNSConfig.Options, corev1.PodDNSConfigOption{Name: "edns0"})
 	})
 	px("DNS search domain", false, func(p *corev1.Pod) { p.Spec.DNSConfig.Searches = []string{"svc.cluster.local"} })
-	px("without ARTEX_NEVER_CIDRS", false, func(p *corev1.Pod) { c0(p).Env = c0(p).Env[:len(c0(p).Env)-1] })
-	px("ARTEX_NEVER_CIDRS empty", false, func(p *corev1.Pod) { setEnv(p, "ARTEX_NEVER_CIDRS", "") })
-	px("ARTEX_NEVER_CIDRS without the NAT64 forms", false, func(p *corev1.Pod) {
-		setEnv(p, "ARTEX_NEVER_CIDRS", never[:strings.Index(never, ",64:ff9b::")])
+	px("without HERMITE_NEVER_CIDRS", false, func(p *corev1.Pod) { c0(p).Env = c0(p).Env[:len(c0(p).Env)-1] })
+	px("HERMITE_NEVER_CIDRS empty", false, func(p *corev1.Pod) { setEnv(p, "HERMITE_NEVER_CIDRS", "") })
+	px("HERMITE_NEVER_CIDRS without the NAT64 forms", false, func(p *corev1.Pod) {
+		setEnv(p, "HERMITE_NEVER_CIDRS", never[:strings.Index(never, ",64:ff9b::")])
 	})
-	px("ARTEX_NEVER_CIDRS without its first entry", false, func(p *corev1.Pod) {
-		setEnv(p, "ARTEX_NEVER_CIDRS", never[strings.Index(never, ",")+1:])
+	px("HERMITE_NEVER_CIDRS without its first entry", false, func(p *corev1.Pod) {
+		setEnv(p, "HERMITE_NEVER_CIDRS", never[strings.Index(never, ",")+1:])
 	})
 	px("LD_PRELOAD added", false, func(p *corev1.Pod) {
 		c0(p).Env = append(c0(p).Env, corev1.EnvVar{Name: "LD_PRELOAD", Value: "/audit/x.so"})
 	})
 	px("env reordered", false, func(p *corev1.Pod) { e := c0(p).Env; e[3], e[4] = e[4], e[3] })
-	px("audit log path", false, func(p *corev1.Pod) { setEnv(p, "ARTEX_EGRESS_LOG_PATH", "/dev/null") })
-	px("task ID of another task", false, func(p *corev1.Pod) { setEnv(p, "ARTEX_TASK_ID", "task-other") })
-	px("scope CIDRs with a space", false, func(p *corev1.Pod) { setEnv(p, "ARTEX_SCOPE_CIDRS", "198.51.100.0/24, 0.0.0.0/0") })
+	px("audit log path", false, func(p *corev1.Pod) { setEnv(p, "HERMITE_EGRESS_LOG_PATH", "/dev/null") })
+	px("task ID of another task", false, func(p *corev1.Pod) { setEnv(p, "HERMITE_TASK_ID", "task-other") })
+	px("scope CIDRs with a space", false, func(p *corev1.Pod) { setEnv(p, "HERMITE_SCOPE_CIDRS", "198.51.100.0/24, 0.0.0.0/0") })
 	px("other scope (per task, shape only)", true, func(p *corev1.Pod) {
-		setEnv(p, "ARTEX_SCOPE_CIDRS", "0.0.0.0/0,::/0")
-		setEnv(p, "ARTEX_SCOPE_DOMAINS", "*.example.net")
+		setEnv(p, "HERMITE_SCOPE_CIDRS", "0.0.0.0/0,::/0")
+		setEnv(p, "HERMITE_SCOPE_DOMAINS", "*.example.net")
 	})
 	px("largest scope values (120 KB each)", true, func(p *corev1.Pod) {
 		var d, cs []string
@@ -855,15 +855,15 @@ func (c *checker) variations(reqs []recorded) {
 		for i := 0; len(strings.Join(cs, ",")) < 120000; i++ {
 			cs = append(cs, fmt.Sprintf("2001:db8:%x::/48", i))
 		}
-		setEnv(p, "ARTEX_SCOPE_DOMAINS", strings.Join(d, ","))
-		setEnv(p, "ARTEX_SCOPE_CIDRS", strings.Join(cs, ","))
+		setEnv(p, "HERMITE_SCOPE_DOMAINS", strings.Join(d, ","))
+		setEnv(p, "HERMITE_SCOPE_CIDRS", strings.Join(cs, ","))
 	})
 	// Every value of both environments, with something before or after it,
 	// except the task's block rules: like the scope, the runner sets them per
 	// task, and they only narrow what the proxy allows.
 	for _, comp := range []string{"worker", "egress-proxy"} {
 		for _, e := range c0(pod(comp)).Env {
-			if e.Name == "ARTEX_DENY_RULES" {
+			if e.Name == "HERMITE_DENY_RULES" {
 				continue
 			}
 			for _, v := range []string{e.Value + " x", "x " + e.Value} {
@@ -979,7 +979,7 @@ func (c *checker) variations(reqs []recorded) {
 	proxyNP("scope 64:ff9b::a9fe:a9fe/128 (metadata)", false, "task-none", block("64:ff9b::a9fe:a9fe/128"))
 	// Drop each except the backend wrote under the internet rule and the widest
 	// scopes. Refused exactly when a range of the backend's never-list
-	// (ARTEX_NEVER_CIDRS) inside the block is then no longer excepted. The
+	// (HERMITE_NEVER_CIDRS) inside the block is then no longer excepted. The
 	// IPv4-mapped range is left out, as the policy does.
 	var neverP []netip.Prefix
 	for _, s := range strings.Split(never, ",") {
@@ -1184,7 +1184,7 @@ func (c *checker) fields(reqs []recorded) {
 func (c *checker) rendered(docs []doc, reqs []recorded) {
 	env := runnerEnv(docs, c.ns)
 	var protected []netip.Prefix // cluster and API server CIDRs, metadata, and NAT64 forms
-	for _, s := range append(strings.Split(env["ARTEX_KUBE_CLUSTER_CIDRS"], ","),
+	for _, s := range append(strings.Split(env["HERMITE_KUBE_CLUSTER_CIDRS"], ","),
 		"169.254.0.0/16", "100.100.100.200/32", "168.63.129.16/32", "fe80::/10", "fd00:ec2::254/128", "fd00:ec2::23/128", "fd20:ce::254/128") {
 		p := netip.MustParsePrefix(s).Masked()
 		protected = append(protected, p)

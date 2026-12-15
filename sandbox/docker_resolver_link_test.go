@@ -13,7 +13,7 @@ import (
 	"testing"
 )
 
-// resolverDocker is a Docker API fake for task "r1" with ARTEX_TASK_DNS set.
+// resolverDocker is a Docker API fake for task "r1" with HERMITE_TASK_DNS set.
 // It serves /info with the configured runtime and records the binds and DNS
 // settings of each egress proxy it creates.
 type resolverDocker struct {

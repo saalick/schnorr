@@ -185,7 +185,7 @@ type targetCheck struct {
 	pinsRead bool
 	// preresolved, when set, is consulted by resolve() before any real
 	// lookup: a trusted caller (the sandbox egress policy, in
-	// ARTEX_SANDBOX=required mode) already resolved and validated this
+	// HERMITE_SANDBOX=required mode) already resolved and validated this
 	// exact host:port, so resolve() reuses that answer instead of
 	// performing a second, independent resolution. See sandboxIdentityFor
 	// in sandbox_identity.go and its use in dialTarget.

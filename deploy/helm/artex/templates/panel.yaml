@@ -114,22 +114,22 @@ spec:
           # The recording proxy stays on loopback unless recordingProxy.enabled.
           args: ["-addr", ":8787", "-proxy", {{ ternary ":8788" "127.0.0.1:8788" .Values.panel.recordingProxy.enabled | quote }}]
           env:
-            - name: ARTEX_PG_HOST
+            - name: HERMITE_PG_HOST
               value: {{ $pgHost | quote }}
-            - name: ARTEX_PG_PORT
+            - name: HERMITE_PG_PORT
               value: {{ ternary 5432 $pg.external.port $pg.enabled | toString | quote }}
-            - name: ARTEX_PG_USER
+            - name: HERMITE_PG_USER
               value: {{ $pg.user | quote }}
-            - name: ARTEX_PG_DBNAME
+            - name: HERMITE_PG_DBNAME
               value: {{ $pg.database | quote }}
-            - name: ARTEX_PG_SSLMODE
+            - name: HERMITE_PG_SSLMODE
               value: {{ ternary "disable" $pg.external.sslMode $pg.enabled | quote }}
-            - name: ARTEX_PG_PASSWORD
+            - name: HERMITE_PG_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: {{ $secret }}
                   key: POSTGRES_PASSWORD
-            {{- range list "ANTHROPIC_API_KEY" "OPENAI_API_KEY" "ARTEX_SECRET_KEY" }}
+            {{- range list "ANTHROPIC_API_KEY" "OPENAI_API_KEY" "HERMITE_SECRET_KEY" }}
             - name: {{ . }}
               valueFrom:
                 secretKeyRef:
@@ -137,17 +137,17 @@ spec:
                   key: {{ . }}
                   optional: true
             {{- end }}
-            - name: ARTEX_JWT_KEY_DIR
+            - name: HERMITE_JWT_KEY_DIR
               value: /app/keys
-            - name: ARTEX_SANDBOX
+            - name: HERMITE_SANDBOX
               value: required
-            - name: ARTEX_RUNNER_URL
+            - name: HERMITE_RUNNER_URL
               value: {{ printf "http://%s-runner:8789" $full | quote }}
-            - name: ARTEX_RUNNER_TOKEN
+            - name: HERMITE_RUNNER_TOKEN
               valueFrom:
                 secretKeyRef:
                   name: {{ $secret }}
-                  key: ARTEX_RUNNER_TOKEN
+                  key: HERMITE_RUNNER_TOKEN
             {{- range $k, $v := .Values.panel.env }}
             - name: {{ $k }}
               value: {{ $v | quote }}

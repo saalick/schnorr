@@ -60,7 +60,7 @@ func TestFingerprintTargetSandboxBlocksUnscopedLoopbackWithGateOff(t *testing.T)
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if hits.Load() != 0 {
-		t.Fatalf("internal loopback target was reached %d times despite ARTEX_SANDBOX=required", hits.Load())
+		t.Fatalf("internal loopback target was reached %d times despite HERMITE_SANDBOX=required", hits.Load())
 	}
 }
 

@@ -419,7 +419,7 @@ func TestWorkerCommandExemptsConfiguredADBEndpoints(t *testing.T) {
 		}
 	}
 
-	// When ARTEX_ADB_ENDPOINTS is unset, adb -s IP:port is gated normally.
+	// When HERMITE_ADB_ENDPOINTS is unset, adb -s IP:port is gated normally.
 	g.store.rules = nil
 	t.Setenv(ADBEndpointsEnv, "")
 	if reqs, res := checkBash(g.ctx(), `adb -s 192.168.1.50:5555 shell id`); res.Code != "" || !hasRequest(reqs, TargetRequest{Host: "192.168.1.50", Port: 5555}) {

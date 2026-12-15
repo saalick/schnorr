@@ -51,7 +51,7 @@ type forward struct {
 func main() {
 	listen := flag.String("listen", "127.0.0.1:5037", "loopback address to listen on")
 	endpointArg := flag.String("endpoint", os.Getenv(sandbox.EnvADBEndpoint), "ADB server endpoint ip:port")
-	proxyArg := flag.String("proxy", "", "SOCKS5 proxy URL (default: ARTEX_ADB_PROXY, ALL_PROXY)")
+	proxyArg := flag.String("proxy", "", "SOCKS5 proxy URL (default: HERMITE_ADB_PROXY, ALL_PROXY)")
 	serialArg := flag.String("serial", os.Getenv(sandbox.EnvADBSerial), "single ADB device serial exposed to this task")
 	flag.Parse()
 
@@ -66,7 +66,7 @@ func main() {
 	}
 	proxyRaw := strings.TrimSpace(*proxyArg)
 	if proxyRaw == "" {
-		proxyRaw = firstEnv("ARTEX_ADB_PROXY", "ALL_PROXY", "all_proxy")
+		proxyRaw = firstEnv("HERMITE_ADB_PROXY", "ALL_PROXY", "all_proxy")
 	}
 	proxyAddr, err := sandbox.ADBSOCKS5ProxyAddr(proxyRaw)
 	if err != nil {
@@ -75,7 +75,7 @@ func main() {
 	}
 	serial := strings.TrimSpace(*serialArg)
 	if !sandbox.ValidADBSerial(serial) {
-		fmt.Fprintln(os.Stderr, "artex-adb-broker: ARTEX_ADB_SERIAL must name one device serial")
+		fmt.Fprintln(os.Stderr, "artex-adb-broker: HERMITE_ADB_SERIAL must name one device serial")
 		os.Exit(2)
 	}
 

@@ -153,7 +153,7 @@ func TestDockerCaptureChainsProxyAndMountsCA(t *testing.T) {
 		t.Fatal(err)
 	}
 	proxies, workers, _ := f.snapshot()
-	if len(proxies) != 1 || !slices.Contains(proxies[0], EnvCaptureUpstream+"=artex:8788") || !slices.Contains(proxies[0], "ARTEX_CAPTURE_DIRECT_PORT=3129") ||
+	if len(proxies) != 1 || !slices.Contains(proxies[0], EnvCaptureUpstream+"=artex:8788") || !slices.Contains(proxies[0], "HERMITE_CAPTURE_DIRECT_PORT=3129") ||
 		!slices.Contains(proxies[0], EnvCaptureToken+"=token-1") {
 		t.Fatalf("proxy env = %v, want the capture upstream, token and direct port", proxies)
 	}
@@ -162,7 +162,7 @@ func TestDockerCaptureChainsProxyAndMountsCA(t *testing.T) {
 	if got := f.networkConnects(); !slices.Equal(got, []string{DefaultEgressNet, DefaultCaptureNet}) {
 		t.Fatalf("proxy network connects = %v, want the egress then the capture network", got)
 	}
-	if never := envValue(proxies[0], "ARTEX_NEVER_CIDRS"); !strings.Contains(never, "172.31.7.0/24") || !strings.Contains(never, "172.30.0.0/24") {
+	if never := envValue(proxies[0], "HERMITE_NEVER_CIDRS"); !strings.Contains(never, "172.31.7.0/24") || !strings.Contains(never, "172.30.0.0/24") {
 		t.Fatalf("never-list %q, want the capture and egress subnets", never)
 	}
 	wantBind := filepath.Join(au, "_capture-ca", "t1") + ":" + WorkerCaptureDir + ":ro"
@@ -190,7 +190,7 @@ func TestDockerCaptureChainsProxyAndMountsCA(t *testing.T) {
 		t.Fatal(err)
 	}
 	proxies, workers, _ = f.snapshot()
-	if len(proxies) != 2 || hasEnv(proxies[1], EnvCaptureUpstream) || hasEnv(proxies[1], "ARTEX_CAPTURE_DIRECT_PORT") || hasEnv(proxies[1], EnvCaptureToken) {
+	if len(proxies) != 2 || hasEnv(proxies[1], EnvCaptureUpstream) || hasEnv(proxies[1], "HERMITE_CAPTURE_DIRECT_PORT") || hasEnv(proxies[1], EnvCaptureToken) {
 		t.Fatalf("capture off: proxy env = %v, want an unchained proxy", proxies)
 	}
 	// The unchained proxy is not on the capture network, whose subnet stays
@@ -198,7 +198,7 @@ func TestDockerCaptureChainsProxyAndMountsCA(t *testing.T) {
 	if got := f.networkConnects(); !slices.Equal(got, []string{DefaultEgressNet, DefaultCaptureNet, DefaultEgressNet}) {
 		t.Fatalf("network connects = %v, want the unchained proxy on the egress network only", got)
 	}
-	if never := envValue(proxies[1], "ARTEX_NEVER_CIDRS"); !strings.Contains(never, "172.31.7.0/24") {
+	if never := envValue(proxies[1], "HERMITE_NEVER_CIDRS"); !strings.Contains(never, "172.31.7.0/24") {
 		t.Fatalf("unchained never-list %q, want the capture subnet", never)
 	}
 	if len(workers) != 1 {
@@ -402,7 +402,7 @@ func TestValidateCaptureToken(t *testing.T) {
 		"empty":     "",
 		"oversized": strings.Repeat("k", MaxCaptureTokenBytes+1),
 		"colon":     "3129:token",
-		"newline":   "token\nARTEX_SCOPE_CIDRS=0.0.0.0/0",
+		"newline":   "token\nHERMITE_SCOPE_CIDRS=0.0.0.0/0",
 		"space":     "to ken",
 		"equals":    "a=b",
 		"non-ascii": "t\xc3\xb6ken",

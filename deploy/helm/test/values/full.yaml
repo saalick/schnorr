@@ -12,8 +12,8 @@ panel:
   recordingProxy:
     enabled: true
   env:
-    ARTEX_LLM_PROVIDER: anthropic
-    ARTEX_UPDATE_CHECK: "0"
+    HERMITE_LLM_PROVIDER: anthropic
+    HERMITE_UPDATE_CHECK: "0"
 sandbox:
   runtimeClassName: gvisor
   globalDefaultPriorityClass: default-priority

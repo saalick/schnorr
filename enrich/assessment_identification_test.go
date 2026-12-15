@@ -18,7 +18,7 @@ func TestAssessmentEnrichmentUserAgent(t *testing.T) {
 	const legacyUA = "LegacyFixture/1.2"
 	prev := egress.CurrentProfile()
 	t.Cleanup(func() { egress.SetProfile(prev) })
-	t.Setenv("ARTEX_TARGET_USER_AGENT", legacyUA)
+	t.Setenv("HERMITE_TARGET_USER_AGENT", legacyUA)
 	legacy, ok := egress.ProfileByName("balanced")
 	if !ok {
 		t.Fatal("balanced noise profile unavailable")

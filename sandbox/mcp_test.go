@@ -26,7 +26,7 @@ func TestMCPProfilesAreAdministratorConfiguration(t *testing.T) {
 		`{"rea":{"image":"tools:local","command":"rea","memory_mib":4096}}`,
 		`{"rea":{"image":"tools:local","command":"/usr/bin/rea","memory_mib":0}}`,
 		`{"rea":{"image":"tools:local","command":"/usr/bin/rea","memory_mib":4096,"privileged":true}}`,
-		`{"rea":{"image":"tools:local","command":"/usr/bin/rea","memory_mib":4096,"env":{"ARTEX_RUNNER_TOKEN":"do-not-forward"}}}`,
+		`{"rea":{"image":"tools:local","command":"/usr/bin/rea","memory_mib":4096,"env":{"HERMITE_RUNNER_TOKEN":"do-not-forward"}}}`,
 		`{} {}`,
 	} {
 		p := filepath.Join(t.TempDir(), "profiles.json")
@@ -386,16 +386,16 @@ func TestMCPRecoveryRetainsUnknownProfileForCleanup(t *testing.T) {
 // Opt-in: uses only uniquely named test containers and temporary directories.
 // The image must contain python3, artex-exec-wrap and artex-mcp-bridge.
 func TestDockerMCPIsolation(t *testing.T) {
-	image := os.Getenv("ARTEX_MCP_TEST_IMAGE")
+	image := os.Getenv("HERMITE_MCP_TEST_IMAGE")
 	if image == "" {
-		t.Skip("set ARTEX_MCP_TEST_IMAGE to a locally built MCP runtime image")
+		t.Skip("set HERMITE_MCP_TEST_IMAGE to a locally built MCP runtime image")
 	}
 	root := t.TempDir()
 	_ = os.Chmod(root, 0755)
 	task := fmt.Sprintf("mcp-test-%d", time.Now().UnixNano())
 	other := task + "-b"
 	profile := MCPProfile{Image: image, Command: "/usr/bin/python3", Args: []string{"/workspace/fixture.py"}, MemoryMiB: 256}
-	cfg := DockerConfig{WorkspaceRoot: root, HostWorkspaceRoot: root, AuditRoot: filepath.Join(root, "audit"), HostAuditRoot: filepath.Join(root, "audit"), WorkerImage: image, ProxyImage: os.Getenv("ARTEX_MCP_TEST_PROXY_IMAGE"), EgressNet: task + "-egress", MCPProfiles: map[string]MCPProfile{"fixture": profile}}
+	cfg := DockerConfig{WorkspaceRoot: root, HostWorkspaceRoot: root, AuditRoot: filepath.Join(root, "audit"), HostAuditRoot: filepath.Join(root, "audit"), WorkerImage: image, ProxyImage: os.Getenv("HERMITE_MCP_TEST_PROXY_IMAGE"), EgressNet: task + "-egress", MCPProfiles: map[string]MCPProfile{"fixture": profile}}
 	b := NewDockerBackend(cfg)
 	t.Cleanup(func() {
 		for _, id := range []string{task, other} {
@@ -576,9 +576,9 @@ func TestDockerMCPIsolation(t *testing.T) {
 }
 
 func TestDockerREAImage(t *testing.T) {
-	image := os.Getenv("ARTEX_REA_TEST_IMAGE")
+	image := os.Getenv("HERMITE_REA_TEST_IMAGE")
 	if image == "" {
-		t.Skip("set ARTEX_REA_TEST_IMAGE to the optional REA image")
+		t.Skip("set HERMITE_REA_TEST_IMAGE to the optional REA image")
 	}
 	root := t.TempDir()
 	_ = os.Chmod(root, 0755)
@@ -601,7 +601,7 @@ func TestDockerREAImage(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "fixture.apk"), apk.Bytes(), 0644); err != nil {
 		t.Fatal(err)
 	}
-	cfg := DockerConfig{WorkspaceRoot: root, HostWorkspaceRoot: root, AuditRoot: filepath.Join(root, "audit"), HostAuditRoot: filepath.Join(root, "audit"), WorkerImage: image, ProxyImage: os.Getenv("ARTEX_MCP_TEST_PROXY_IMAGE"), EgressNet: task + "-egress", MCPProfiles: map[string]MCPProfile{"rea": {Image: image, Command: "/usr/local/bin/rea-task", Args: []string{"mcp"}, Env: map[string]string{"REA_JADX_HEAP_MIB": "512"}, MemoryMiB: 1536}}}
+	cfg := DockerConfig{WorkspaceRoot: root, HostWorkspaceRoot: root, AuditRoot: filepath.Join(root, "audit"), HostAuditRoot: filepath.Join(root, "audit"), WorkerImage: image, ProxyImage: os.Getenv("HERMITE_MCP_TEST_PROXY_IMAGE"), EgressNet: task + "-egress", MCPProfiles: map[string]MCPProfile{"rea": {Image: image, Command: "/usr/local/bin/rea-task", Args: []string{"mcp"}, Env: map[string]string{"REA_JADX_HEAP_MIB": "512"}, MemoryMiB: 1536}}}
 	b := NewDockerBackend(cfg)
 	t.Cleanup(func() {
 		if err := b.Delete(context.Background(), task); err != nil {

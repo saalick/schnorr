@@ -21,7 +21,7 @@ func relayADBFiltered(client net.Conn, clientBuf *bufio.Reader, upstream net.Con
 	_ = upstream.SetDeadline(deadline)
 
 	if !ValidADBSerial(serial) {
-		_ = ADBWriteFail(client, "artex-adb: ARTEX_ADB_SERIAL is not configured for this task")
+		_ = ADBWriteFail(client, "artex-adb: HERMITE_ADB_SERIAL is not configured for this task")
 		return 0, true
 	}
 	req, err := ADBReadRequest(clientBuf)

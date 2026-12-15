@@ -12,20 +12,20 @@ const (
 	ModeRequired = "required"
 	ModeOff      = "off"
 
-	EnvSandboxMode   = "ARTEX_SANDBOX"
-	EnvRunnerURL     = "ARTEX_RUNNER_URL"
-	EnvRunnerToken   = "ARTEX_RUNNER_TOKEN"
-	EnvWorkerImage   = "ARTEX_WORKER_IMAGE"
-	EnvProxyImage    = "ARTEX_EGRESS_PROXY_IMAGE"
-	EnvWorkspaceRoot = "ARTEX_WORKSPACE_ROOT"
-	EnvAuditRoot     = "ARTEX_AUDIT_ROOT"
-	EnvKeysRoot      = "ARTEX_KEYS_ROOT"
-	EnvTaskNetPrefix = "ARTEX_TASK_NET_PREFIX"
-	EnvEgressNet     = "ARTEX_EGRESS_NET"
-	EnvRunnerBackend = "ARTEX_RUNNER_BACKEND"
+	EnvSandboxMode   = "HERMITE_SANDBOX"
+	EnvRunnerURL     = "HERMITE_RUNNER_URL"
+	EnvRunnerToken   = "HERMITE_RUNNER_TOKEN"
+	EnvWorkerImage   = "HERMITE_WORKER_IMAGE"
+	EnvProxyImage    = "HERMITE_EGRESS_PROXY_IMAGE"
+	EnvWorkspaceRoot = "HERMITE_WORKSPACE_ROOT"
+	EnvAuditRoot     = "HERMITE_AUDIT_ROOT"
+	EnvKeysRoot      = "HERMITE_KEYS_ROOT"
+	EnvTaskNetPrefix = "HERMITE_TASK_NET_PREFIX"
+	EnvEgressNet     = "HERMITE_EGRESS_NET"
+	EnvRunnerBackend = "HERMITE_RUNNER_BACKEND"
 
 	// Docker worker memory limits, in MiB.
-	EnvWorkerMemoryMiB     = "ARTEX_WORKER_MEMORY_MIB"
+	EnvWorkerMemoryMiB     = "HERMITE_WORKER_MEMORY_MIB"
 	DefaultWorkerMemoryMiB = 2048
 	MinWorkerMemoryMiB     = 512
 	MaxWorkerMemoryMiB     = 32768
@@ -53,12 +53,12 @@ const (
 	// panel and the chained task proxies: the panel is not on the egress
 	// network, where every task proxy and any container an operator attaches
 	// could reach its ports.
-	EnvCaptureUpstream = "ARTEX_CAPTURE_UPSTREAM"
-	EnvCaptureNet      = "ARTEX_CAPTURE_NET"
+	EnvCaptureUpstream = "HERMITE_CAPTURE_UPSTREAM"
+	EnvCaptureNet      = "HERMITE_CAPTURE_NET"
 	DefaultCaptureNet  = "capture-net"
 	// EnvCaptureToken carries the recording proxy's capture token to a
 	// chained egress proxy (ExecCapture.Token).
-	EnvCaptureToken = "ARTEX_CAPTURE_TOKEN"
+	EnvCaptureToken = "HERMITE_CAPTURE_TOKEN"
 	// DefaultCaptureDirectPort is the egress proxy's direct leg: the recording
 	// proxy sends a chained connection back here, and it is checked, pinned
 	// and dialled like any other connection of the proxy.
@@ -84,7 +84,7 @@ const (
 	// MaxDenyKindBytes bounds a rule kind. A kind is one of the fixed names the
 	// policy understands, so anything long is malformed input.
 	MaxDenyKindBytes = 32
-	// MaxDenyEnvBytes bounds the whole ARTEX_DENY_RULES environment entry,
+	// MaxDenyEnvBytes bounds the whole HERMITE_DENY_RULES environment entry,
 	// including the variable name. Linux rejects an entry above MAX_ARG_STRLEN
 	// (128 KiB) with E2BIG, which would keep the proxy from starting.
 	MaxDenyEnvBytes = 120 << 10
@@ -205,7 +205,7 @@ type PanelConfig struct {
 	RunnerToken string
 }
 
-// ModeFromEnv reads ARTEX_SANDBOX. Unset/empty defaults to "required".
+// ModeFromEnv reads HERMITE_SANDBOX. Unset/empty defaults to "required".
 func ModeFromEnv() (string, error) {
 	raw := strings.ToLower(strings.TrimSpace(os.Getenv(EnvSandboxMode)))
 	switch raw {
@@ -218,7 +218,7 @@ func ModeFromEnv() (string, error) {
 	}
 }
 
-// PanelConfigFromEnv parses panel sandbox env vars (ARTEX_SANDBOX, ARTEX_RUNNER_URL, ARTEX_RUNNER_TOKEN).
+// PanelConfigFromEnv parses panel sandbox env vars (HERMITE_SANDBOX, HERMITE_RUNNER_URL, HERMITE_RUNNER_TOKEN).
 func PanelConfigFromEnv() (PanelConfig, error) {
 	mode, err := ModeFromEnv()
 	if err != nil {

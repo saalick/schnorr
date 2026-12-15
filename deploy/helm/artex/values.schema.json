@@ -68,8 +68,8 @@
             "not": {
               "anyOf": [
                 { "pattern": "_([kK][eE][yY]|[tT][oO][kK][eE][nN]|[pP][aA][sS][sS][wW][oO][rR][dD]|[sS][eE][cC][rR][eE][tT])$" },
-                { "pattern": "^(ARTEX_PG_|ARTEX_RUNNER_|ARTEX_KUBE_|PG)" },
-                { "enum": ["ARTEX_SANDBOX", "ARTEX_ALLOW_UNISOLATED", "ARTEX_JWT_KEY_DIR"] }
+                { "pattern": "^(HERMITE_PG_|HERMITE_RUNNER_|HERMITE_KUBE_|PG)" },
+                { "enum": ["HERMITE_SANDBOX", "HERMITE_ALLOW_UNISOLATED", "HERMITE_JWT_KEY_DIR"] }
               ]
             }
           },

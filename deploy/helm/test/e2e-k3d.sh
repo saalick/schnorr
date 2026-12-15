@@ -4,7 +4,7 @@
 # the runner API, and checks the admission policies as the runner's service
 # account. CI does not run it.
 #
-#   ARTEX_E2E_K3D=1 deploy/helm/test/e2e-k3d.sh
+#   HERMITE_E2E_K3D=1 deploy/helm/test/e2e-k3d.sh
 #
 # It creates the k3d cluster artex-e2e (CLUSTER) and deletes it at the end;
 # KEEP=1 keeps it. An existing cluster of that name is used and never deleted:
@@ -18,8 +18,8 @@
 # Needs docker, k3d, kubectl, helm (3.10 or later), curl and jq.
 set -euo pipefail
 
-if [ "${ARTEX_E2E_K3D:-}" != 1 ]; then
-	echo "creates a k3d cluster and builds four images: set ARTEX_E2E_K3D=1 to run it" >&2
+if [ "${HERMITE_E2E_K3D:-}" != 1 ]; then
+	echo "creates a k3d cluster and builds four images: set HERMITE_E2E_K3D=1 to run it" >&2
 	exit 2
 fi
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -78,15 +78,15 @@ kubectl create namespace "$NS" --dry-run=client -o yaml | kubectl apply -f -
 # them, and create them only when the Secret is absent.
 secret=$(kubectl -n "$NS" get secret artex-secrets --ignore-not-found -o json) || die "cannot read the Secret artex-secrets"
 if [ -n "$secret" ]; then
-	TOKEN=$(jq -r '.data.ARTEX_RUNNER_TOKEN // empty | @base64d' <<<"$secret")
+	TOKEN=$(jq -r '.data.HERMITE_RUNNER_TOKEN // empty | @base64d' <<<"$secret")
 	if [ -z "$TOKEN" ] || ! jq -e '.data.POSTGRES_PASSWORD // empty' <<<"$secret" >/dev/null; then
-		die "the Secret artex-secrets lacks ARTEX_RUNNER_TOKEN or POSTGRES_PASSWORD"
+		die "the Secret artex-secrets lacks HERMITE_RUNNER_TOKEN or POSTGRES_PASSWORD"
 	fi
 else
 	TOKEN=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')
 	# From a file descriptor, so no secret appears in a process list.
 	kubectl -n "$NS" create secret generic artex-secrets --dry-run=client -o yaml \
-		--from-env-file=<(printf 'POSTGRES_PASSWORD=%s\nARTEX_RUNNER_TOKEN=%s\n' "$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')" "$TOKEN") |
+		--from-env-file=<(printf 'POSTGRES_PASSWORD=%s\nHERMITE_RUNNER_TOKEN=%s\n' "$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')" "$TOKEN") |
 		kubectl apply -f -
 fi
 # k3s pods and services, and the docker network of the k3d node.

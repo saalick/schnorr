@@ -267,10 +267,10 @@ func TestProfileAffinityReadFailureStatus(t *testing.T) {
 
 func TestEnvAffinityDefaultsOff(t *testing.T) {
 	skipWithoutDSN(t)
-	t.Setenv("ARTEX_LLM_PROVIDER", "openai")
-	t.Setenv("ARTEX_LLM_MODEL", "env-affinity-test")
-	t.Setenv("ARTEX_LLM_BASE_URL", "https://tokenhub.tencentmaas.com/v1")
-	t.Setenv("ARTEX_LLM_PROXY", "")
+	t.Setenv("HERMITE_LLM_PROVIDER", "openai")
+	t.Setenv("HERMITE_LLM_MODEL", "env-affinity-test")
+	t.Setenv("HERMITE_LLM_BASE_URL", "https://tokenhub.tencentmaas.com/v1")
+	t.Setenv("HERMITE_LLM_PROXY", "")
 	t.Setenv("OPENAI_API_KEY", "test-key")
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {

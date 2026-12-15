@@ -49,10 +49,10 @@ func TestSetEnv(t *testing.T) {
 	if count != 1 {
 		t.Fatalf("ADB_SERVER_SOCKET entries = %d in %v", count, env)
 	}
-	env = setEnv(env, "ARTEX_ADB_SERIAL", "dev-1")
+	env = setEnv(env, "HERMITE_ADB_SERIAL", "dev-1")
 	found := false
 	for _, kv := range env {
-		if kv == "ARTEX_ADB_SERIAL=dev-1" {
+		if kv == "HERMITE_ADB_SERIAL=dev-1" {
 			found = true
 		}
 	}

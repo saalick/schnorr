@@ -140,7 +140,7 @@ func TestWorkerFullOverviewEnvToggle(t *testing.T) {
 	}
 	t.Setenv(WorkerFullOverviewEnv, "1")
 	if !workerFullOverviewEnabled() {
-		t.Fatal("expected ARTEX_WORKER_FULL_OVERVIEW=1 to enable full overview")
+		t.Fatal("expected HERMITE_WORKER_FULL_OVERVIEW=1 to enable full overview")
 	}
 }
 

@@ -45,7 +45,7 @@ func parseWorkerMemoryMiB(v string) int64 {
 	return n
 }
 
-// parseDNSList splits ARTEX_TASK_DNS (comma, space, tab or newline separated
+// parseDNSList splits HERMITE_TASK_DNS (comma, space, tab or newline separated
 // IPv4/IPv6 addresses) into the DockerConfig.TaskDNS slice. Invalid entries
 // are dropped with a warning rather than failing the runner: DNS placement
 // is a performance tuning knob, not a security control.
@@ -57,7 +57,7 @@ func parseDNSList(v string) []string {
 			continue
 		}
 		if net.ParseIP(f) == nil {
-			log.Printf("[runner] ARTEX_TASK_DNS: ignoring invalid address %q", f)
+			log.Printf("[runner] HERMITE_TASK_DNS: ignoring invalid address %q", f)
 			continue
 		}
 		out = append(out, f)
@@ -83,7 +83,7 @@ func envInt(k string) int {
 	return n
 }
 
-// buildBackend selects the container backend from ARTEX_RUNNER_BACKEND
+// buildBackend selects the container backend from HERMITE_RUNNER_BACKEND
 // ("docker", the default, or "kubernetes").
 func buildBackend() (sandbox.Backend, error) {
 	wsRoot := envOr(sandbox.EnvWorkspaceRoot, sandbox.DefaultWorkspaceRoot)
@@ -94,7 +94,7 @@ func buildBackend() (sandbox.Backend, error) {
 
 	switch kind := strings.ToLower(envOr(sandbox.EnvRunnerBackend, sandbox.BackendDocker)); kind {
 	case sandbox.BackendDocker:
-		profiles, err := sandbox.LoadMCPProfiles(os.Getenv("ARTEX_MCP_PROFILES_FILE"))
+		profiles, err := sandbox.LoadMCPProfiles(os.Getenv("HERMITE_MCP_PROFILES_FILE"))
 		if err != nil {
 			return nil, fmt.Errorf("load MCP profiles: %w", err)
 		}
@@ -102,9 +102,9 @@ func buildBackend() (sandbox.Backend, error) {
 		if dh := strings.TrimSpace(os.Getenv("DOCKER_HOST")); strings.HasPrefix(dh, "unix://") {
 			sock = strings.TrimPrefix(dh, "unix://")
 		}
-		adbEndpoints, droppedADB := sandbox.ParseADBAllowEndpoints(os.Getenv("ARTEX_ADB_ENDPOINTS"))
+		adbEndpoints, droppedADB := sandbox.ParseADBAllowEndpoints(os.Getenv("HERMITE_ADB_ENDPOINTS"))
 		if len(droppedADB) > 0 {
-			log.Printf("[runner] ignoring invalid ARTEX_ADB_ENDPOINTS entries: %s", strings.Join(droppedADB, ","))
+			log.Printf("[runner] ignoring invalid HERMITE_ADB_ENDPOINTS entries: %s", strings.Join(droppedADB, ","))
 		}
 		adbSerial := strings.TrimSpace(os.Getenv(sandbox.EnvADBSerial))
 		if adbSerial != "" && !sandbox.ValidADBSerial(adbSerial) {
@@ -121,16 +121,16 @@ func buildBackend() (sandbox.Backend, error) {
 			WorkerImage:       workerImage,
 			ProxyImage:        proxyImage,
 			WorkspaceRoot:     wsRoot,
-			HostWorkspaceRoot: envOr("ARTEX_HOST_WORKSPACE_ROOT", wsRoot),
+			HostWorkspaceRoot: envOr("HERMITE_HOST_WORKSPACE_ROOT", wsRoot),
 			AuditRoot:         auditRoot,
-			HostAuditRoot:     envOr("ARTEX_HOST_AUDIT_ROOT", auditRoot),
+			HostAuditRoot:     envOr("HERMITE_HOST_AUDIT_ROOT", auditRoot),
 			KeysRoot:          keysRoot,
-			HostKeysRoot:      envOr("ARTEX_HOST_KEYS_ROOT", keysRoot),
+			HostKeysRoot:      envOr("HERMITE_HOST_KEYS_ROOT", keysRoot),
 			TaskNetPrefix:     envOr(sandbox.EnvTaskNetPrefix, sandbox.DefaultTaskNetPrefix),
 			EgressNet:         envOr(sandbox.EnvEgressNet, sandbox.DefaultEgressNet),
-			TaskDNS:           parseDNSList(os.Getenv("ARTEX_TASK_DNS")),
-			WorkerKVM:         envBool("ARTEX_WORKER_KVM"),
-			WorkerKVMGID:      envInt("ARTEX_WORKER_KVM_GID"),
+			TaskDNS:           parseDNSList(os.Getenv("HERMITE_TASK_DNS")),
+			WorkerKVM:         envBool("HERMITE_WORKER_KVM"),
+			WorkerKVMGID:      envInt("HERMITE_WORKER_KVM_GID"),
 			CaptureUpstream:   strings.TrimSpace(os.Getenv(sandbox.EnvCaptureUpstream)),
 			CaptureNet:        envOr(sandbox.EnvCaptureNet, sandbox.DefaultCaptureNet),
 			WorkerMemoryMiB:   parseWorkerMemoryMiB(os.Getenv(sandbox.EnvWorkerMemoryMiB)),
@@ -160,7 +160,7 @@ func main() {
 	if token == "" {
 		log.Fatalf("[runner] %s is required (refusing to start unauthenticated)", sandbox.EnvRunnerToken)
 	}
-	addr := envOr("ARTEX_RUNNER_ADDR", sandbox.DefaultRunnerAddr)
+	addr := envOr("HERMITE_RUNNER_ADDR", sandbox.DefaultRunnerAddr)
 	backend, err := buildBackend()
 	if err != nil {
 		log.Fatalf("[runner] %v", err)

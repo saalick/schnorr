@@ -34,12 +34,12 @@ run_case() (
   printf 'fixture\n' > "$fixture/wordlists/fixture.txt"
   cd "$fixture"
   export PATH="$tmp/bin:$PATH"
-  export ARTEX_SKIP_FRONTEND=1 ARTEX_PACKAGE=1 ARTEX_COMPRESS=off
-  export ARTEX_BUILD_VERSION=fixture ARTEX_REVISION=fixture
-  export ARTEX_TARGET_OS="$goos" ARTEX_TARGET_ARCH=amd64
-  export ARTEX_OUTPUT_DIR="$fixture/dist" ARTEX_PACKAGE_DIR="$fixture/packages"
-  unset ARTEX_TARGETS ARTEX_OUTPUT ARTEX_RELEASE
-  if [ -n "$custom_name" ]; then export ARTEX_OUTPUT="$fixture/custom output/$custom_name"; fi
+  export HERMITE_SKIP_FRONTEND=1 HERMITE_PACKAGE=1 HERMITE_COMPRESS=off
+  export HERMITE_BUILD_VERSION=fixture HERMITE_REVISION=fixture
+  export HERMITE_TARGET_OS="$goos" HERMITE_TARGET_ARCH=amd64
+  export HERMITE_OUTPUT_DIR="$fixture/dist" HERMITE_PACKAGE_DIR="$fixture/packages"
+  unset HERMITE_TARGETS HERMITE_OUTPUT HERMITE_RELEASE
+  if [ -n "$custom_name" ]; then export HERMITE_OUTPUT="$fixture/custom output/$custom_name"; fi
   bash build.sh > build.log 2>&1 || { cat build.log >&2; return 1; }
 
   # The launcher, rather than the caller's output path, defines the package's

@@ -33,7 +33,7 @@ const (
 
 func main() {
 	listen := flag.String("listen", "127.0.0.1:5037", "loopback address to listen on")
-	endpointArg := flag.String("endpoint", os.Getenv("ARTEX_ADB_ENDPOINT"), "ADB endpoint ip:port to tunnel to")
+	endpointArg := flag.String("endpoint", os.Getenv("HERMITE_ADB_ENDPOINT"), "ADB endpoint ip:port to tunnel to")
 	proxyArg := flag.String("proxy", "", "SOCKS5 proxy URL (default: ALL_PROXY)")
 	flag.Parse()
 
@@ -83,7 +83,7 @@ func validateListen(addr string) error {
 func parseEndpoint(raw string) (netip.AddrPort, error) {
 	s := strings.TrimSpace(raw)
 	if s == "" {
-		return netip.AddrPort{}, errors.New("no ADB endpoint: set -endpoint or ARTEX_ADB_ENDPOINT to ip:port")
+		return netip.AddrPort{}, errors.New("no ADB endpoint: set -endpoint or HERMITE_ADB_ENDPOINT to ip:port")
 	}
 	host, portStr, err := net.SplitHostPort(s)
 	if err != nil {

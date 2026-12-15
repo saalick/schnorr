@@ -71,7 +71,7 @@ func TestResolveHostKeysRootDerivesFromWorkspace(t *testing.T) {
 }
 
 func TestResolveHostKeysRootExplicitOverride(t *testing.T) {
-	// An absolute ARTEX_HOST_KEYS_ROOT (surfaced as cfg.HostKeysRoot) wins without
+	// An absolute HERMITE_HOST_KEYS_ROOT (surfaced as cfg.HostKeysRoot) wins without
 	// any Docker call.
 	b := newExtraBindsBackend(t, DockerConfig{
 		WorkspaceRoot: "/app/data/tasks",
@@ -253,7 +253,7 @@ func TestWorkerExtraBindsUnsetIsNil(t *testing.T) {
 // ensureTaskBindsHandler fakes the Engine calls ensureTask makes for a fresh task
 // and records the worker container's HostConfig.Binds. The GET /networks case
 // feeds proxyNeverList (which lists networks to build the proxy's
-// ARTEX_NEVER_CIDRS); the egress net must resolve with a subnet or ensureTask
+// HERMITE_NEVER_CIDRS); the egress net must resolve with a subnet or ensureTask
 // aborts before the worker is created.
 func ensureTaskBindsHandler(mounts []mountPair, workerBinds *[]string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {

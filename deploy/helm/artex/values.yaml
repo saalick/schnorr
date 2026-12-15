@@ -1,5 +1,5 @@
 # ARTEX on Kubernetes: the panel, PostgreSQL and artex-runner with the
-# Kubernetes sandbox backend (ARTEX_RUNNER_BACKEND=kubernetes). Every agent
+# Kubernetes sandbox backend (HERMITE_RUNNER_BACKEND=kubernetes). Every agent
 # command runs in a per-task worker pod behind its own egress-proxy pod. Needs
 # Kubernetes 1.31+ and a CNI that enforces NetworkPolicy. The release
 # namespace needs Pod Security "baseline" or looser: the panel and the runner
@@ -51,8 +51,8 @@ images:
 # Name of an existing Secret in the release namespace (required). The chart
 # creates no Secret. Keys:
 #   POSTGRES_PASSWORD   database password (bundled or external database)
-#   ARTEX_RUNNER_TOKEN  token the panel sends to the runner
-#   ANTHROPIC_API_KEY, OPENAI_API_KEY, ARTEX_SECRET_KEY  optional
+#   HERMITE_RUNNER_TOKEN  token the panel sends to the runner
+#   ANTHROPIC_API_KEY, OPENAI_API_KEY, HERMITE_SECRET_KEY  optional
 # Pods read it at start: restart them after a change.
 existingSecret: ""
 
@@ -60,7 +60,7 @@ existingSecret: ""
 # start. As with docker-compose.ghcr.yml, which uses the image's built-in
 # skills, skills added or changed in the UI do not survive a new pod.
 panel:
-  # Extra plain environment (ARTEX_LLM_PROVIDER, ARTEX_LLM_MODEL, ...). The
+  # Extra plain environment (HERMITE_LLM_PROVIDER, HERMITE_LLM_MODEL, ...). The
   # schema refuses secret-looking names and the names the chart sets.
   env: {}
   resources:

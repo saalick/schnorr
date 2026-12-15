@@ -99,7 +99,7 @@ func TestComposeWorkerMemory(t *testing.T) {
 			if err := yaml.Unmarshal(raw, &project); err != nil {
 				t.Fatal(err)
 			}
-			const want = "${ARTEX_WORKER_MEMORY_MIB:-}"
+			const want = "${HERMITE_WORKER_MEMORY_MIB:-}"
 			if got := project.Services["artex-runner"].Environment[EnvWorkerMemoryMiB]; got != want {
 				t.Errorf("artex-runner %s = %q, want %q", EnvWorkerMemoryMiB, got, want)
 			}
