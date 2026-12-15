@@ -64,12 +64,14 @@ export default function SetupPage() {
     <div className="flex h-dvh">
       {/* Left panel */}
       <div className="hidden flex-col items-center justify-center bg-primary p-12 text-center lg:flex lg:w-1/3">
-        <div className="relative flex items-center justify-center">
+        <div className="relative flex flex-col items-center justify-center gap-8">
           <div className="absolute size-80 rounded-full border border-primary-foreground/10" />
           <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
           <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-wordmark-white.svg" alt="HERMITE" width={320} height={58} className="relative" />
+          <img src="/logo-mark-white.svg" alt="" width={128} height={128} className="relative" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-wordmark-white.svg" alt="HERMITE" width={260} height={46} className="relative" />
         </div>
       </div>
 
