@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { t } from "@/i18n";
 import { api } from "@/lib/api";
-import { auth } from "@/lib/auth";
+import { authClient } from "@/lib/neon-auth-client";
 import type { VerifiedDomain } from "@/lib/types";
 
 type Phase = "add" | "verify" | "verified";
@@ -36,7 +36,19 @@ export default function OnboardingDomainPage() {
     if (typeof window === "undefined") return;
     const qs = new URLSearchParams(window.location.search);
     if (qs.has("preview")) return;
-    if (!auth.getToken()) router.replace("/signup");
+    let alive = true;
+    void (async () => {
+      try {
+        const { data } = await authClient.getSession();
+        if (!alive) return;
+        if (!data?.user) router.replace("/signup");
+      } catch {
+        if (alive) router.replace("/signup");
+      }
+    })();
+    return () => {
+      alive = false;
+    };
   }, [router]);
 
   useEffect(() => {

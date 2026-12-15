@@ -10,7 +10,7 @@ import { ArrowRightIcon, GlobeIcon, LayoutDashboardIcon, TargetIcon } from "luci
 import { OnboardingShell } from "@/app/(auth)/_components/onboarding-shell";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
-import { auth } from "@/lib/auth";
+import { authClient } from "@/lib/neon-auth-client";
 
 const CARD_CLS =
   "group flex items-center gap-3 rounded-xl border border-foreground/[0.08] bg-foreground/[0.03] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all duration-200 hover:translate-y-[-1px] hover:border-foreground/[0.15] hover:bg-foreground/[0.05] dark:border-white/[0.08] dark:bg-white/[0.03] dark:hover:border-white/[0.15] dark:hover:bg-white/[0.06]";
@@ -25,7 +25,19 @@ export default function OnboardingDonePage() {
     if (typeof window === "undefined") return;
     const qs = new URLSearchParams(window.location.search);
     if (qs.has("preview")) return;
-    if (!auth.getToken()) router.replace("/signup");
+    let alive = true;
+    void (async () => {
+      try {
+        const { data } = await authClient.getSession();
+        if (!alive) return;
+        if (!data?.user) router.replace("/signup");
+      } catch {
+        if (alive) router.replace("/signup");
+      }
+    })();
+    return () => {
+      alive = false;
+    };
   }, [router]);
 
   const cards = [
