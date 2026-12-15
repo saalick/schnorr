@@ -61,48 +61,47 @@ export default function SetupPage() {
   if (checking) return null;
 
   return (
-    <div className="flex h-dvh">
-      {/* Left panel */}
-      <div className="hidden flex-col items-center justify-center bg-primary p-12 text-center lg:flex lg:w-1/3">
-        <div className="relative flex flex-col items-center justify-center gap-8">
-          <div className="absolute size-80 rounded-full border border-primary-foreground/10" />
-          <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
-          <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-mark-white.svg" alt="" width={128} height={128} className="relative" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-wordmark-white.svg" alt="HERMITE" width={260} height={46} className="relative" />
-        </div>
-      </div>
+    <div className="flex min-h-dvh flex-col bg-background">
+      <header className="mx-auto w-full max-w-5xl px-6 pt-10">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-wordmark.svg" alt="HERMITE" className="h-7 w-auto" />
+      </header>
 
-      {/* Right panel */}
-      <div className="flex w-full items-center justify-center bg-background p-8 lg:w-2/3">
-        <div className="w-full max-w-md space-y-10 py-24 lg:py-32">
-          <div className="space-y-4 text-center">
-            <h2 className="text-2xl font-medium tracking-tight">
-              {unavailable ? t("Cannot confirm initialization state") : t("Set initial password")}
-            </h2>
-            <p className="mx-auto max-w-xl text-muted-foreground">
+      <main className="flex flex-1 items-center justify-center px-6 py-16">
+        <div className="w-full max-w-md space-y-12">
+          <div className="space-y-5">
+            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Setup</p>
+            <h1 className="hermite-display text-6xl">
+              {unavailable ? t("Backend unavailable.") : t("One last step.")}
+            </h1>
+            <p className="max-w-sm text-base leading-relaxed text-muted-foreground">
               {unavailable
                 ? t(
-                    "The backend or database is temporarily unavailable. To avoid overwriting a password already set on this instance, setup is temporarily closed — restore the service and try again.",
+                    "The backend or database is temporarily unreachable. To avoid overwriting an existing password, setup is paused — restore the service and retry.",
                   )
                 : t(
-                    "First time using Hermite? Enter the setup token from the server log, then set a login password for the account (at least 12 characters)",
+                    "Enter the setup token from the server log and set an admin password. This creates the break-glass account for this instance.",
                   )}
             </p>
           </div>
+
           {unavailable ? (
-            <div className="flex flex-col gap-4">
-              {error && <p className="text-center text-sm text-destructive">{error}</p>}
-              <Button type="button" className="w-full" onClick={() => window.location.reload()}>
-                {t("Retry")}
+            <div className="space-y-6">
+              {error && <p className="text-sm text-destructive">{error}</p>}
+              <Button
+                type="button"
+                className="h-12 w-full rounded-none text-sm uppercase tracking-wider"
+                onClick={() => window.location.reload()}
+              >
+                {t("Retry →")}
               </Button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="setup-token">{t("Setup token")}</Label>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="setup-token" className="text-xs uppercase tracking-wider text-muted-foreground">
+                  {t("Setup token")}
+                </Label>
                 <Input
                   id="setup-token"
                   value={setupToken}
@@ -110,10 +109,13 @@ export default function SetupPage() {
                   placeholder={t("Printed in the server log at startup")}
                   autoFocus
                   autoComplete="off"
+                  className="h-11 rounded-none border-x-0 border-t-0 border-b bg-transparent px-0 font-mono text-base shadow-none focus-visible:border-foreground focus-visible:ring-0"
                 />
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="password">{t("New password")}</Label>
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-xs uppercase tracking-wider text-muted-foreground">
+                  {t("New password")}
+                </Label>
                 <Input
                   id="password"
                   type="password"
@@ -121,10 +123,13 @@ export default function SetupPage() {
                   onChange={(e) => dispatch({ type: "formFieldChanged", patch: { password: e.target.value } })}
                   placeholder={t("At least 12 characters")}
                   autoComplete="new-password"
+                  className="h-11 rounded-none border-x-0 border-t-0 border-b bg-transparent px-0 text-base shadow-none focus-visible:border-foreground focus-visible:ring-0"
                 />
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="confirm">{t("Confirm password")}</Label>
+              <div className="space-y-2">
+                <Label htmlFor="confirm" className="text-xs uppercase tracking-wider text-muted-foreground">
+                  {t("Confirm password")}
+                </Label>
                 <Input
                   id="confirm"
                   type="password"
@@ -132,25 +137,30 @@ export default function SetupPage() {
                   onChange={(e) => dispatch({ type: "formFieldChanged", patch: { confirm: e.target.value } })}
                   placeholder={t("Enter the password again")}
                   autoComplete="new-password"
+                  className="h-11 rounded-none border-x-0 border-t-0 border-b bg-transparent px-0 text-base shadow-none focus-visible:border-foreground focus-visible:ring-0"
                 />
               </div>
               {error && <p className="text-sm text-destructive">{error}</p>}
               <Button
                 type="submit"
-                className="w-full"
+                className="h-12 w-full rounded-none text-sm uppercase tracking-wider"
                 disabled={loading || !setupToken.trim() || !password || !confirm}
               >
-                {loading ? t("Saving...") : t("Set password and sign in")}
+                {loading ? t("Saving…") : t("Set password and sign in →")}
               </Button>
-              <p className="rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+              <p className="border-t pt-4 text-xs leading-relaxed text-muted-foreground">
                 {t(
-                  "Traffic capture is off by default. Enable it in System settings after setup if you need provable HTTP findings — captured traffic is required for findings to prove goals.",
+                  "Traffic capture is off by default. Enable it in System → Settings after setup if you need provable HTTP findings.",
                 )}
               </p>
             </form>
           )}
         </div>
-      </div>
+      </main>
+
+      <footer className="mx-auto w-full max-w-5xl px-6 pb-8 text-xs text-muted-foreground">
+        <p>© {new Date().getFullYear()} Hermite. An autonomous pentesting console.</p>
+      </footer>
     </div>
   );
 }

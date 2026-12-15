@@ -49,32 +49,29 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex h-dvh">
-      {/* Left panel */}
-      <div className="hidden flex-col items-center justify-center bg-primary p-12 text-center lg:flex lg:w-1/3">
-        <div className="relative flex flex-col items-center justify-center gap-8">
-          <div className="absolute size-80 rounded-full border border-primary-foreground/10" />
-          <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
-          <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-mark-white.svg" alt="" width={128} height={128} className="relative" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-wordmark-white.svg" alt="HERMITE" width={260} height={46} className="relative" />
-        </div>
-      </div>
+    <div className="flex min-h-dvh flex-col bg-background">
+      <header className="mx-auto w-full max-w-5xl px-6 pt-10">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-wordmark.svg" alt="HERMITE" className="h-7 w-auto" />
+      </header>
 
-      {/* Right panel */}
-      <div className="flex w-full items-center justify-center bg-background p-8 lg:w-2/3">
-        <div className="w-full max-w-md space-y-8 py-24 lg:py-32">
-          <div className="space-y-4 text-center">
-            <h2 className="text-2xl font-medium tracking-tight">{t("Create your Hermite account")}</h2>
-            <p className="mx-auto max-w-xl text-muted-foreground">
-              {t("Sign up to start scanning domains you own for security issues.")}
+      <main className="flex flex-1 items-center justify-center px-6 py-16">
+        <div className="w-full max-w-md space-y-12">
+          <div className="space-y-5">
+            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Create account</p>
+            <h1 className="hermite-display text-6xl">{t("Start scanning your domains.")}</h1>
+            <p className="max-w-sm text-base leading-relaxed text-muted-foreground">
+              {t(
+                "Hermite only scans targets you have proven to own. Sign up, verify a domain by DNS, then run autonomous pentests against it.",
+              )}
             </p>
           </div>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="username">{t("Username")}</Label>
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="username" className="text-xs uppercase tracking-wider text-muted-foreground">
+                {t("Username")}
+              </Label>
               <Input
                 id="username"
                 value={username}
@@ -83,10 +80,13 @@ export default function SignupPage() {
                 autoFocus
                 disabled={submitting}
                 autoComplete="username"
+                className="h-11 rounded-none border-x-0 border-t-0 border-b bg-transparent px-0 text-base shadow-none focus-visible:border-foreground focus-visible:ring-0"
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="email">{t("Email (optional)")}</Label>
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-xs uppercase tracking-wider text-muted-foreground">
+                {t("Email (optional)")}
+              </Label>
               <Input
                 id="email"
                 type="email"
@@ -95,10 +95,13 @@ export default function SignupPage() {
                 placeholder="you@example.com"
                 disabled={submitting}
                 autoComplete="email"
+                className="h-11 rounded-none border-x-0 border-t-0 border-b bg-transparent px-0 text-base shadow-none focus-visible:border-foreground focus-visible:ring-0"
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="password">{t("Password")}</Label>
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-xs uppercase tracking-wider text-muted-foreground">
+                {t("Password")}
+              </Label>
               <Input
                 id="password"
                 type="password"
@@ -106,10 +109,13 @@ export default function SignupPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={submitting}
                 autoComplete="new-password"
+                className="h-11 rounded-none border-x-0 border-t-0 border-b bg-transparent px-0 text-base shadow-none focus-visible:border-foreground focus-visible:ring-0"
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="confirm">{t("Confirm password")}</Label>
+            <div className="space-y-2">
+              <Label htmlFor="confirm" className="text-xs uppercase tracking-wider text-muted-foreground">
+                {t("Confirm password")}
+              </Label>
               <Input
                 id="confirm"
                 type="password"
@@ -117,25 +123,31 @@ export default function SignupPage() {
                 onChange={(e) => setConfirm(e.target.value)}
                 disabled={submitting}
                 autoComplete="new-password"
+                className="h-11 rounded-none border-x-0 border-t-0 border-b bg-transparent px-0 text-base shadow-none focus-visible:border-foreground focus-visible:ring-0"
               />
             </div>
-            {error && (
-              <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
-                {error}
-              </div>
-            )}
-            <Button type="submit" disabled={submitting} className="w-full">
-              {submitting ? t("Creating account…") : t("Create account")}
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="h-12 w-full rounded-none text-sm uppercase tracking-wider"
+            >
+              {submitting ? t("Creating account…") : t("Create account →")}
             </Button>
           </form>
-          <p className="text-center text-sm text-muted-foreground">
+
+          <p className="border-t pt-6 text-sm text-muted-foreground">
             {t("Already have an account?")}{" "}
-            <Link href="/login" className="font-medium text-primary hover:underline">
-              {t("Sign in")}
+            <Link href="/login" className="underline underline-offset-4 hover:text-foreground">
+              {t("Sign in.")}
             </Link>
           </p>
         </div>
-      </div>
+      </main>
+
+      <footer className="mx-auto w-full max-w-5xl px-6 pb-8 text-xs text-muted-foreground">
+        <p>© {new Date().getFullYear()} Hermite. An autonomous pentesting console.</p>
+      </footer>
     </div>
   );
 }

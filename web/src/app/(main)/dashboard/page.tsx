@@ -470,13 +470,23 @@ export default function DashboardPage() {
   // ── render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-1 flex-col gap-4 pb-6">
-      {/* ── Header ── */}
-      <div>
-        <div>
-          <h1 className="text-lg font-semibold tracking-tight">{t("Overview")}</h1>
-          <p className="text-xs text-muted-foreground">{t("System-wide status · live refresh")}</p>
-        </div>
+    <div className="flex flex-1 flex-col gap-8 pb-6">
+      {/* ── Editorial masthead ── */}
+      <div className="border-b pb-8 pt-4">
+        <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+          {new Date().toLocaleDateString(undefined, {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          })}
+        </p>
+        <h1 className="hermite-display mt-3 text-5xl sm:text-6xl">{t("Overview.")}</h1>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+          {t(
+            "Live system status across your Hermite instance. Tasks, findings, assets, and telemetry refresh every five seconds.",
+          )}
+        </p>
       </div>
 
       {/* ── Row 1: 5 stat cards ── */}

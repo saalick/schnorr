@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Editorial serif for Hermite headlines */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap");
+
 /* Theme preset styles: these override CSS variables based on the selected data-theme-preset */
 @import "../styles/presets/brutalist.css";
 @import "../styles/presets/neon.css";
@@ -53,88 +56,118 @@
   --font-sans: var(--font-sans);
 }
 
-/* Hermite default theme — indigo primary, emerald success, warm-gray neutrals.
+/* Hermite editorial theme — pure black-and-white, no chroma.
 These override the inherited shadcn defaults; there is no separate default.css file. */
 :root {
-  --radius: 0.625rem;
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.01 275);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.01 275);
-  --primary: oklch(0.47 0.19 275);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.97 0.004 275);
-  --secondary-foreground: oklch(0.28 0.08 275);
-  --muted: oklch(0.97 0.004 275);
-  --muted-foreground: oklch(0.52 0.02 275);
-  --accent: oklch(0.96 0.01 275);
-  --accent-foreground: oklch(0.32 0.1 275);
-  --destructive: oklch(0.58 0.24 25);
-  --border: oklch(0.92 0.005 275);
-  --input: oklch(0.92 0.005 275);
-  --ring: oklch(0.6 0.18 275);
-  --chart-1: oklch(0.55 0.19 275); /* indigo */
-  --chart-2: oklch(0.65 0.17 160); /* emerald */
-  --chart-3: oklch(0.72 0.15 85);  /* amber */
-  --chart-4: oklch(0.62 0.22 15);  /* rose */
-  --chart-5: oklch(0.65 0.14 220); /* cyan */
-  --sidebar: oklch(0.985 0.002 275);
-  --sidebar-foreground: oklch(0.18 0.01 275);
-  --sidebar-primary: oklch(0.47 0.19 275);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.95 0.015 275);
-  --sidebar-accent-foreground: oklch(0.32 0.1 275);
-  --sidebar-border: oklch(0.92 0.005 275);
-  --sidebar-ring: oklch(0.6 0.18 275);
+  --radius: 0.25rem; /* sharper corners for the editorial look */
 
-  /* Hermite semantic accents */
-  --success: oklch(0.65 0.17 160);
-  --warning: oklch(0.75 0.16 75);
-  --info: oklch(0.65 0.14 220);
+  /* Core surface + text */
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+
+  /* Buttons + accents are pure black */
+  --primary: #0a0a0a;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #0a0a0a;
+  --accent: #f5f5f5;
+  --accent-foreground: #0a0a0a;
+
+  --muted: #f5f5f5;
+  --muted-foreground: #737373;
+
+  /* Dangerous actions: dark red so users still get the "stop" signal
+     without breaking the B&W aesthetic. */
+  --destructive: #7f1d1d;
+
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  --ring: #0a0a0a;
+
+  /* Charts: 5 shades of gray (literal) */
+  --chart-1: #0a0a0a;
+  --chart-2: #404040;
+  --chart-3: #737373;
+  --chart-4: #a3a3a3;
+  --chart-5: #d4d4d4;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0a0a0a;
+  --sidebar-primary: #0a0a0a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f5f5f5;
+  --sidebar-accent-foreground: #0a0a0a;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: #0a0a0a;
+
+  /* Semantic accents (kept intentionally neutral) */
+  --success: #0a0a0a;
+  --warning: #0a0a0a;
+  --info: #0a0a0a;
 
   /* fonts */
   --font-sans: var(--font-geist);
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --font-mono: var(--font-geist-mono);
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.18 0.01 275);
+}
+
+/* Hermite editorial utilities */
+.font-serif {
+  font-family: var(--font-serif);
+}
+.hermite-display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1;
 }
 
 .dark {
-  --background: oklch(0.14 0.015 275);
-  --foreground: oklch(0.98 0.004 275);
-  --card: oklch(0.2 0.02 275);
-  --card-foreground: oklch(0.98 0.004 275);
-  --popover: oklch(0.2 0.02 275);
-  --popover-foreground: oklch(0.98 0.004 275);
-  --primary: oklch(0.68 0.19 275);
-  --primary-foreground: oklch(0.14 0.015 275);
-  --secondary: oklch(0.27 0.03 275);
-  --secondary-foreground: oklch(0.98 0.004 275);
-  --muted: oklch(0.26 0.025 275);
-  --muted-foreground: oklch(0.72 0.02 275);
-  --accent: oklch(0.3 0.05 275);
-  --accent-foreground: oklch(0.98 0.004 275);
-  --destructive: oklch(0.7 0.22 20);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.68 0.19 275);
-  --chart-1: oklch(0.68 0.19 275); /* indigo */
-  --chart-2: oklch(0.72 0.17 160); /* emerald */
-  --chart-3: oklch(0.78 0.15 85);  /* amber */
-  --chart-4: oklch(0.7 0.22 15);   /* rose */
-  --chart-5: oklch(0.72 0.14 220); /* cyan */
-  --sidebar: oklch(0.18 0.02 275);
-  --sidebar-foreground: oklch(0.98 0.004 275);
-  --sidebar-primary: oklch(0.68 0.19 275);
-  --sidebar-primary-foreground: oklch(0.14 0.015 275);
-  --sidebar-accent: oklch(0.28 0.04 275);
-  --sidebar-accent-foreground: oklch(0.98 0.004 275);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.68 0.19 275);
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #141414;
+  --card-foreground: #fafafa;
+  --popover: #141414;
+  --popover-foreground: #fafafa;
 
-  --success: oklch(0.72 0.17 160);
-  --warning: oklch(0.8 0.16 75);
-  --info: oklch(0.72 0.14 220);
+  --primary: #fafafa;
+  --primary-foreground: #0a0a0a;
+  --secondary: #1f1f1f;
+  --secondary-foreground: #fafafa;
+  --accent: #1f1f1f;
+  --accent-foreground: #fafafa;
+
+  --muted: #1f1f1f;
+  --muted-foreground: #a3a3a3;
+
+  --destructive: #ef4444;
+
+  --border: #262626;
+  --input: #262626;
+  --ring: #fafafa;
+
+  --chart-1: #fafafa;
+  --chart-2: #d4d4d4;
+  --chart-3: #a3a3a3;
+  --chart-4: #737373;
+  --chart-5: #525252;
+
+  --sidebar: #0a0a0a;
+  --sidebar-foreground: #fafafa;
+  --sidebar-primary: #fafafa;
+  --sidebar-primary-foreground: #0a0a0a;
+  --sidebar-accent: #1f1f1f;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #262626;
+  --sidebar-ring: #fafafa;
+
+  --success: #fafafa;
+  --warning: #fafafa;
+  --info: #fafafa;
 }
 
 @layer base {

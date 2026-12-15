@@ -96,47 +96,52 @@ export default function LoginPage() {
   const [agreeBefore, agreeAfter = ""] = t("I have read and agree to {terms}").split("{terms}");
 
   return (
-    <div className="flex h-dvh">
-      {/* Left panel */}
-      <div className="hidden flex-col items-center justify-center bg-primary p-12 text-center lg:flex lg:w-1/3">
-        <div className="relative flex flex-col items-center justify-center gap-8">
-          <div className="absolute size-80 rounded-full border border-primary-foreground/10" />
-          <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
-          <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-mark-white.svg" alt="" width={128} height={128} className="relative" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-wordmark-white.svg" alt="HERMITE" width={260} height={46} className="relative" />
-        </div>
-      </div>
+    <div className="flex min-h-dvh flex-col bg-background">
+      {/* Masthead */}
+      <header className="mx-auto w-full max-w-5xl px-6 pt-10">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-wordmark.svg" alt="HERMITE" className="h-7 w-auto" />
+      </header>
 
-      {/* Right panel */}
-      <div className="flex w-full items-center justify-center bg-background p-8 lg:w-2/3">
-        <div className="w-full max-w-md space-y-10 py-24 lg:py-32">
-          <div className="space-y-4 text-center">
-            <h2 className="text-2xl font-medium tracking-tight">{t("Sign in")}</h2>
-            <p className="mx-auto max-w-xl text-muted-foreground">
-              {t("Welcome back — enter your password to continue using Hermite")}
+      {/* Editorial body */}
+      <main className="flex flex-1 items-center justify-center px-6 py-16">
+        <div className="w-full max-w-md space-y-12">
+          <div className="space-y-5">
+            <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Sign in</p>
+            <h1 className="hermite-display text-6xl">{t("Welcome back.")}</h1>
+            <p className="max-w-sm text-base leading-relaxed text-muted-foreground">
+              {t("Enter your credentials to continue a session on Hermite.")}
             </p>
           </div>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="username">{t("Username")}</Label>
-              <Input id="username" value="Hermite" readOnly className="bg-muted text-muted-foreground" />
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="username" className="text-xs uppercase tracking-wider text-muted-foreground">
+                {t("Username")}
+              </Label>
+              <Input
+                id="username"
+                value="HERMITE"
+                readOnly
+                className="h-11 rounded-none border-x-0 border-t-0 border-b bg-transparent px-0 font-mono text-base shadow-none focus-visible:border-foreground focus-visible:ring-0"
+              />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="password">{t("Password")}</Label>
+            <div className="space-y-2">
+              <Label htmlFor="password" className="text-xs uppercase tracking-wider text-muted-foreground">
+                {t("Password")}
+              </Label>
               <Input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => dispatch({ type: "formChanged", patch: { password: e.target.value } })}
-                placeholder={t("Enter your password")}
+                placeholder=""
                 autoFocus
                 autoComplete="current-password"
+                className="h-11 rounded-none border-x-0 border-t-0 border-b bg-transparent px-0 text-base shadow-none focus-visible:border-foreground focus-visible:ring-0"
               />
             </div>
-            <div className="flex items-start gap-2">
+            <div className="flex items-start gap-3 pt-2">
               <Checkbox
                 id="agree-terms"
                 checked={agreed}
@@ -148,7 +153,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => dispatch({ type: "termsChanged", patch: { open: true } })}
-                  className="mx-0.5 font-medium text-primary underline-offset-4 hover:underline"
+                  className="mx-0.5 underline underline-offset-4 hover:text-foreground"
                 >
                   {t("Terms of Use")}
                 </button>
@@ -156,18 +161,27 @@ export default function LoginPage() {
               </Label>
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full" disabled={loading || !password || !agreed}>
-              {loading ? t("Signing in...") : t("Sign in")}
+            <Button
+              type="submit"
+              className="h-12 w-full rounded-none text-sm uppercase tracking-wider"
+              disabled={loading || !password || !agreed}
+            >
+              {loading ? t("Signing in…") : t("Sign in →")}
             </Button>
           </form>
-          <p className="text-center text-sm text-muted-foreground">
+
+          <p className="border-t pt-6 text-sm text-muted-foreground">
             {t("New to Hermite?")}{" "}
-            <Link href="/signup" className="font-medium text-primary hover:underline">
-              {t("Create an account")}
+            <Link href="/signup" className="underline underline-offset-4 hover:text-foreground">
+              {t("Create an account.")}
             </Link>
           </p>
         </div>
-      </div>
+      </main>
+
+      <footer className="mx-auto w-full max-w-5xl px-6 pb-8 text-xs text-muted-foreground">
+        <p>© {new Date().getFullYear()} Hermite. An autonomous pentesting console.</p>
+      </footer>
 
       <Dialog open={termsOpen} onOpenChange={(open) => dispatch({ type: "termsChanged", patch: { open } })}>
         <DialogContent className="gap-0 p-0 sm:max-w-2xl">
