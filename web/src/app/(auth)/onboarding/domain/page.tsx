@@ -18,7 +18,10 @@ import type { VerifiedDomain } from "@/lib/types";
 type Phase = "add" | "verify" | "verified";
 
 const INPUT_CLS =
-  "h-11 rounded-xl border-foreground/10 bg-foreground/[0.02] px-4 text-base shadow-none backdrop-blur-sm transition-colors focus-visible:border-foreground/30 focus-visible:ring-0 dark:border-white/10 dark:bg-white/[0.03]";
+  "h-10 rounded-xl border-foreground/10 bg-foreground/[0.03] px-3.5 text-[14px] shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all duration-200 focus-visible:border-foreground/20 focus-visible:bg-foreground/[0.05] focus-visible:ring-2 focus-visible:ring-foreground/10 focus-visible:ring-offset-0 dark:border-white/10 dark:bg-white/[0.04] dark:focus-visible:border-white/20 dark:focus-visible:bg-white/[0.06] dark:focus-visible:ring-white/10";
+
+const BUTTON_CLS =
+  "relative h-11 w-full rounded-full text-[13px] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_6px_16px_-4px_rgba(0,0,0,0.3)] transition-all duration-200 hover:translate-y-[-1px] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_10px_24px_-6px_rgba(0,0,0,0.4)] active:translate-y-0 active:scale-[0.99]";
 
 export default function OnboardingDomainPage() {
   const router = useRouter();
@@ -120,11 +123,7 @@ export default function OnboardingDomainPage() {
             </p>
           )}
 
-          <Button
-            type="submit"
-            disabled={submitting || !domainInput.trim()}
-            className="h-11 w-full rounded-full text-[13px] font-medium transition-transform hover:translate-y-[-1px]"
-          >
+          <Button type="submit" disabled={submitting || !domainInput.trim()} className={BUTTON_CLS}>
             {submitting ? t("Generating challenge…") : t("Continue")}
           </Button>
         </form>
@@ -135,8 +134,8 @@ export default function OnboardingDomainPage() {
   if (phase === "verified" && current) {
     return (
       <OnboardingShell step={2} title={t("Verified")} lede={t("Taking you to the final step…")}>
-        <div className="flex items-center justify-center gap-3 py-4">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
+        <div className="flex items-center justify-center gap-3 py-6">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-foreground text-background shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_6px_16px_-4px_rgba(0,0,0,0.3)]">
             <CheckIcon className="h-5 w-5" />
           </span>
           <span className="font-mono text-base">{current.domain}</span>
@@ -152,7 +151,7 @@ export default function OnboardingDomainPage() {
       lede={t("Add this to your DNS, then press Verify. Propagation can take a few minutes.")}
     >
       <div className="space-y-5">
-        <div className="space-y-3 rounded-2xl border border-foreground/[0.06] bg-foreground/[0.02] p-4 font-mono text-[13px] backdrop-blur-sm dark:border-white/[0.08] dark:bg-white/[0.02]">
+        <div className="space-y-3 rounded-xl border border-foreground/[0.08] bg-foreground/[0.03] p-4 font-mono text-[13px] shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-xl dark:border-white/[0.08] dark:bg-white/[0.03]">
           <RecordRow k={t("Type")} v="TXT" />
           <RecordRow
             k={t("Name")}
@@ -176,11 +175,7 @@ export default function OnboardingDomainPage() {
         )}
 
         <div className="space-y-3">
-          <Button
-            onClick={handleVerify}
-            disabled={submitting}
-            className="h-11 w-full rounded-full text-[13px] font-medium transition-transform hover:translate-y-[-1px]"
-          >
+          <Button onClick={handleVerify} disabled={submitting} className={BUTTON_CLS}>
             {submitting ? t("Checking DNS…") : t("Verify ownership")}
           </Button>
           <button
