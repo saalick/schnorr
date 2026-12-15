@@ -138,6 +138,14 @@ export default function OnboardingDomainPage() {
           <Button type="submit" disabled={submitting || !domainInput.trim()} className={BUTTON_CLS}>
             {submitting ? t("Generating challenge…") : t("Continue")}
           </Button>
+
+          <button
+            type="button"
+            onClick={() => router.replace("/onboarding/done")}
+            className="block w-full text-center text-[13px] text-muted-foreground underline-offset-4 transition hover:text-foreground hover:underline"
+          >
+            {t("Skip for now")}
+          </button>
         </form>
       </OnboardingShell>
     );
@@ -201,6 +209,13 @@ export default function OnboardingDomainPage() {
             className="block w-full text-center text-[13px] text-muted-foreground underline-offset-4 transition hover:text-foreground hover:underline"
           >
             {t("Use a different domain")}
+          </button>
+          <button
+            type="button"
+            onClick={() => router.replace("/onboarding/done")}
+            className="block w-full text-center text-[12px] text-muted-foreground/70 underline-offset-4 transition hover:text-foreground hover:underline"
+          >
+            {t("Skip for now")}
           </button>
         </div>
       </div>
