@@ -100,8 +100,10 @@ export const sidebarItems: NavGroup[] = [
   {
     id: 4,
     label: t("AI & Tools"),
+    // Hermite runs on a single shared LLM key for all users — users do NOT
+    // configure their own provider. The per-user LLM settings page is hidden
+    // intentionally. (See HERMITE_LLM_PROVIDER + ANTHROPIC_API_KEY in .env.)
     items: [
-      { id: "llm", title: t("LLM"), url: "/system/llm", icon: Brain },
       { id: "agents", title: t("Agent"), url: "/system/agents", icon: Bot },
       { id: "skills", title: t("Skill"), url: "/system/skills", icon: Sparkles },
       { id: "tools", title: t("Tools"), url: "/system/tools", icon: Wrench },
