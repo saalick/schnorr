@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/subtle"
 	"encoding/base64"
@@ -290,15 +291,19 @@ func (s *Server) principalForToken(token string) (Principal, error) {
 	// alg=EdDSA and a different sub shape than our HS256 tokens, so a failed
 	// Neon verify falls through cleanly to the legacy path.
 	if s.neonAuth != nil {
-		if claims, err := s.neonAuth.Verify(s.ctx, token); err == nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+		claims, err := s.neonAuth.Verify(ctx, token)
+		cancel()
+		if err == nil {
 			p, perr := s.neonPrincipalFromClaims(claims)
 			if perr == nil {
 				return p, nil
 			}
-			// A verified Neon token whose user-upsert failed is a real
-			// problem — surface it instead of silently falling back.
+			log.Printf("[neon-auth] token verified but user upsert failed: %v", perr)
 			return Principal{}, perr
 		}
+		// Log everything while we debug.
+		log.Printf("[neon-auth] verify failed: %v  (token head: %.40s…)", err, token)
 	}
 	if s.pwdState.Load() == pwdUnreadable {
 		return Principal{}, errInvalidSession
