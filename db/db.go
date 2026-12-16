@@ -209,7 +209,12 @@ func openWithMigrations(dsn string, migrations fs.FS) (*DB, error) {
 	sqlDB.SetMaxOpenConns(maxOpenConns)
 	sqlDB.SetMaxIdleConns(maxOpenConns)
 	sqlDB.SetConnMaxLifetime(30 * time.Minute)
-	sqlDB.SetConnMaxIdleTime(5 * time.Minute)
+	// Short idle time means a laptop coming back from sleep retires its stale
+	// pool entries within ~90s instead of up to 5 min. The next checkout then
+	// dials a fresh TCP + TLS handshake against Neon, which forces a new DNS
+	// lookup and recovers from a stale resolver cache. Production servers
+	// (no sleep) are unaffected.
+	sqlDB.SetConnMaxIdleTime(90 * time.Second)
 	if err := sqlDB.Ping(); err != nil {
 		sqlDB.Close()
 		return nil, fmt.Errorf("ping postgres (%s): %w", config.Redact(dsn), err)
