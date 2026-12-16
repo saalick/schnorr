@@ -283,7 +283,24 @@ func (s *Server) sessionOK(token string) bool {
 // not a store error: only a login reads that state again, so a 503 would
 // leave the console waiting with no way back.
 func (s *Server) principalForToken(token string) (Principal, error) {
-	if token == "" || s.pwdState.Load() == pwdUnreadable {
+	if token == "" {
+		return Principal{}, errInvalidSession
+	}
+	// Try Neon Managed Auth (Stack Auth) first. Ed25519 JWTs from Neon have
+	// alg=EdDSA and a different sub shape than our HS256 tokens, so a failed
+	// Neon verify falls through cleanly to the legacy path.
+	if s.neonAuth != nil {
+		if claims, err := s.neonAuth.Verify(s.ctx, token); err == nil {
+			p, perr := s.neonPrincipalFromClaims(claims)
+			if perr == nil {
+				return p, nil
+			}
+			// A verified Neon token whose user-upsert failed is a real
+			// problem — surface it instead of silently falling back.
+			return Principal{}, perr
+		}
+	}
+	if s.pwdState.Load() == pwdUnreadable {
 		return Principal{}, errInvalidSession
 	}
 	claims, ok := verifiedClaims(token, s.jwtKey, s.pwdVersion.Load())

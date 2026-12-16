@@ -60,6 +60,10 @@ type Server struct {
 	skillDir string // root directory for skill subdirectories
 	jwtKey   []byte // HS256 signing key loaded from / generated into keyDir/jwt.key
 
+	// neonAuth verifies Ed25519 JWTs from Neon Managed Auth. nil when
+	// NEON_AUTH_JWKS_URL is unset (legacy-auth-only deployments).
+	neonAuth *NeonAuthVerifier
+
 	scrubSecrets bool // drop HERMITE_PG_DSN and the API keys from the environment once read (binary only)
 
 	execPriv      ExecPrivilege // identity agent processes run under; zero keeps the server's own
@@ -222,7 +226,7 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 	if err != nil {
 		log.Fatalf("[auth] JWT key: %v", err)
 	}
-	s := &Server{m: m, engine: NewEngine(m), ctx: ctx, skillDir: skillDir, jwtKey: key, chatBusy: map[string]bool{},
+	s := &Server{m: m, engine: NewEngine(m), ctx: ctx, skillDir: skillDir, jwtKey: key, neonAuth: NewNeonAuthVerifier(), chatBusy: map[string]bool{},
 		chatCancel: map[string]context.CancelCauseFunc{}, triggerQ: map[string][]triggeredRun{},
 		triggerActive: map[string]int{}, triggerCfg: map[string]triggerBehavior{},
 		profChatAgents: map[int64]*agent.ChatAgent{},
@@ -2093,10 +2097,23 @@ func (s *Server) createTask(w http.ResponseWriter, r *http.Request) {
 		if pg == nil {
 			return
 		}
+		// Neon Managed Auth users publish verified domains in verified_domains_v2
+		// keyed by the Neon sub (TEXT). Legacy local users use the old
+		// verified_domains table keyed by users.id. Check both and allow when
+		// either matches.
 		verified, err := pg.IsDomainVerifiedForUser(p.UserID, target)
 		if err != nil {
 			writeErr(w, 503, errDataSourceUnavailable)
 			return
+		}
+		if !verified {
+			if stackID, err := pg.StackUserIDForUser(p.UserID); err == nil && stackID != "" {
+				verified, err = pg.IsStackDomainVerified(stackID, target)
+				if err != nil {
+					writeErr(w, 503, errDataSourceUnavailable)
+					return
+				}
+			}
 		}
 		if !verified {
 			writeErr(w, 403, "You have not verified ownership of "+target+". Add and verify it on the Domains page first.")

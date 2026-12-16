@@ -17,6 +17,11 @@ const (
 	// AuthLegacyToken is a token from a release before session rows. It has
 	// no session id, so logout cannot revoke it (legacyTokenOK).
 	AuthLegacyToken AuthMethod = "legacy_token"
+	// AuthNeonStack is an Ed25519 JWT issued by Neon Managed Auth (Stack Auth).
+	// The subject is the Neon user uuid; we upsert a users row keyed by it on
+	// every verified token and reuse the resulting int64 users.id as
+	// Principal.UserID throughout the rest of the backend.
+	AuthNeonStack AuthMethod = "neon_stack"
 )
 
 // Principal is the authenticated caller of a request. principalForToken

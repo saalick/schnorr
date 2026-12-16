@@ -1,5 +1,6 @@
 import { t } from "@/i18n";
 import { clearSession } from "@/lib/auth";
+import { getNeonAccessToken } from "@/lib/neon-auth-client";
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
@@ -48,7 +49,11 @@ export async function errorMessage(r: Response, fallback: string): Promise<strin
 //   - 403: throws ForbiddenError with the server's message.
 // Any other response is returned for the caller to read.
 export async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
-  const token = getToken();
+  // Prefer a fresh Neon Managed Auth JWT (the Go backend verifies these via
+  // its JWKS cache). Fall back to the legacy localStorage token only when
+  // there is no Neon session, so the setup-token admin flow keeps working.
+  const neon = await getNeonAccessToken();
+  const token = neon ?? getToken();
   const r = await fetch(`/api${path}`, {
     ...init,
     credentials: "same-origin",
