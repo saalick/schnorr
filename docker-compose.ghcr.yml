@@ -1,0 +1,209 @@
+# SCHNORR from the published GHCR image, with the same PostgreSQL service as
+# docker-compose.yml. Use this file to run and update without a git checkout:
+#
+#   docker compose -f docker-compose.ghcr.yml --profile build-only pull
+#   docker compose -f docker-compose.ghcr.yml up -d
+#
+# The pull above also fetches schnorr-worker and schnorr-egress-proxy, which the
+# runner starts per task. A plain pull skips them, and the first task then fails
+# with "No such image".
+#
+# Set POSTGRES_PASSWORD in .env. The images default to 0.7.1: an upgrade is an
+# explicit SCHNORR_IMAGE_TAG edit, not an implicit `pull` of a moving tag (set
+# SCHNORR_IMAGE_TAG=latest to opt back into floating images). The image carries the
+# built-in /app/skills; this file does not mount a host skills/ directory. To use
+# custom skills, copy them into a host directory and add
+# `- ./skills:/app/skills` to the schnorr volumes.
+# Log rotation for the long-running services: Docker's default json-file driver
+# keeps container logs without a size limit, so a chatty task can fill the disk
+# (on Docker Desktop, a full VM disk turns the whole VM read-only).
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-schnorr}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-schnorr}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-schnorr} -d ${POSTGRES_DB:-schnorr}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging: *default-logging
+    restart: unless-stopped
+
+  schnorr:
+    image: ghcr.io/saalick/schnorr:${SCHNORR_IMAGE_TAG:-0.7.1}
+    # Agent processes run as an unprivileged executor (-exec-uid): no setuid program
+    # or file capability may raise them back to root.
+    security_opt:
+      - "no-new-privileges:true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      schnorr-runner:
+        condition: service_healthy
+    networks:
+      - default
+      - runner-net
+      # Traffic capture in sandbox mode: the chained task egress proxies reach
+      # the recording proxy (:8788) here, on an internal network of its own.
+      # The panel stays off egress-net, where every task proxy and any
+      # container an operator attaches would reach :8787 and :8788.
+      - capture-net
+    environment:
+      # Parts, not a pasted URL. PostgresDSN percent-encodes the password, so a
+      # value with / ? % @ : or a space still connects.
+      SCHNORR_PG_HOST: postgres
+      SCHNORR_PG_PORT: "5432"
+      SCHNORR_PG_USER: ${POSTGRES_USER:-schnorr}
+      SCHNORR_PG_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env}
+      SCHNORR_PG_DBNAME: ${POSTGRES_DB:-schnorr}
+      SCHNORR_PG_SSLMODE: disable
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      SCHNORR_LLM_PROVIDER: ${SCHNORR_LLM_PROVIDER:-}
+      SCHNORR_LLM_MODEL: ${SCHNORR_LLM_MODEL:-}
+      SCHNORR_LLM_BASE_URL: ${SCHNORR_LLM_BASE_URL:-}
+      SCHNORR_LLM_PROXY: ${SCHNORR_LLM_PROXY:-}
+      # Exact host:port list the model-list fetch may reach on private addresses
+      # (e.g. host.docker.internal:11434 for Ollama).
+      SCHNORR_LLM_PRIVATE_ENDPOINTS: ${SCHNORR_LLM_PRIVATE_ENDPOINTS:-}
+      SCHNORR_NOTIFY_PRIVATE_ENDPOINTS: ${SCHNORR_NOTIFY_PRIVATE_ENDPOINTS:-}
+      SCHNORR_ADB_ENDPOINTS: ${SCHNORR_ADB_ENDPOINTS:-}
+      SCHNORR_JWT_KEY_DIR: /app/keys
+      # Optional: key for secrets at rest; empty = keys/secret.key (generated at
+      # first start).
+      SCHNORR_SECRET_KEY: ${SCHNORR_SECRET_KEY:-}
+      SCHNORR_TRUSTED_PROXIES: ${SCHNORR_TRUSTED_PROXIES:-}
+      # Untrusted-output boundary: on by default (empty = on); set 0 to disable.
+      SCHNORR_UNTRUSTED_BOUNDARY: ${SCHNORR_UNTRUSTED_BOUNDARY:-}
+      SCHNORR_UPDATE_CHECK: ${SCHNORR_UPDATE_CHECK:-}
+      # Noise profile for target requests: off (default) | quiet | balanced | aggressive.
+      SCHNORR_NOISE_PROFILE: ${SCHNORR_NOISE_PROFILE:-}
+      SCHNORR_TARGET_USER_AGENT: ${SCHNORR_TARGET_USER_AGENT:-}
+      # Opt-in shared browser with live view and operator take-over (Function -> Browser),
+      # for CAPTCHAs, 2FA and interactive logins. Default off; see README.
+      SCHNORR_SHARED_BROWSER: ${SCHNORR_SHARED_BROWSER:-}
+      SCHNORR_SHARED_BROWSER_LOCK_TIMEOUT: ${SCHNORR_SHARED_BROWSER_LOCK_TIMEOUT:-}
+      # Hierarchical run budgets: unset or 0 = unlimited. See README.
+      SCHNORR_TASK_BUDGET_TOKENS: ${SCHNORR_TASK_BUDGET_TOKENS:-}
+      SCHNORR_TASK_BUDGET_TURNS: ${SCHNORR_TASK_BUDGET_TURNS:-}
+      SCHNORR_INTENT_BUDGET_TOKENS: ${SCHNORR_INTENT_BUDGET_TOKENS:-}
+      SCHNORR_INTENT_BUDGET_TURNS: ${SCHNORR_INTENT_BUDGET_TURNS:-}
+      # Agent execution runs in disposable per-task worker containers. The
+      # sandbox images are published beside the panel image.
+      SCHNORR_SANDBOX: ${SCHNORR_SANDBOX:-required}
+      SCHNORR_RUNNER_URL: ${SCHNORR_RUNNER_URL:-http://schnorr-runner:8789}
+      SCHNORR_RUNNER_TOKEN: ${SCHNORR_RUNNER_TOKEN:?Please set SCHNORR_RUNNER_TOKEN in .env}
+    ports:
+      - "${SCHNORR_BIND_ADDR:-127.0.0.1}:8787:8787"
+      - "127.0.0.1:8788:8788"
+    volumes:
+      - ./data:/app/data
+      - ./keys:/app/keys
+    logging: *default-logging
+    restart: unless-stopped
+
+  schnorr-runner:
+    image: ghcr.io/saalick/schnorr-runner:${SCHNORR_IMAGE_TAG:-0.7.1}
+    # The runner dials the engine socket (it is the one service that holds it)
+    # and chowns each task's workspace and audit directories to the worker
+    # (sandbox/docker.go), so it keeps CHOWN only, as the Helm runner does,
+    # and must never gain privileges.
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+    networks:
+      - runner-net
+    volumes:
+      # Only the host side of the engine socket is configurable (rootless Podman
+      # exposes it under XDG_RUNTIME_DIR, issue #742). The in-container path stays
+      # fixed so every deployment dials the same socket from inside the runner.
+      - ${SCHNORR_DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock
+      - ./data/tasks:/app/data/tasks
+      - ./data/egress-audit:/app/data/egress-audit
+      # The key dir is deliberately NOT mounted here. The runner only needs the key
+      # dir's HOST PATH (to refuse an extra bind that resolves into it); it derives
+      # that from the data mount above, or from SCHNORR_HOST_KEYS_ROOT, so jwt.key and
+      # secret.key are never exposed to the runner.
+      # Each SCHNORR_WORKER_EXTRA_BIND_ROOTS entry MUST also be identity-mounted here,
+      # read-only, at the SAME host path, so the runner can resolve the real
+      # (symlink-followed) source and prove it stays inside the root. Example:
+      # - /srv/kb:/srv/kb:ro
+    environment:
+      DOCKER_SOCK: /var/run/docker.sock
+      SCHNORR_RUNNER_TOKEN: ${SCHNORR_RUNNER_TOKEN:?Please set SCHNORR_RUNNER_TOKEN in .env}
+      SCHNORR_WORKER_IMAGE: ${SCHNORR_WORKER_IMAGE:-ghcr.io/saalick/schnorr-worker:${SCHNORR_IMAGE_TAG:-0.7.1}}
+      SCHNORR_EGRESS_PROXY_IMAGE: ${SCHNORR_EGRESS_PROXY_IMAGE:-ghcr.io/saalick/schnorr-egress-proxy:${SCHNORR_IMAGE_TAG:-0.7.1}}
+      # Extra operator bind mounts added to every worker (HOST:/mnt/extra/<subpath>[:ro], read-only, strictly under /mnt/extra outside /workspace); see .env.example.
+      SCHNORR_WORKER_EXTRA_BINDS: ${SCHNORR_WORKER_EXTRA_BINDS:-}
+      # Allowlist of host roots (comma-separated absolute paths) extra-bind sources
+      # must sit under; each MUST also be identity-mounted RO into this runner (see
+      # volumes). Empty => extra binds are refused. See .env.example.
+      SCHNORR_WORKER_EXTRA_BIND_ROOTS: ${SCHNORR_WORKER_EXTRA_BIND_ROOTS:-}
+      SCHNORR_WORKSPACE_ROOT: /app/data/tasks
+      SCHNORR_HOST_WORKSPACE_ROOT: ${SCHNORR_HOST_WORKSPACE_ROOT:-./data/tasks}
+      SCHNORR_AUDIT_ROOT: /app/data/egress-audit
+      SCHNORR_HOST_AUDIT_ROOT: ${SCHNORR_HOST_AUDIT_ROOT:-./data/egress-audit}
+      # Optional: host path of the key dir, used only to refuse extra binds that
+      # resolve into it. Unset => derived from the host data dir (keys/ is a sibling
+      # of data/). Set this only if your keys live outside the compose install dir.
+      SCHNORR_HOST_KEYS_ROOT: ${SCHNORR_HOST_KEYS_ROOT:-}
+      SCHNORR_TASK_NET_PREFIX: ${SCHNORR_TASK_NET_PREFIX:-schnorr-task-}
+      SCHNORR_EGRESS_NET: ${SCHNORR_EGRESS_NET:-egress-net}
+      SCHNORR_TASK_DNS: ${SCHNORR_TASK_DNS:-}
+      SCHNORR_WORKER_KVM: ${SCHNORR_WORKER_KVM:-}
+      SCHNORR_WORKER_KVM_GID: ${SCHNORR_WORKER_KVM_GID:-}
+      SCHNORR_WORKER_MEMORY_MIB: ${SCHNORR_WORKER_MEMORY_MIB:-}
+      SCHNORR_ADB_ENDPOINTS: ${SCHNORR_ADB_ENDPOINTS:-}
+      SCHNORR_ADB_SERIAL: ${SCHNORR_ADB_SERIAL:-}
+      # Recording proxy on capture-net. While traffic capture is on, each task's
+      # egress proxy joins that network, checks a request against the task scope
+      # first, then sends it through here to be recorded. Set to an empty value
+      # to keep worker traffic out of the recording (the proxy then dials
+      # targets directly).
+      SCHNORR_CAPTURE_UPSTREAM: ${SCHNORR_CAPTURE_UPSTREAM-schnorr:8788}
+      SCHNORR_CAPTURE_NET: ${SCHNORR_CAPTURE_NET:-capture-net}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -H \"Authorization: Bearer $$SCHNORR_RUNNER_TOKEN\" http://127.0.0.1:8789/v1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging: *default-logging
+    restart: unless-stopped
+
+  # Images the runner instantiates per task. They are pulled with
+  # `docker compose -f docker-compose.ghcr.yml --profile build-only pull`.
+  schnorr-worker:
+    image: ghcr.io/saalick/schnorr-worker:${SCHNORR_IMAGE_TAG:-0.7.1}
+    profiles: ["build-only"]
+
+  schnorr-egress-proxy:
+    image: ghcr.io/saalick/schnorr-egress-proxy:${SCHNORR_IMAGE_TAG:-0.7.1}
+    profiles: ["build-only"]
+
+networks:
+  runner-net:
+    internal: true
+  egress-net:
+    name: ${SCHNORR_EGRESS_NET:-egress-net}
+    driver: bridge
+  capture-net:
+    name: ${SCHNORR_CAPTURE_NET:-capture-net}
+    driver: bridge
+    internal: true
+
+volumes:
+  pgdata:

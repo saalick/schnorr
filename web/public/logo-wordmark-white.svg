@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 5 302 46" width="302" height="46" role="img" aria-label="SCHNORR">
+  <g fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 10 H11 a9 9 0 0 0 0 18 h10 a9 9 0 0 1 0 18 H2"/>
+    <path d="M74 10 H64 a18 18 0 0 0 0 36 H74"/>
+    <path d="M90 10 V46 M118 10 V46 M90 28 H118"/>
+    <path d="M134 46 V10 L162 46 V10"/>
+    <rect x="178" y="10" width="28" height="36" rx="14"/>
+    <path d="M222 46 V10 H239 a9 9 0 0 1 0 18 H222 M237 28 L250 46"/>
+    <path d="M266 46 V10 H283 a9 9 0 0 1 0 18 H266 M281 28 L294 46"/>
+  </g>
+</svg>

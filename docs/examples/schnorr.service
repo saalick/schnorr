@@ -1,0 +1,25 @@
+[Unit]
+Description=SCHNORR application
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=schnorr
+Group=schnorr
+WorkingDirectory=/opt/schnorr
+Environment=SCHNORR_JWT_KEY_DIR=/opt/schnorr/keys
+ExecStart=/opt/schnorr/schnorr -addr 127.0.0.1:8787 -proxy 127.0.0.1:8788
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+KillSignal=SIGTERM
+KillMode=control-group
+UMask=0002
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=schnorr
+
+[Install]
+WantedBy=multi-user.target
