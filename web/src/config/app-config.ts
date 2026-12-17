@@ -10,6 +10,8 @@ export const APP_CONFIG = {
   copyright: `© ${currentYear}, Hermite.`,
   meta: {
     title: t("Hermite — AI Pentesting for Your Domains"),
-    description: t("Sign up, verify your domain, and let Hermite's AI agents find vulnerabilities before attackers do."),
+    description: t(
+      "Sign up, verify your domain, and let Hermite's AI agents find vulnerabilities before attackers do.",
+    ),
   },
 };

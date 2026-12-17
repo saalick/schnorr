@@ -130,6 +130,8 @@ function browser(respond, protocol = "https:") {
     if (name in sources) return load(name);
     if (name === "@/i18n") return { t: (key, vars) => key.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k])) };
     if (name === "@/lib/mock/enabled") return { MOCK: false };
+    // No Neon Managed Auth session: apiFetch falls back to the legacy token.
+    if (name === "@/lib/neon-auth-client") return { getNeonAccessToken: async () => null };
     if (name === "@/lib/mock/handler") return { mockHandle: () => assert.fail("unexpected mock request") };
     if (name === "@/lib/sse")
       return {
@@ -298,7 +300,8 @@ test("openSSE wires the token getter and clearSession into SSEStream", () => {
   assert.equal(b.sseCalls.length, 1);
   const [url, getToken, unauthorized] = b.sseCalls[0];
   assert.equal(url, "/events");
-  assert.equal(getToken, b.getToken);
+  // Streams send the same token as apiFetch: Neon JWT, else the legacy token.
+  assert.equal(getToken, b.getAuthToken);
   assert.equal(unauthorized, b.clearSession);
 });
 
@@ -358,7 +361,9 @@ test("FormData uploads leave Content-Type to the browser", async () => {
 // ignores comments and string literals; aliases of fetch cannot be detected.
 test("no other source file calls the network directly", () => {
   const src = new URL("../src/", import.meta.url);
-  const allowed = new Set(["lib/api-fetch.ts", "lib/sse.ts"]);
+  // lib/neon-auth-client.ts: the Neon Managed Auth boundary; it only fetches
+  // the same-origin /api/auth/token JWT that apiFetch and SSE then send.
+  const allowed = new Set(["lib/api-fetch.ts", "lib/sse.ts", "lib/neon-auth-client.ts"]);
   const direct = (file, text) => {
     const kinds = {
       tsx: ts.ScriptKind.TSX,

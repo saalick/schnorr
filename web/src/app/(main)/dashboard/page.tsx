@@ -4,14 +4,7 @@ import { useEffect, useState } from "react";
 
 import Link from "next/link";
 
-import {
-  ArrowRightIcon,
-  ArrowUpRightIcon,
-  CheckIcon,
-  CircleIcon,
-  HelpCircleIcon,
-  PlayIcon,
-} from "lucide-react";
+import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon, CircleIcon, HelpCircleIcon, PlayIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -50,11 +43,10 @@ export default function DashboardPage() {
     })();
   }, []);
 
-  const firstName =
-    (user?.name ?? user?.email?.split("@")[0] ?? "friend")
-      .split(/[.\s_-]/)[0]
-      .toLowerCase()
-      .replace(/^./, (c) => c.toUpperCase());
+  const firstName = (user?.name ?? user?.email?.split("@")[0] ?? "friend")
+    .split(/[.\s_-]/)[0]
+    .toLowerCase()
+    .replace(/^./, (c) => c.toUpperCase());
 
   // Progress through the 3-step checklist
   const verifiedCount = domains?.filter((d) => d.status === "verified").length ?? 0;
@@ -95,8 +87,8 @@ export default function DashboardPage() {
           Welcome, {firstName}.
         </h1>
         <p className="max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-          Hermite finds security problems on websites you own — the way a hacker would,
-          but safely. Here's how to get rolling.
+          Hermite finds security problems on websites you own — the way a hacker would, but safely. Here's how to get
+          rolling.
         </p>
       </header>
 
@@ -110,9 +102,7 @@ export default function DashboardPage() {
         )}
       >
         <div className="flex items-end justify-between">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-            Get started
-          </p>
+          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Get started</p>
           <p className="text-[12px] text-muted-foreground tabular-nums">
             {complete} of {steps.length} done
           </p>
@@ -137,11 +127,7 @@ export default function DashboardPage() {
                       : "border-muted-foreground/40 text-muted-foreground/70",
                 )}
               >
-                {s.done ? (
-                  <CheckIcon className="h-3 w-3" />
-                ) : (
-                  <span className="text-[10px] tabular-nums">{i + 1}</span>
-                )}
+                {s.done ? <CheckIcon className="h-3 w-3" /> : <span className="text-[10px] tabular-nums">{i + 1}</span>}
               </span>
               <div className="min-w-0 flex-1 space-y-0.5">
                 <div
@@ -235,16 +221,15 @@ export default function DashboardPage() {
         </p>
         <div className="space-y-3 rounded-xl border border-foreground/[0.06] bg-foreground/[0.02] p-5 text-[14px] leading-relaxed text-muted-foreground dark:border-white/[0.06] dark:bg-white/[0.02]">
           <p>
-            <span className="text-foreground">Hermite is an AI pentester.</span> You tell it which website
-            is yours. It then explores the site the way a hacker would — looking for broken
-            logins, leaky data, dangerous inputs, misconfigured servers — and reports what it
-            finds with proof you can hand to your engineers.
+            <span className="text-foreground">Hermite is an AI pentester.</span> You tell it which website is yours. It
+            then explores the site the way a hacker would — looking for broken logins, leaky data, dangerous inputs,
+            misconfigured servers — and reports what it finds with proof you can hand to your engineers.
           </p>
           <p>
             Everything is safe:
-            <span className="ml-1 text-foreground">it only runs against websites you've proven to own</span>{" "}
-            by publishing a small DNS record. You can stop a scan at any time, and the AI never
-            sees your private source code or user data.
+            <span className="ml-1 text-foreground">it only runs against websites you've proven to own</span> by
+            publishing a small DNS record. You can stop a scan at any time, and the AI never sees your private source
+            code or user data.
           </p>
         </div>
       </section>
@@ -268,6 +253,14 @@ export default function DashboardPage() {
         >
           <PlayIcon className="h-3 w-3" />
           Walk through setup again
+        </Link>
+        <Link
+          href="/dashboard/advanced"
+          prefetch={false}
+          className="ml-auto inline-flex items-center gap-1 transition hover:text-foreground"
+        >
+          Advanced view
+          <ArrowRightIcon className="h-3 w-3" />
         </Link>
       </footer>
     </div>

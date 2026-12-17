@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 
 // Pages that are always reachable while signed-out (login, signup, the
 // onboarding flow that runs right after signup, and the setup token page).
-const AUTH_PAGES = ["/login", "/setup", "/signup", "/onboarding", "/_dev-bootstrap"];
+const AUTH_PAGES = ["/login", "/setup", "/signup", "/onboarding"];
 
 // Neon Managed Auth's session cookie. Presence here is a fast "probably
 // signed in" signal; each page's client-side guard calls authClient.getSession()
@@ -37,11 +37,7 @@ export function proxy(request: NextRequest) {
   // Signed in while hitting /login or /signup → send to the app.
   // Onboarding pages are also AUTH_PAGES but must stay reachable for a
   // just-signed-in user, so skip them here.
-  if (
-    signedIn &&
-    isAuthPage &&
-    (pathname === "/login" || pathname === "/signup" || pathname === "/setup")
-  ) {
+  if (signedIn && isAuthPage && (pathname === "/login" || pathname === "/signup" || pathname === "/setup")) {
     return NextResponse.redirect(new URL("/onboarding/done", request.url));
   }
 

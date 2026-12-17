@@ -35,3 +35,8 @@ temp/
 coverage/
 .env.neon
 .neon
+
+# Local runtime data & keys
+data/
+keys/
+*.bak

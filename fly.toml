@@ -1,4 +1,4 @@
-# Fly.io config for the Hermite Go backend (the ARTEX-era panel + agent engine
+# Fly.io config for the Hermite Go backend (the panel + agent engine
 # + runner, pointed at Neon Postgres + Neon Managed Auth).
 #
 # Deploy: `fly launch` the first time to reserve the app name, then

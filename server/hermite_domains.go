@@ -15,7 +15,7 @@ import (
 )
 
 // Hermite-specific endpoints: multi-user signup and DNS-verified domains.
-// These sit alongside ARTEX's break-glass setup flow; the first admin is
+// These sit alongside the original break-glass setup flow; the first admin is
 // still bootstrapped via /api/auth/init, but anyone can now create a
 // regular account via /api/auth/signup and claim domains they control.
 

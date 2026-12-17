@@ -25,6 +25,9 @@ var wantPublicRoutes = []string{
 	"POST /api/auth/login",
 	"POST /api/auth/change-password",
 	"POST /api/auth/logout",
+	// Hermite: anyone may create a regular (non-admin) account; it is
+	// rate-limited like login (server/hermite_domains.go).
+	"POST /api/auth/signup",
 	"GET /api/health",
 	"GET /api/ready",
 }

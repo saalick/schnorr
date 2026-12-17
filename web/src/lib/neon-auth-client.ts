@@ -19,9 +19,24 @@ let cached: { token: string; expiresAt: number } | null = null;
 export async function getNeonAccessToken(): Promise<string | null> {
   const now = Date.now();
   if (cached && cached.expiresAt > now + 60_000) return cached.token;
+  // A page fires many API calls at once: share one token request between them.
+  inflight ??= fetchNeonToken(now).finally(() => {
+    inflight = null;
+  });
+  return inflight;
+}
+
+let inflight: Promise<string | null> | null = null;
+
+// Asks the same-origin Neon Auth mount (GET /api/auth/token) for a JWT.
+// authClient.token() is not used: with the React adapter it never sends the
+// request, so every backend call went out without a token and got a 401.
+async function fetchNeonToken(now: number): Promise<string | null> {
   try {
-    const r = (await authClient.token()) as { data?: { token?: string }; error?: unknown };
-    const tok = r?.data?.token;
+    const res = await fetch("/api/auth/token", { credentials: "same-origin", cache: "no-store" });
+    if (!res.ok) return null;
+    const body = (await res.json().catch(() => null)) as { token?: unknown } | null;
+    const tok = typeof body?.token === "string" ? body.token : null;
     if (!tok) return null;
     // JWTs are self-describing — parse exp out of the payload to size the cache.
     try {

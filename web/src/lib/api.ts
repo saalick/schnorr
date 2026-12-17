@@ -5,7 +5,7 @@ import type { LLMCachePolicy, LLMPolicyInput } from "@/lib/types";
 // are passed through and formatted at the call site.
 
 import { t } from "@/i18n";
-import { ApiError, apiFetch, errorMessage, getToken } from "@/lib/api-fetch";
+import { ApiError, apiFetch, errorMessage, getAuthToken } from "@/lib/api-fetch";
 import { clearSession } from "@/lib/auth";
 import type { ChatMention } from "@/lib/chat-mentions";
 import { MOCK } from "@/lib/mock/enabled";
@@ -228,7 +228,10 @@ export function sseUrl(path: string): string {
   const base =
     process.env.NEXT_PUBLIC_SSE_BASE ??
     (process.env.NODE_ENV !== "production" && typeof window !== "undefined"
-      ? `${window.location.protocol}//${window.location.hostname}:8787`
+      ? // Plain http even when next dev serves https (Neon Auth needs secure
+        // cookies): the Go backend does not speak TLS, and browsers allow an
+        // http://localhost request from an https page.
+        `http://${window.location.hostname}:8787`
       : "");
   if (!base) {
     return path;
@@ -237,7 +240,7 @@ export function sseUrl(path: string): string {
 }
 
 export function openSSE(path: string): SSEStream {
-  return new SSEStream(sseUrl(path), getToken, clearSession);
+  return new SSEStream(sseUrl(path), getAuthToken, clearSession);
 }
 
 const get = <T>(p: string) => http<T>(p);
@@ -365,8 +368,7 @@ export const api = {
     post<{ ok: boolean }>("/auth/change-password", { old_password: oldPassword, new_password: newPassword }),
 
   // ---- Hermite verified domains ----
-  listDomains: () =>
-    get<{ domains: VerifiedDomain[] }>("/domains").then((r) => arr(r.domains)),
+  listDomains: () => get<{ domains: VerifiedDomain[] }>("/domains").then((r) => arr(r.domains)),
   addDomain: (domain: string) => post<VerifiedDomain>("/domains", { domain }),
   verifyDomain: (id: number) => post<VerifiedDomain>(`/domains/${id}/verify`, {}),
   deleteDomain: (id: number) => del<void>(`/domains/${id}`),

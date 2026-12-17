@@ -1,11 +1,11 @@
 // Domain-ownership logic for Hermite's Neon-backed verified_domains_v2 table.
 // Users prove ownership by publishing a TXT record at _hermite.<domain>; the
 // task-creation gate only accepts targets under a verified claim.
-import { randomBytes } from "node:crypto";
-import { lookup } from "node:dns/promises";
-import { Resolver } from "node:dns/promises";
 
 import { pool } from "@/lib/db";
+
+import { randomBytes } from "node:crypto";
+import { lookup, Resolver } from "node:dns/promises";
 
 export type VerifiedDomainStatus = "pending" | "verified" | "revoked";
 
@@ -103,10 +103,7 @@ export async function addDomain(userId: string, rawDomain: string): Promise<Veri
 }
 
 export async function deleteDomain(userId: string, id: string): Promise<boolean> {
-  const r = await pool.query(
-    "DELETE FROM verified_domains_v2 WHERE id=$1 AND user_id=$2",
-    [id, userId],
-  );
+  const r = await pool.query("DELETE FROM verified_domains_v2 WHERE id=$1 AND user_id=$2", [id, userId]);
   return (r.rowCount ?? 0) > 0;
 }
 
@@ -145,9 +142,7 @@ export async function verifyDomain(userId: string, id: string): Promise<Verified
   // resolveTxt returns an array of arrays (each inner array is a split TXT value).
   const found = records.some((chunks) => chunks.join("").trim() === want);
   if (!found) {
-    throw new VerificationFailedError(
-      `TXT record not found or did not match. Expected: ${want}`,
-    );
+    throw new VerificationFailedError(`TXT record not found or did not match. Expected: ${want}`);
   }
   const r = await pool.query<VerifiedDomainRow>(
     `UPDATE verified_domains_v2

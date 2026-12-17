@@ -83,7 +83,7 @@ export class SSEStream extends EventTarget {
 
   constructor(
     private url: string,
-    private getToken: () => string | null,
+    private getToken: () => string | null | Promise<string | null>,
     private unauthorized: () => void,
   ) {
     super();
@@ -108,7 +108,7 @@ export class SSEStream extends EventTarget {
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
     try {
       const headers: Record<string, string> = { Accept: "text/event-stream" };
-      const token = this.getToken();
+      const token = await this.getToken();
       if (token) headers.Authorization = `Bearer ${token}`;
       if (this.lastEventID) headers["Last-Event-ID"] = this.lastEventID;
       const response = await fetch(this.url, {

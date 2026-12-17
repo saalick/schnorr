@@ -35,6 +35,8 @@ function loadModule(file) {
     require: (name) => {
       if (name === "@/i18n") return { t: (key) => key };
       if (name === "@/lib/mock/enabled") return { MOCK: true };
+      // No Neon Managed Auth session in the test (mock mode makes no real request).
+      if (name === "@/lib/neon-auth-client") return { getNeonAccessToken: async () => null };
       const base = name.startsWith("@/")
         ? path.join(web, "src", name.slice(2))
         : path.resolve(path.dirname(file), name);

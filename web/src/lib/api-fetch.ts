@@ -7,6 +7,14 @@ export function getToken(): string | null {
   return localStorage.getItem("hermite_token");
 }
 
+// getAuthToken returns the token every backend request sends: a fresh Neon
+// Managed Auth JWT (the Go backend verifies these via its JWKS cache), or the
+// legacy localStorage token when there is no Neon session, so the setup-token
+// admin flow keeps working. API calls and live (SSE) streams both use it.
+export async function getAuthToken(): Promise<string | null> {
+  return (await getNeonAccessToken()) ?? getToken();
+}
+
 // ApiError is what http() throws for a non-2xx response: the message is the
 // server's {error} (or "METHOD path: status"), and status lets callers tell
 // failures apart.
@@ -49,11 +57,7 @@ export async function errorMessage(r: Response, fallback: string): Promise<strin
 //   - 403: throws ForbiddenError with the server's message.
 // Any other response is returned for the caller to read.
 export async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
-  // Prefer a fresh Neon Managed Auth JWT (the Go backend verifies these via
-  // its JWKS cache). Fall back to the legacy localStorage token only when
-  // there is no Neon session, so the setup-token admin flow keeps working.
-  const neon = await getNeonAccessToken();
-  const token = neon ?? getToken();
+  const token = await getAuthToken();
   const r = await fetch(`/api${path}`, {
     ...init,
     credentials: "same-origin",
