@@ -37,6 +37,6 @@ coverage/
 .neon
 
 # Local runtime data & keys
-data/
-keys/
+/data/
+/keys/
 *.bak
