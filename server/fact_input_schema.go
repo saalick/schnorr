@@ -5,7 +5,7 @@ import (
 	"log"
 	"slices"
 
-	"github.com/hermite-sec/hermite/agent"
+	"github.com/schnorr-sec/schnorr/agent"
 )
 
 // SeedTool only inserts new rows. Repair existing built-ins too, while keeping

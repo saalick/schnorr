@@ -34,7 +34,7 @@ const nextConfig = {
           // Dev: reverse-proxy /api/* to the Go backend (default :8787, override with AUTOPENTEST_API)
           // EXCEPT the routes Next.js owns directly:
           //   /api/auth/*     — Neon Managed Auth proxy (app/api/auth/[...path]/route.ts)
-          //   /api/domains/*  — Hermite domain-ownership (app/api/domains/**)
+          //   /api/domains/*  — Schnorr domain-ownership (app/api/domains/**)
           // A Next.js catch-all under Turbopack can lose the race with a broad "/api/:path*"
           // rewrite, so we exclude both prefixes with a negative lookahead.
           async rewrites() {

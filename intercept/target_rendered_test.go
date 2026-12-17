@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // The gate inside the custom tools: GateRenderedURL and GateRenderedCommand

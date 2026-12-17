@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/egress"
-	"github.com/hermite-sec/hermite/internal/testnet"
+	"github.com/schnorr-sec/schnorr/egress"
+	"github.com/schnorr-sec/schnorr/internal/testnet"
 	mproxy "github.com/lqqyt2423/go-mitmproxy/proxy"
 )
 
@@ -268,7 +268,7 @@ func TestSinkStripsAndMarks(t *testing.T) {
 	}
 	conn := &mproxy.ClientConn{}
 	conn.Id[0] = 1
-	f = flow(http.MethodConnect, "Basic aGVybWl0ZS1wYWNlOmhlcm1pdGUtcGFjZQ==", conn) // hermite-pace:hermite-pace
+	f = flow(http.MethodConnect, "Basic c2Nobm9yci1wYWNlOnNjaG5vcnItcGFjZQ==", conn) // schnorr-pace:schnorr-pace
 	s.Requestheaders(f)
 	if f.Request.Header.Get("Proxy-Authorization") != "" || markedCount(s) != 1 {
 		t.Fatalf("marker on CONNECT: header %q, marks %d", f.Request.Header.Get("Proxy-Authorization"), markedCount(s))

@@ -6,8 +6,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/llmrec"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/llmrec"
 	"github.com/Autumn-27/norma/llm"
 )
 

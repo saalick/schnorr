@@ -7,8 +7,8 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 func TestChaosConcurrentDoubleCancel(t *testing.T) {

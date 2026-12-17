@@ -10,13 +10,13 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/sandbox"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
-// sandboxRequired puts the process in HERMITE_SANDBOX=required mode for one test.
+// sandboxRequired puts the process in SCHNORR_SANDBOX=required mode for one test.
 func sandboxRequired(t *testing.T) {
 	t.Helper()
 	prev := agent.CurrentSandboxExecutor()

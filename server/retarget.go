@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // RetargetTask updates a task when the operator provisions a fresh target

@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/egress"
-	"github.com/hermite-sec/hermite/intercept"
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/egress"
+	"github.com/schnorr-sec/schnorr/intercept"
+	"github.com/schnorr-sec/schnorr/traffic"
 )
 
 func newNativeReceiptTestServer(t *testing.T) *Server {
@@ -113,7 +113,7 @@ func TestNativeHTTPReceiptRealSends(t *testing.T) {
 			t.Fatalf("task %s: result %s, error %v, activities %+v", id, result.Flatten(), err, activities)
 		}
 		head := takeHeader()
-		if head.Get("User-Agent") != expectedUA || head.Get("X-Request-ID") != "" || head.Get("Proxy-Hermite-Assessment") != "" {
+		if head.Get("User-Agent") != expectedUA || head.Get("X-Request-ID") != "" || head.Get("Proxy-Schnorr-Assessment") != "" {
 			t.Fatalf("unexpected receiver headers %v (independent client %v)", head, externalHeader)
 		}
 		a := activities[0]

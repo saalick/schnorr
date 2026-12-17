@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // Traffic retention deletes recorded exchanges older than the configured

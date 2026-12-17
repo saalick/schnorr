@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"testing"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // When the tools table cannot be read, Auto's nil base list must come back as

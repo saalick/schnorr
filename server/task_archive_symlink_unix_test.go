@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	pgdb "github.com/hermite-sec/hermite/db"
+	pgdb "github.com/schnorr-sec/schnorr/db"
 	"github.com/klauspost/compress/zstd"
 )
 

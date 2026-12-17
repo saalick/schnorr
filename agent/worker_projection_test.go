@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 func TestWorkerIntentProjectionFiltersUnrelatedHostsAndShrinksContext(t *testing.T) {
@@ -140,7 +140,7 @@ func TestWorkerFullOverviewEnvToggle(t *testing.T) {
 	}
 	t.Setenv(WorkerFullOverviewEnv, "1")
 	if !workerFullOverviewEnabled() {
-		t.Fatal("expected HERMITE_WORKER_FULL_OVERVIEW=1 to enable full overview")
+		t.Fatal("expected SCHNORR_WORKER_FULL_OVERVIEW=1 to enable full overview")
 	}
 }
 

@@ -29,16 +29,16 @@ import (
 // lengths that Kubernetes names and label values reject, so objects are keyed by a
 // short hash of the task ID (LabelTaskHash) and carry the real ID in an annotation.
 const (
-	LabelTaskHash      = "hermite.task_hash"
-	AnnotationTaskID   = "hermite.task"
-	AnnotationScope    = "hermite.scope_hash"
+	LabelTaskHash      = "schnorr.task_hash"
+	AnnotationTaskID   = "schnorr.task"
+	AnnotationScope    = "schnorr.scope_hash"
 	kubeSATokenPath    = "/var/run/secrets/kubernetes.io/serviceaccount/token"
 	kubeSACAPath       = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
 	kubeSANSPath       = "/var/run/secrets/kubernetes.io/serviceaccount/namespace"
 	kubeDefaultTimeout = 2 * time.Minute
 )
 
-// KubeConfig configures the KubernetesBackend for hermite-runner.
+// KubeConfig configures the KubernetesBackend for schnorr-runner.
 type KubeConfig struct {
 	APIServer string // default https://$KUBERNETES_SERVICE_HOST:$KUBERNETES_SERVICE_PORT
 	TokenPath string // default service-account token path (re-read on every request: bound tokens rotate)
@@ -146,7 +146,7 @@ var DefaultProxyDeniedCIDRs = []string{
 // A deny probe passes only when it prints kubeProbeBlocked.
 const (
 	kubeProbePublicAddr = "1.1.1.1/443"
-	kubeProbeBlocked    = "hermite-probe:blocked"
+	kubeProbeBlocked    = "schnorr-probe:blocked"
 )
 
 // NewKubernetesBackend builds a backend from cfg, filling defaults from the
@@ -285,69 +285,69 @@ func (b *KubernetesBackend) Namespace() string { return b.cfg.Namespace }
 
 // KubeConfigFromEnv reads the Kubernetes backend settings:
 //
-//	HERMITE_KUBE_NAMESPACE            namespace for task pods (default: the runner's own)
-//	HERMITE_KUBE_DATA_CLAIM           shared data PersistentVolumeClaim (required)
-//	HERMITE_KUBE_TASKS_SUBPATH        default "tasks"
-//	HERMITE_KUBE_AUDIT_SUBPATH        default "egress-audit"
-//	HERMITE_KUBE_IMAGE_PULL_POLICY    default IfNotPresent
-//	HERMITE_KUBE_RUNTIME_CLASS        optional RuntimeClass (gvisor, kata, ...)
-//	HERMITE_KUBE_SERVICE_ACCOUNT      service account for task pods (token never mounted)
-//	HERMITE_KUBE_PROXY_DENIED_CIDRS   comma list added to DefaultProxyDeniedCIDRs
-//	HERMITE_KUBE_CLUSTER_CIDRS        pod, service and node CIDRs no scope may open, and
+//	SCHNORR_KUBE_NAMESPACE            namespace for task pods (default: the runner's own)
+//	SCHNORR_KUBE_DATA_CLAIM           shared data PersistentVolumeClaim (required)
+//	SCHNORR_KUBE_TASKS_SUBPATH        default "tasks"
+//	SCHNORR_KUBE_AUDIT_SUBPATH        default "egress-audit"
+//	SCHNORR_KUBE_IMAGE_PULL_POLICY    default IfNotPresent
+//	SCHNORR_KUBE_RUNTIME_CLASS        optional RuntimeClass (gvisor, kata, ...)
+//	SCHNORR_KUBE_SERVICE_ACCOUNT      service account for task pods (token never mounted)
+//	SCHNORR_KUBE_PROXY_DENIED_CIDRS   comma list added to DefaultProxyDeniedCIDRs
+//	SCHNORR_KUBE_CLUSTER_CIDRS        pod, service and node CIDRs no scope may open, and
 //	                                the API server endpoint addresses when outside them
-//	HERMITE_KUBE_DNS_NAMESPACE        default kube-system
-//	HERMITE_KUBE_DNS_LABELS           comma list of k=v; default k8s-app=kube-dns
-//	HERMITE_KUBE_POD_READY_TIMEOUT    Go duration; default 2m
-//	HERMITE_KUBE_PIN_NODE             node name task pods must run on (ReadWriteOnce data volume)
-//	HERMITE_KUBE_WORKER_CPU_LIMIT     default "2"
-//	HERMITE_KUBE_WORKER_MEMORY_LIMIT  default "2Gi"
+//	SCHNORR_KUBE_DNS_NAMESPACE        default kube-system
+//	SCHNORR_KUBE_DNS_LABELS           comma list of k=v; default k8s-app=kube-dns
+//	SCHNORR_KUBE_POD_READY_TIMEOUT    Go duration; default 2m
+//	SCHNORR_KUBE_PIN_NODE             node name task pods must run on (ReadWriteOnce data volume)
+//	SCHNORR_KUBE_WORKER_CPU_LIMIT     default "2"
+//	SCHNORR_KUBE_WORKER_MEMORY_LIMIT  default "2Gi"
 func KubeConfigFromEnv() (KubeConfig, error) {
 	get := func(k string) string { return strings.TrimSpace(os.Getenv(k)) }
 	cfg := KubeConfig{
-		Namespace:        get("HERMITE_KUBE_NAMESPACE"),
-		DataClaim:        get("HERMITE_KUBE_DATA_CLAIM"),
-		TasksSubPath:     get("HERMITE_KUBE_TASKS_SUBPATH"),
-		AuditSubPath:     get("HERMITE_KUBE_AUDIT_SUBPATH"),
-		ImagePullPolicy:  get("HERMITE_KUBE_IMAGE_PULL_POLICY"),
-		RuntimeClassName: get("HERMITE_KUBE_RUNTIME_CLASS"),
-		ServiceAccount:   get("HERMITE_KUBE_SERVICE_ACCOUNT"),
-		DNSNamespace:     get("HERMITE_KUBE_DNS_NAMESPACE"),
-		PinNode:          get("HERMITE_KUBE_PIN_NODE"),
-		ClusterCIDRs:     ParseCSV(get("HERMITE_KUBE_CLUSTER_CIDRS")),
+		Namespace:        get("SCHNORR_KUBE_NAMESPACE"),
+		DataClaim:        get("SCHNORR_KUBE_DATA_CLAIM"),
+		TasksSubPath:     get("SCHNORR_KUBE_TASKS_SUBPATH"),
+		AuditSubPath:     get("SCHNORR_KUBE_AUDIT_SUBPATH"),
+		ImagePullPolicy:  get("SCHNORR_KUBE_IMAGE_PULL_POLICY"),
+		RuntimeClassName: get("SCHNORR_KUBE_RUNTIME_CLASS"),
+		ServiceAccount:   get("SCHNORR_KUBE_SERVICE_ACCOUNT"),
+		DNSNamespace:     get("SCHNORR_KUBE_DNS_NAMESPACE"),
+		PinNode:          get("SCHNORR_KUBE_PIN_NODE"),
+		ClusterCIDRs:     ParseCSV(get("SCHNORR_KUBE_CLUSTER_CIDRS")),
 
-		WorkerCPULimit:    get("HERMITE_KUBE_WORKER_CPU_LIMIT"),
-		WorkerMemoryLimit: get("HERMITE_KUBE_WORKER_MEMORY_LIMIT"),
+		WorkerCPULimit:    get("SCHNORR_KUBE_WORKER_CPU_LIMIT"),
+		WorkerMemoryLimit: get("SCHNORR_KUBE_WORKER_MEMORY_LIMIT"),
 	}
-	if v := get("HERMITE_KUBE_PROXY_DENIED_CIDRS"); v != "" {
+	if v := get("SCHNORR_KUBE_PROXY_DENIED_CIDRS"); v != "" {
 		for _, c := range ParseCSV(v) {
 			p, err := netip.ParsePrefix(c)
 			if err != nil || !p.Addr().Is4() {
-				return KubeConfig{}, fmt.Errorf("HERMITE_KUBE_PROXY_DENIED_CIDRS: %q is not an IPv4 CIDR", c)
+				return KubeConfig{}, fmt.Errorf("SCHNORR_KUBE_PROXY_DENIED_CIDRS: %q is not an IPv4 CIDR", c)
 			}
 			cfg.ProxyDeniedCIDRs = append(cfg.ProxyDeniedCIDRs, p.Masked().String())
 		}
 	}
-	if v := get("HERMITE_KUBE_DNS_LABELS"); v != "" {
+	if v := get("SCHNORR_KUBE_DNS_LABELS"); v != "" {
 		cfg.DNSPodLabels = map[string]string{}
 		for _, kv := range ParseCSV(v) {
 			k, val, ok := strings.Cut(kv, "=")
 			if !ok || k == "" {
-				return KubeConfig{}, fmt.Errorf("HERMITE_KUBE_DNS_LABELS: %q is not key=value", kv)
+				return KubeConfig{}, fmt.Errorf("SCHNORR_KUBE_DNS_LABELS: %q is not key=value", kv)
 			}
 			cfg.DNSPodLabels[k] = val
 		}
 	}
-	if v := get("HERMITE_KUBE_POD_READY_TIMEOUT"); v != "" {
+	if v := get("SCHNORR_KUBE_POD_READY_TIMEOUT"); v != "" {
 		d, err := time.ParseDuration(v)
 		if err != nil || d <= 0 {
-			return KubeConfig{}, fmt.Errorf("HERMITE_KUBE_POD_READY_TIMEOUT: %q is not a positive duration", v)
+			return KubeConfig{}, fmt.Errorf("SCHNORR_KUBE_POD_READY_TIMEOUT: %q is not a positive duration", v)
 		}
 		cfg.PodReadyTimeout = d
 	}
 	switch cfg.ImagePullPolicy {
 	case "", "Always", "IfNotPresent", "Never":
 	default:
-		return KubeConfig{}, fmt.Errorf("HERMITE_KUBE_IMAGE_PULL_POLICY: %q (want Always, IfNotPresent or Never)", cfg.ImagePullPolicy)
+		return KubeConfig{}, fmt.Errorf("SCHNORR_KUBE_IMAGE_PULL_POLICY: %q (want Always, IfNotPresent or Never)", cfg.ImagePullPolicy)
 	}
 	return cfg, nil
 }
@@ -369,8 +369,8 @@ func kubeTaskID(id string) error {
 	return ValidateTaskID(id)
 }
 
-// kubePodNameRE matches task pod names: hermite-<w|p>-<task hash>-<generation>.
-var kubePodNameRE = regexp.MustCompile(`^hermite-([wp])-([0-9a-f]{32})-[0-9a-f]{6}$`)
+// kubePodNameRE matches task pod names: schnorr-<w|p>-<task hash>-<generation>.
+var kubePodNameRE = regexp.MustCompile(`^schnorr-([wp])-([0-9a-f]{32})-[0-9a-f]{6}$`)
 
 // kubePodName returns a new pod name for the task, never old. Each pod gets a
 // fresh name, so an exec still on its way to a replaced pod fails (404) instead
@@ -422,7 +422,7 @@ func (b *KubernetesBackend) TaskIDs() []string {
 	return ids
 }
 
-// Recover rebuilds task state from pods carrying hermite.managed_by=hermite-runner.
+// Recover rebuilds task state from pods carrying schnorr.managed_by=schnorr-runner.
 // Only pods named by kubePodName, a valid task annotation whose hash matches
 // their label, and services with a real ClusterIP are adopted. Adopted tasks are
 // unverified: their first exec re-applies the policies and re-runs the probes.
@@ -447,7 +447,7 @@ func (b *KubernetesBackend) Recover(ctx context.Context) (int, error) {
 	}
 	svcIP := map[string]string{}
 	for _, s := range svcs.Items {
-		if h := s.Metadata.Labels[LabelTaskHash]; s.Metadata.Name == "hermite-p-"+h && net.ParseIP(s.Spec.ClusterIP) != nil {
+		if h := s.Metadata.Labels[LabelTaskHash]; s.Metadata.Name == "schnorr-p-"+h && net.ParseIP(s.Spec.ClusterIP) != nil {
 			svcIP[h] = s.Spec.ClusterIP
 		}
 	}
@@ -583,14 +583,14 @@ func (b *KubernetesBackend) proxyPodObj(name string, kt *kubeTask, scopeDomains,
 		"image":           b.cfg.ProxyImage,
 		"imagePullPolicy": b.cfg.ImagePullPolicy,
 		"env": []any{
-			map[string]any{"name": "HERMITE_TASK_ID", "value": kt.taskID},
-			map[string]any{"name": "HERMITE_SCOPE_DOMAINS", "value": strings.Join(scopeDomains, ",")},
-			map[string]any{"name": "HERMITE_SCOPE_CIDRS", "value": strings.Join(scopeCIDRs, ",")},
-			map[string]any{"name": "HERMITE_PROXY_PORT", "value": strconv.Itoa(DefaultProxyPort)},
-			map[string]any{"name": "HERMITE_SOCKS_PORT", "value": strconv.Itoa(DefaultSocksPort)},
-			map[string]any{"name": "HERMITE_EGRESS_LOG_PATH", "value": "/audit/egress.jsonl"},
-			map[string]any{"name": "HERMITE_NEVER_CIDRS", "value": b.neverList()},
-			map[string]any{"name": "HERMITE_DENY_RULES", "value": denyJSON},
+			map[string]any{"name": "SCHNORR_TASK_ID", "value": kt.taskID},
+			map[string]any{"name": "SCHNORR_SCOPE_DOMAINS", "value": strings.Join(scopeDomains, ",")},
+			map[string]any{"name": "SCHNORR_SCOPE_CIDRS", "value": strings.Join(scopeCIDRs, ",")},
+			map[string]any{"name": "SCHNORR_PROXY_PORT", "value": strconv.Itoa(DefaultProxyPort)},
+			map[string]any{"name": "SCHNORR_SOCKS_PORT", "value": strconv.Itoa(DefaultSocksPort)},
+			map[string]any{"name": "SCHNORR_EGRESS_LOG_PATH", "value": "/audit/egress.jsonl"},
+			map[string]any{"name": "SCHNORR_NEVER_CIDRS", "value": b.neverList()},
+			map[string]any{"name": "SCHNORR_DENY_RULES", "value": denyJSON},
 		},
 		"ports": []any{
 			map[string]any{"name": "http-proxy", "containerPort": DefaultProxyPort, "protocol": "TCP"},
@@ -649,7 +649,7 @@ func (b *KubernetesBackend) workerPodObj(name string, kt *kubeTask) map[string]a
 		"name":            kubeWorkerName,
 		"image":           b.cfg.WorkerImage,
 		"imagePullPolicy": b.cfg.ImagePullPolicy,
-		"command":         []string{"/usr/local/bin/hermite-exec-wrap", "--init"},
+		"command":         []string{"/usr/local/bin/schnorr-exec-wrap", "--init"},
 		"workingDir":      "/workspace",
 		"env":             env,
 		"securityContext": ctrSec,
@@ -841,7 +841,7 @@ func (b *KubernetesBackend) scopeForCluster(cidrs []string) []string {
 		}
 	}
 	if n := len(cidrs) - len(out); n > 0 {
-		log.Printf("[runner] dropped %d scope CIDRs overlapping private ranges (set HERMITE_KUBE_CLUSTER_CIDRS to allow them)", n)
+		log.Printf("[runner] dropped %d scope CIDRs overlapping private ranges (set SCHNORR_KUBE_CLUSTER_CIDRS to allow them)", n)
 	}
 	return out
 }
@@ -1081,15 +1081,15 @@ func (b *KubernetesBackend) setupTask(ctx context.Context, kt *kubeTask, sh stri
 	name := func(prefix string) string { return prefix + kt.hash }
 
 	// Policies first: a pod must never run before its isolation exists.
-	if err := b.applyPolicy(ctx, b.workerPolicyObj(name("hermite-w-"), kt)); err != nil {
+	if err := b.applyPolicy(ctx, b.workerPolicyObj(name("schnorr-w-"), kt)); err != nil {
 		return fmt.Errorf("worker network policy: %w", err)
 	}
-	if err := b.applyPolicy(ctx, b.proxyPolicyObj(name("hermite-p-"), kt, scopeCIDRs)); err != nil {
+	if err := b.applyPolicy(ctx, b.proxyPolicyObj(name("schnorr-p-"), kt, scopeCIDRs)); err != nil {
 		return fmt.Errorf("proxy network policy: %w", err)
 	}
 
 	if kt.proxyIP == "" {
-		svcName := name("hermite-p-")
+		svcName := name("schnorr-p-")
 		err := b.create(ctx, "services", b.proxyServiceObj(svcName, kt), nil)
 		if err != nil && !isKubeStatus(err, http.StatusConflict) {
 			return fmt.Errorf("proxy service: %w", err)
@@ -1131,7 +1131,7 @@ func (b *KubernetesBackend) setupTask(ctx context.Context, kt *kubeTask, sh stri
 	var created kubePod
 	if !keepProxy {
 		kt.scopeHash = sh
-		n := kubePodName("hermite-p-", kt.hash, kt.proxyPod)
+		n := kubePodName("schnorr-p-", kt.hash, kt.proxyPod)
 		obj, err := b.proxyPodObj(n, kt, scopeDomains, scopeCIDRs, denyRules)
 		if err != nil {
 			return err
@@ -1142,7 +1142,7 @@ func (b *KubernetesBackend) setupTask(ctx context.Context, kt *kubeTask, sh stri
 		kt.proxyPod, kt.proxyUID = n, created.Metadata.UID
 	}
 	if !keepWorker {
-		n := kubePodName("hermite-w-", kt.hash, kt.workerPod)
+		n := kubePodName("schnorr-w-", kt.hash, kt.workerPod)
 		if err := b.create(ctx, "pods", b.workerPodObj(n, kt), &created); err != nil {
 			return fmt.Errorf("create worker pod: %w", err)
 		}
@@ -1171,13 +1171,13 @@ func (b *KubernetesBackend) setupTask(ctx context.Context, kt *kubeTask, sh stri
 func (b *KubernetesBackend) waitNetworkReady(ctx context.Context, kt *kubeTask) error {
 	ctx, cancel := context.WithTimeout(ctx, b.cfg.PodReadyTimeout)
 	defer cancel()
-	wrap := []string{"/usr/local/bin/hermite-exec-wrap", "8000", "--", "bash", "-c"}
+	wrap := []string{"/usr/local/bin/schnorr-exec-wrap", "8000", "--", "bash", "-c"}
 	workerProbe := append(slices.Clone(wrap), fmt.Sprintf("exec 3<>/dev/tcp/%s/%d", kt.proxyIP, DefaultProxyPort))
 	proxyProbe := []string{"getent", "hosts", "kubernetes.default.svc"}
 	deny := func(targets string) string {
-		return `[ -n "$KUBERNETES_SERVICE_HOST" ] || { echo hermite-probe:noenv; exit; }
+		return `[ -n "$KUBERNETES_SERVICE_HOST" ] || { echo schnorr-probe:noenv; exit; }
 for t in "$KUBERNETES_SERVICE_HOST/$KUBERNETES_SERVICE_PORT" ` + targets + `; do e=$(timeout 2 bash -c "exec 3<>/dev/tcp/$t" 2>&1); case $?:$e in
-124:*|1:*"Connection refused"*|1:*"No route to host"*|1:*"Network is unreachable"*) ;; 0:*) echo hermite-probe:open; exit;; *) echo hermite-probe:error; exit;;
+124:*|1:*"Connection refused"*|1:*"No route to host"*|1:*"Network is unreachable"*) ;; 0:*) echo schnorr-probe:open; exit;; *) echo schnorr-probe:error; exit;;
 esac; done; echo ` + kubeProbeBlocked
 	}
 	for _, p := range []struct {
@@ -1200,7 +1200,7 @@ esac; done; echo ` + kubeProbeBlocked
 				break
 			}
 			last := fmt.Sprintf("task %s probe %s: exit %d err %v out %.64q stderr %.256q", kt.taskID, p.what, code, err, out, serr)
-			if isDeny && err == nil && out != "hermite-probe:open" {
+			if isDeny && err == nil && out != "schnorr-probe:open" {
 				log.Printf("[runner] %s", last)
 				return fmt.Errorf("network probe %s failed (see runner log)", p.what) // details stay out of the panel
 			}
@@ -1217,7 +1217,7 @@ esac; done; echo ` + kubeProbeBlocked
 
 // kubeExecArgv builds the exec argv. Kubernetes exec has no working-directory or
 // environment options, so env(1) applies both before handing off to
-// hermite-exec-wrap. It starts from an empty environment (-i): kubelet injects
+// schnorr-exec-wrap. It starts from an empty environment (-i): kubelet injects
 // KUBERNETES_SERVICE_* into every container whatever enableServiceLinks says, and
 // the command must see exactly what DockerBackend gives it: the request's
 // variables plus the worker base env. The base env comes last so it wins even
@@ -1238,11 +1238,11 @@ func kubeExecArgv(req ExecRequest, proxyIP string) []string {
 	for _, kv := range workerBaseEnv(proxyIP) {
 		out = append(out, kv[0]+"="+kv[1])
 	}
-	out = append(out, "/usr/local/bin/hermite-exec-wrap", strconv.Itoa(req.TimeoutMS), "--")
+	out = append(out, "/usr/local/bin/schnorr-exec-wrap", strconv.Itoa(req.TimeoutMS), "--")
 	return append(out, req.Argv...)
 }
 
-// Exec runs req.Argv inside the task's worker pod through hermite-exec-wrap.
+// Exec runs req.Argv inside the task's worker pod through schnorr-exec-wrap.
 func (b *KubernetesBackend) Exec(ctx context.Context, taskID string, req ExecRequest) (ExecResponse, error) {
 	if err := kubeTaskID(taskID); err != nil {
 		return ExecResponse{}, err
@@ -1265,7 +1265,7 @@ func (b *KubernetesBackend) Exec(ctx context.Context, taskID string, req ExecReq
 		// The command may still run (cancelled, stream broken, read limit hit).
 		return ExecResponse{}, errors.Join(err, b.killWorker(context.WithoutCancel(ctx), taskID, kt.workerUID))
 	}
-	// Same rule as DockerBackend: hermite-exec-wrap exits 124 when it enforces
+	// Same rule as DockerBackend: schnorr-exec-wrap exits 124 when it enforces
 	// timeout_ms, but the command can exit 124 itself. Only the wrapper's timeout
 	// takes timeout_ms or longer. Its process-group kill misses setsid and
 	// double-fork descendants, so kill every worker-uid process (or the pod).
@@ -1287,7 +1287,7 @@ func (b *KubernetesBackend) Exec(ctx context.Context, taskID string, req ExecReq
 }
 
 // Kill terminates every worker-uid process in the task's worker pod (PID 1 excluded)
-// with hermite-exec-wrap --kill-uid. If that fails, the worker pod is deleted so no
+// with schnorr-exec-wrap --kill-uid. If that fails, the worker pod is deleted so no
 // process survives; /workspace stays on the volume for the next exec.
 func (b *KubernetesBackend) Kill(ctx context.Context, taskID string) error {
 	if err := kubeTaskID(taskID); err != nil {
@@ -1314,7 +1314,7 @@ func (b *KubernetesBackend) killWorker(ctx context.Context, taskID, uid string) 
 	}
 	kctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	_, _, _, code, err := b.podExec(kctx, kt.workerPod, []string{"/usr/local/bin/hermite-exec-wrap", "--kill-uid", strconv.Itoa(WorkerUID)}, 4096)
+	_, _, _, code, err := b.podExec(kctx, kt.workerPod, []string{"/usr/local/bin/schnorr-exec-wrap", "--kill-uid", strconv.Itoa(WorkerUID)}, 4096)
 	if err == nil && code == 0 {
 		return nil
 	}

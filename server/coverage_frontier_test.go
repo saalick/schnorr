@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // runPlannerLoop starts the planner loop of task and stops it when the test ends.

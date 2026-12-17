@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/egress"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/egress"
 )
 
 // Use independent records for the tester (recorded responses), the defender

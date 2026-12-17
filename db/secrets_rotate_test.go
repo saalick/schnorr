@@ -40,7 +40,7 @@ func TestRotateSecretKeyAtomicallyReencryptsAndInvalidatesSessions(t *testing.T)
 	if err := os.WriteFile(filepath.Join(keyDir, "secret.key"), []byte(base64.StdEncoding.EncodeToString(keyA)+"\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("HERMITE_SECRET_KEY", "")
+	t.Setenv("SCHNORR_SECRET_KEY", "")
 	if err := d.InitSecrets(keyDir); err != nil {
 		t.Fatalf("InitSecrets(keyA): %v", err)
 	}
@@ -67,12 +67,12 @@ func TestRotateSecretKeyAtomicallyReencryptsAndInvalidatesSessions(t *testing.T)
 	t.Cleanup(func() { _ = d.DeleteProxyPoolEntry(poolEntry.ID) })
 
 	// A live session of any user is revoked in the rotation transaction.
-	hermite, err := d.GetUserByUsername("HERMITE")
-	if err != nil || hermite == nil {
-		t.Fatalf("HERMITE user: %v, %v", hermite, err)
+	schnorr, err := d.GetUserByUsername("SCHNORR")
+	if err != nil || schnorr == nil {
+		t.Fatalf("SCHNORR user: %v, %v", schnorr, err)
 	}
 	sessID := fmt.Sprintf("rotate-session-%d", time.Now().UnixNano())
-	if _, err := d.CreateSession(sessID, hermite.ID, time.Now().Add(time.Hour), "", ""); err != nil {
+	if _, err := d.CreateSession(sessID, schnorr.ID, time.Now().Add(time.Hour), "", ""); err != nil {
 		t.Fatal(err)
 	}
 

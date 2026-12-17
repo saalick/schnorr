@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/server/perm"
+	"github.com/schnorr-sec/schnorr/server/perm"
 )
 
 // The routes requireAuth serves without a session. They must be exactly the
@@ -25,8 +25,8 @@ var wantPublicRoutes = []string{
 	"POST /api/auth/login",
 	"POST /api/auth/change-password",
 	"POST /api/auth/logout",
-	// Hermite: anyone may create a regular (non-admin) account; it is
-	// rate-limited like login (server/hermite_domains.go).
+	// Schnorr: anyone may create a regular (non-admin) account; it is
+	// rate-limited like login (server/schnorr_domains.go).
 	"POST /api/auth/signup",
 	"GET /api/health",
 	"GET /api/ready",

@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/intercept"
 )
 
 type sandboxProxyEntry struct {

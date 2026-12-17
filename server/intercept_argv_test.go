@@ -3,7 +3,7 @@ package server
 import (
 	"testing"
 
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/intercept"
 )
 
 func TestValidateArgvRuleReq(t *testing.T) {

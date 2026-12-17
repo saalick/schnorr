@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/traffic/rewrite"
+	"github.com/schnorr-sec/schnorr/traffic/rewrite"
 	mproxy "github.com/lqqyt2423/go-mitmproxy/proxy"
 )
 

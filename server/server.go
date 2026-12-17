@@ -25,28 +25,28 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/archivestore"
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/egress"
-	"github.com/hermite-sec/hermite/intercept"
-	"github.com/hermite-sec/hermite/llmpolicy"
-	"github.com/hermite-sec/hermite/llmpool"
-	"github.com/hermite-sec/hermite/llmrec"
-	"github.com/hermite-sec/hermite/report"
-	"github.com/hermite-sec/hermite/server/perm"
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/archivestore"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/egress"
+	"github.com/schnorr-sec/schnorr/intercept"
+	"github.com/schnorr-sec/schnorr/llmpolicy"
+	"github.com/schnorr-sec/schnorr/llmpool"
+	"github.com/schnorr-sec/schnorr/llmrec"
+	"github.com/schnorr-sec/schnorr/report"
+	"github.com/schnorr-sec/schnorr/server/perm"
+	"github.com/schnorr-sec/schnorr/traffic"
 	"github.com/Autumn-27/norma/llm"
 	actool "github.com/Autumn-27/norma/tool"
 	"github.com/Autumn-27/norma/transcript"
 )
 
-// BuildVersion is the backend application version, injected from cmd/hermite at
+// BuildVersion is the backend application version, injected from cmd/schnorr at
 // startup (which in turn gets it from -ldflags "-X main.version=<tag>").
 // Defaults to "dev" for local builds. Exposed to the frontend via GET /api/health.
 var BuildVersion = "dev"
 
-// Server exposes the HERMITE backend over a JSON HTTP API for the shadcn/ui
+// Server exposes the SCHNORR backend over a JSON HTTP API for the shadcn/ui
 // frontend.
 type Server struct {
 	dreamer       *dreamerService
@@ -64,7 +64,7 @@ type Server struct {
 	// NEON_AUTH_JWKS_URL is unset (legacy-auth-only deployments).
 	neonAuth *NeonAuthVerifier
 
-	scrubSecrets bool // drop HERMITE_PG_DSN and the API keys from the environment once read (binary only)
+	scrubSecrets bool // drop SCHNORR_PG_DSN and the API keys from the environment once read (binary only)
 
 	execPriv      ExecPrivilege // identity agent processes run under; zero keeps the server's own
 	isolation     IsolationStatus
@@ -98,7 +98,7 @@ type Server struct {
 
 	// Test-only seams for the model URL guard (pgListModels, testLLM). All remain zero/nil in
 	// production (strict public-only default; only exact host:port entries in
-	// HERMITE_LLM_PRIVATE_ENDPOINTS may resolve to private addresses).
+	// SCHNORR_LLM_PRIVATE_ENDPOINTS may resolve to private addresses).
 	allowLoopbackModels bool
 	modelLookupIP       func(ctx context.Context, host string) ([]netip.Addr, error)
 	modelDialContext    func(ctx context.Context, network, addr string) (net.Conn, error)
@@ -106,7 +106,7 @@ type Server struct {
 
 	loginLimit     *loginLimiter  // per-IP attempt limit on POST /api/auth/login
 	pwdLimit       *loginLimiter  // attempt limit on POST /api/auth/change-password (IP + session token)
-	trustedProxies []netip.Prefix // HERMITE_TRUSTED_PROXIES; see clientIP
+	trustedProxies []netip.Prefix // SCHNORR_TRUSTED_PROXIES; see clientIP
 
 	// concMu serializes concurrency-cap decisions (admission + reconcile) so a
 	// scheduler tick and an HTTP settings change / task creation can't both count
@@ -342,7 +342,7 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 		// Vulnerability IM push delivery engine. Sits beside the Scheduler but independent: push latency demands (3s)
 		// differ from the triggers' business cadence, and neither's failures drag the other down — a stuck push must not affect agent triggers.
 		go newNotifier(s).Run(s.ctx)
-		// Inbound chat bridges: an operator drives HERMITE from a chat app. Off until a bridge is enabled,
+		// Inbound chat bridges: an operator drives SCHNORR from a chat app. Off until a bridge is enabled,
 		// and only allowlisted chats are served; long polling only, so no inbound port is opened.
 		s.chatBridges = newChatBridgeRunner(m.pg)
 		s.chatBridges.handlers = s.chatBridgeHandlers
@@ -883,7 +883,7 @@ func (s *Server) apiRoutes() *apiMux {
 	s.handle(mux, "POST /api/auth/logout", perm.Public, s.authLogout)
 	s.handle(mux, "GET /api/me", perm.Authenticated, s.me)
 
-	// Hermite verified domains — users may only create tasks against domains they own.
+	// Schnorr verified domains — users may only create tasks against domains they own.
 	s.handle(mux, "GET /api/domains", perm.Authenticated, s.listDomains)
 	s.handle(mux, "POST /api/domains", perm.Authenticated, s.addDomain)
 	s.handle(mux, "POST /api/domains/{id}/verify", perm.Authenticated, s.verifyDomain)
@@ -1193,7 +1193,7 @@ func (s *Server) apiRoutes() *apiMux {
 	s.handle(mux, "POST /api/proxy-pool/{id}/activate", perm.Authenticated, s.proxyPoolActivate)
 	s.handle(mux, "POST /api/proxy-pool/{id}/check", perm.Authenticated, s.proxyPoolCheck)
 
-	// capture-proxy constrained Go tampering hooks (P4.2, operator-only, opt-in via HERMITE_TAMPER_HOOKS_ENABLED)
+	// capture-proxy constrained Go tampering hooks (P4.2, operator-only, opt-in via SCHNORR_TAMPER_HOOKS_ENABLED)
 	s.handle(mux, "GET /api/traffic/hooks", perm.Authenticated, s.tamperListHooks)
 	s.handle(mux, "POST /api/traffic/hooks", perm.Authenticated, s.tamperCreateHook)
 	s.handle(mux, "PUT /api/traffic/hooks/{id}", perm.Authenticated, s.tamperUpdateHook)
@@ -1275,12 +1275,12 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"ok": true})
 		return
 	}
-	out := map[string]any{"ok": true, "service": "hermite", "version": BuildVersion, "build": currentBuildInfo(BuildVersion, BuildCommit)}
+	out := map[string]any{"ok": true, "service": "schnorr", "version": BuildVersion, "build": currentBuildInfo(BuildVersion, BuildCommit)}
 	// The web UI shows a banner on every page for a degraded isolation (isolation.go).
 	if s.isolation.Mode != "" {
 		out["isolation"] = s.isolation
 	}
-	// Opt-in only (HERMITE_UPDATE_CHECK); off, this returns "" without any request.
+	// Opt-in only (SCHNORR_UPDATE_CHECK); off, this returns "" without any request.
 	if latest := updates.newerVersion(r.Context(), time.Now(), BuildVersion); latest != "" {
 		out["latest_version"] = latest
 	}
@@ -1933,7 +1933,7 @@ func (s *Server) testLLM(w http.ResponseWriter, r *http.Request) {
 	// The test sends a real request to the base URL and proxy the form names and
 	// returns the reply or the error text. Same guard as POST /api/llm/models:
 	// both URLs are validated before anything is sent (only public addresses,
-	// or an exact host:port listed in HERMITE_LLM_PRIVATE_ENDPOINTS), and every
+	// or an exact host:port listed in SCHNORR_LLM_PRIVATE_ENDPOINTS), and every
 	// connection and redirect goes through it, so the button cannot reach
 	// loopback, private or instance-metadata addresses.
 	guard := newModelURLGuard(s)
@@ -2084,10 +2084,10 @@ func (s *Server) createTask(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, "invalid task-level intercept rules: "+err.Error())
 		return
 	}
-	// Hermite domain-ownership gate: the break-glass admin keeps the old
+	// Schnorr domain-ownership gate: the break-glass admin keeps the old
 	// unscoped behaviour, but every other user must specify a verified
 	// target_domain they own before a task starts.
-	if p, ok := requestPrincipal(r); ok && !strings.EqualFold(p.Username, hermiteUsername) {
+	if p, ok := requestPrincipal(r); ok && !strings.EqualFold(p.Username, schnorrUsername) {
 		target := db.NormalizeDomain(req.TargetDomain)
 		if target == "" || !db.ValidDomain(target) {
 			writeErr(w, 400, "target_domain is required and must be a valid domain you have verified")
@@ -2843,7 +2843,7 @@ func (s *Server) findingsExport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	stage, err := os.MkdirTemp("", "hermite-finding-export-")
+	stage, err := os.MkdirTemp("", "schnorr-finding-export-")
 	if err != nil {
 		writeErr(w, 500, err.Error())
 		return
@@ -4324,7 +4324,7 @@ func (s *Server) settingsPayload() map[string]any {
 		// Render limits of IM messages; 0 = no truncation.
 		"notify_summary_max_runes": limits.SummaryRunes,
 		"notify_assets_max_shown":  limits.AssetsShown,
-		// Effective target noise profile (off by default): the stored setting, else HERMITE_NOISE_PROFILE.
+		// Effective target noise profile (off by default): the stored setting, else SCHNORR_NOISE_PROFILE.
 		"noise_profile": egress.CurrentProfile().Name,
 	}
 }

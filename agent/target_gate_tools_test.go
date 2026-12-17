@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/intercept"
 )
 
 // The domain tools read and write the platform's own records (the exploration

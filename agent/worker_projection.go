@@ -8,13 +8,13 @@ import (
 	"os"
 	"strings"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // WorkerFullOverviewEnv restores the legacy full-graph worker launch overview
 // when set to 1/true/on/yes, allowing direct A/B comparison against the
 // default intent-scoped projection.
-const WorkerFullOverviewEnv = "HERMITE_WORKER_FULL_OVERVIEW"
+const WorkerFullOverviewEnv = "SCHNORR_WORKER_FULL_OVERVIEW"
 
 func workerFullOverviewEnabled() bool {
 	switch strings.ToLower(strings.TrimSpace(os.Getenv(WorkerFullOverviewEnv))) {

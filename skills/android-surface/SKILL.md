@@ -5,14 +5,14 @@ description: "Deterministic static surface extraction for an Android APK from an
 
 # android-surface: offline APK surface extraction
 
-`hermite-android-surface` is a deterministic, offline worker helper. It reads one
-APK and writes a versioned JSON document (`hermite.android_surface.v1`). It never
+`schnorr-android-surface` is a deterministic, offline worker helper. It reads one
+APK and writes a versioned JSON document (`schnorr.android_surface.v1`). It never
 executes package code and makes no network connections, so it runs inside the
 sandbox like any other local tool.
 
 ```sh
 # Run from your current working directory (the worker workspace, e.g. /workspace/i123).
-hermite-android-surface -o android_surface.json ./app.apk
+schnorr-android-surface -o android_surface.json ./app.apk
 jq '{app, permissions, components, network_security_config, hosts}' \
   android_surface.json
 ```
@@ -20,7 +20,7 @@ jq '{app, permissions, components, network_security_config, hosts}' \
 The JSON contains:
 
 - `app`: package, versionName/versionCode, min/target SDK, debuggable,
-  allowBackup, usesClehermitetTraffic, testOnly, network security config ref.
+  allowBackup, usesCleschnorrtTraffic, testOnly, network security config ref.
 - `permissions`: uses-permission entries.
 - `components`: activity, activity-alias, service, receiver and provider with
   `exported` (explicit declaration), `exported_effective` (legacy default:
@@ -28,7 +28,7 @@ The JSON contains:
   provider `authorities`/`read_permission`/`write_permission`, and
   `intent_filters` (`actions`, `categories`, `data` schemes/hosts/ports/paths).
 - `network_security_config`: parsed `res/xml/*` configs with base and
-  per-domain clehermitet flags and certificate pins.
+  per-domain cleschnorrt flags and certificate pins.
 - `urls`, `hosts` (with `third_party: true` tagged for known SDK/analytics/XML
   hosts and the files that mention each host), `secrets` (high-confidence
   patterns emitted as redacted `preview` + `sha256` fingerprint, never raw
@@ -39,7 +39,7 @@ The JSON contains:
 ## Workflow
 
 1. Get the APK into your current working directory from an in-scope source,
-   then hash it (`sha256sum`) and run `hermite-android-surface -o android_surface.json ./app.apk`
+   then hash it (`sha256sum`) and run `schnorr-android-surface -o android_surface.json ./app.apk`
    as above. Keep paths relative to the current directory: the sandbox rotates
    the working directory per intent and the ingest tool refuses absolute paths
    or `..` outside it.

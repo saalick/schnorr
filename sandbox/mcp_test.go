@@ -26,7 +26,7 @@ func TestMCPProfilesAreAdministratorConfiguration(t *testing.T) {
 		`{"rea":{"image":"tools:local","command":"rea","memory_mib":4096}}`,
 		`{"rea":{"image":"tools:local","command":"/usr/bin/rea","memory_mib":0}}`,
 		`{"rea":{"image":"tools:local","command":"/usr/bin/rea","memory_mib":4096,"privileged":true}}`,
-		`{"rea":{"image":"tools:local","command":"/usr/bin/rea","memory_mib":4096,"env":{"HERMITE_RUNNER_TOKEN":"do-not-forward"}}}`,
+		`{"rea":{"image":"tools:local","command":"/usr/bin/rea","memory_mib":4096,"env":{"SCHNORR_RUNNER_TOKEN":"do-not-forward"}}}`,
 		`{} {}`,
 	} {
 		p := filepath.Join(t.TempDir(), "profiles.json")
@@ -83,7 +83,7 @@ func seedMCP(t *testing.T, b *DockerBackend) *taskContainers {
 	p := MCPProfile{Image: "test:local", Command: "/usr/bin/python3", MemoryMiB: 512}
 	b.cfg.MCPProfiles = map[string]MCPProfile{"fixture": p}
 	raw, _ := json.Marshal(p)
-	tc := seedTask(b, "t1", "worker-1", "proxy-1", "hermite-task-t1")
+	tc := seedTask(b, "t1", "worker-1", "proxy-1", "schnorr-task-t1")
 	tc.scopeHash = scopeFingerprint(nil, nil, nil)
 	tc.mcps = map[string]*mcpContainer{"fixture": {id: "mcp-1", fingerprint: fmtMCPHash(raw)}}
 	return tc
@@ -384,18 +384,18 @@ func TestMCPRecoveryRetainsUnknownProfileForCleanup(t *testing.T) {
 }
 
 // Opt-in: uses only uniquely named test containers and temporary directories.
-// The image must contain python3, hermite-exec-wrap and hermite-mcp-bridge.
+// The image must contain python3, schnorr-exec-wrap and schnorr-mcp-bridge.
 func TestDockerMCPIsolation(t *testing.T) {
-	image := os.Getenv("HERMITE_MCP_TEST_IMAGE")
+	image := os.Getenv("SCHNORR_MCP_TEST_IMAGE")
 	if image == "" {
-		t.Skip("set HERMITE_MCP_TEST_IMAGE to a locally built MCP runtime image")
+		t.Skip("set SCHNORR_MCP_TEST_IMAGE to a locally built MCP runtime image")
 	}
 	root := t.TempDir()
 	_ = os.Chmod(root, 0755)
 	task := fmt.Sprintf("mcp-test-%d", time.Now().UnixNano())
 	other := task + "-b"
 	profile := MCPProfile{Image: image, Command: "/usr/bin/python3", Args: []string{"/workspace/fixture.py"}, MemoryMiB: 256}
-	cfg := DockerConfig{WorkspaceRoot: root, HostWorkspaceRoot: root, AuditRoot: filepath.Join(root, "audit"), HostAuditRoot: filepath.Join(root, "audit"), WorkerImage: image, ProxyImage: os.Getenv("HERMITE_MCP_TEST_PROXY_IMAGE"), EgressNet: task + "-egress", MCPProfiles: map[string]MCPProfile{"fixture": profile}}
+	cfg := DockerConfig{WorkspaceRoot: root, HostWorkspaceRoot: root, AuditRoot: filepath.Join(root, "audit"), HostAuditRoot: filepath.Join(root, "audit"), WorkerImage: image, ProxyImage: os.Getenv("SCHNORR_MCP_TEST_PROXY_IMAGE"), EgressNet: task + "-egress", MCPProfiles: map[string]MCPProfile{"fixture": profile}}
 	b := NewDockerBackend(cfg)
 	t.Cleanup(func() {
 		for _, id := range []string{task, other} {
@@ -576,9 +576,9 @@ func TestDockerMCPIsolation(t *testing.T) {
 }
 
 func TestDockerREAImage(t *testing.T) {
-	image := os.Getenv("HERMITE_REA_TEST_IMAGE")
+	image := os.Getenv("SCHNORR_REA_TEST_IMAGE")
 	if image == "" {
-		t.Skip("set HERMITE_REA_TEST_IMAGE to the optional REA image")
+		t.Skip("set SCHNORR_REA_TEST_IMAGE to the optional REA image")
 	}
 	root := t.TempDir()
 	_ = os.Chmod(root, 0755)
@@ -594,14 +594,14 @@ func TestDockerREAImage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, _ = w.Write([]byte(`<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.hermite.fixture"><uses-sdk android:minSdkVersion="21"/><application android:label="fixture"/></manifest>`))
+	_, _ = w.Write([]byte(`<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.schnorr.fixture"><uses-sdk android:minSdkVersion="21"/><application android:label="fixture"/></manifest>`))
 	if err := z.Close(); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "fixture.apk"), apk.Bytes(), 0644); err != nil {
 		t.Fatal(err)
 	}
-	cfg := DockerConfig{WorkspaceRoot: root, HostWorkspaceRoot: root, AuditRoot: filepath.Join(root, "audit"), HostAuditRoot: filepath.Join(root, "audit"), WorkerImage: image, ProxyImage: os.Getenv("HERMITE_MCP_TEST_PROXY_IMAGE"), EgressNet: task + "-egress", MCPProfiles: map[string]MCPProfile{"rea": {Image: image, Command: "/usr/local/bin/rea-task", Args: []string{"mcp"}, Env: map[string]string{"REA_JADX_HEAP_MIB": "512"}, MemoryMiB: 1536}}}
+	cfg := DockerConfig{WorkspaceRoot: root, HostWorkspaceRoot: root, AuditRoot: filepath.Join(root, "audit"), HostAuditRoot: filepath.Join(root, "audit"), WorkerImage: image, ProxyImage: os.Getenv("SCHNORR_MCP_TEST_PROXY_IMAGE"), EgressNet: task + "-egress", MCPProfiles: map[string]MCPProfile{"rea": {Image: image, Command: "/usr/local/bin/rea-task", Args: []string{"mcp"}, Env: map[string]string{"REA_JADX_HEAP_MIB": "512"}, MemoryMiB: 1536}}}
 	b := NewDockerBackend(cfg)
 	t.Cleanup(func() {
 		if err := b.Delete(context.Background(), task); err != nil {
@@ -618,7 +618,7 @@ func TestDockerREAImage(t *testing.T) {
 	t.Logf("REA tools: %d", len(list.Tools))
 	for range 2 {
 		out, err := b.MCP(t.Context(), task, MCPRequest{Server: "rea", Method: "call", Name: "mcp__rea__inspect_android_package", Input: json.RawMessage(`{"path":"/workspace/fixture.apk","detail":"summary"}`), TimeoutMS: 120000})
-		if err != nil || out.Error != "" || !strings.Contains(string(out.Result), "org.hermite.fixture") || strings.Contains(string(out.Result), `"IsError":true`) {
+		if err != nil || out.Error != "" || !strings.Contains(string(out.Result), "org.schnorr.fixture") || strings.Contains(string(out.Result), `"IsError":true`) {
 			t.Fatalf("REA/JADX APK inspection: %s %s %v", out.Result, out.Error, err)
 		}
 	}
@@ -630,7 +630,7 @@ func (f mcpTestTransport) RoundTrip(r *http.Request) (*http.Response, error) { r
 
 const mcpFixture = `import json,sys,pathlib,time,subprocess,urllib.request,urllib.error,shutil
 assert sys.dont_write_bytecode and sys.flags.no_user_site
-assert sys.pycache_prefix == '/usr/local/lib/hermite-pycache'
+assert sys.pycache_prefix == '/usr/local/lib/schnorr-pycache'
 for directory in ['/tmp', '/home/exec']:
  p=pathlib.Path(directory)/'noexec-fixture'
  shutil.copy('/bin/true',p)

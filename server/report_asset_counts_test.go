@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/report"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/report"
 )
 
 // The task report summarises the task's own assets, not every asset in the

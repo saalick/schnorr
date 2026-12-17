@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/traffic"
 )
 
 // The traffic_get description that says traffic_search never finds a value a

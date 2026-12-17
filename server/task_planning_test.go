@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // GET /api/tasks/{id} carries the task's planner_progress row as planning and
 // leaves it out when there is none; the task list does not carry it. Needs
-// PostgreSQL (HERMITE_PG_DSN); skipped without it.
+// PostgreSQL (SCHNORR_PG_DSN); skipped without it.
 func TestTaskDetailPlanningState(t *testing.T) {
 	g := newGateServer(t)
 	task := g.newTask(t, db.TaskCreateOptions{})

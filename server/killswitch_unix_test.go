@@ -19,7 +19,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
+	"github.com/schnorr-sec/schnorr/agent"
 	"github.com/Autumn-27/norma/llm"
 	actool "github.com/Autumn-27/norma/tool"
 )

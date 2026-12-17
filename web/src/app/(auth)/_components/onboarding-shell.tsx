@@ -45,17 +45,17 @@ export function OnboardingShell({
 
       {/* ── Masthead ───────────────────────────────────────────── */}
       <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between px-6 pt-7 lg:px-10 lg:pt-9">
-        <Link href="/" aria-label="Hermite" className="inline-flex items-center">
+        <Link href="/" aria-label="Schnorr" className="inline-flex items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-wordmark.svg" alt="HERMITE" className="h-[18px] w-auto dark:hidden" />
+          <img src="/logo-wordmark.svg" alt="SCHNORR" className="h-[18px] w-auto dark:hidden" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/hermite-wordmark-white.png" alt="HERMITE" className="hidden h-[18px] w-auto dark:block" />
+          <img src="/schnorr-wordmark-white.png" alt="SCHNORR" className="hidden h-[18px] w-auto dark:block" />
         </Link>
         <nav className="flex items-center gap-7 text-[13px] text-muted-foreground">
           {step != null && <StepTicker current={step} />}
           {topRight ?? defaultTopRight}
           <a
-            href="https://github.com/hermite-sec/hermite"
+            href="https://github.com/schnorr-sec/schnorr"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
@@ -78,7 +78,7 @@ export function OnboardingShell({
           {computedEyebrow && (
             <p className="text-[11px] text-muted-foreground uppercase tracking-[0.22em]">{computedEyebrow}</p>
           )}
-          <h1 className="hermite-display bg-gradient-to-b from-foreground to-foreground/70 bg-clip-text text-[36px] text-transparent leading-[1.05] tracking-tight sm:text-[42px]">
+          <h1 className="schnorr-display bg-gradient-to-b from-foreground to-foreground/70 bg-clip-text text-[36px] text-transparent leading-[1.05] tracking-tight sm:text-[42px]">
             {title}
           </h1>
           {lede && <p className="mx-auto max-w-sm pt-1 text-[13.5px] text-muted-foreground leading-relaxed">{lede}</p>}

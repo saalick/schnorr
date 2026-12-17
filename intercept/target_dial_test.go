@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // Step 2.1: the pinned dialer of the platform-owned HTTP clients. Without a

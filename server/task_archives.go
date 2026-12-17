@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/archivestore"
-	pgdb "github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/archivestore"
+	pgdb "github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/traffic"
 )
 
 const taskArchivePollInterval = 2 * time.Second

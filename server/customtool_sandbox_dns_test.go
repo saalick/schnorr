@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/intercept"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/intercept"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 // dnsTable answers lookups from a table, without the network; a name it does

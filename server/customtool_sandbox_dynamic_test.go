@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 // A scope approval or revocation that lands while an http tool call is in

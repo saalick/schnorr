@@ -14,10 +14,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/intercept"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/intercept"
+	"github.com/schnorr-sec/schnorr/sandbox"
 	"github.com/Autumn-27/norma/harness"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -954,7 +954,7 @@ func (e *Engine) ReadyFor(t *Task) bool {
 func (e *Engine) Run(ctx context.Context, t *Task) {
 	if e.sandboxMode == sandbox.ModeRequired {
 		if e.sandboxClient == nil {
-			log.Printf("[sandbox] refusing to start task %s: runner client unavailable (HERMITE_SANDBOX=required)", t.ID)
+			log.Printf("[sandbox] refusing to start task %s: runner client unavailable (SCHNORR_SANDBOX=required)", t.ID)
 			e.paused.Store(t.ID, true)
 			return
 		}
@@ -968,7 +968,7 @@ func (e *Engine) Run(ctx context.Context, t *Task) {
 				_, _ = t.Store.AppendActivity(db.Activity{
 					Kind:    "system",
 					IsError: true,
-					Summary: "sandbox runner unavailable (HERMITE_SANDBOX=required): task paused, no local fallback",
+					Summary: "sandbox runner unavailable (SCHNORR_SANDBOX=required): task paused, no local fallback",
 				})
 			}
 			return
@@ -976,7 +976,7 @@ func (e *Engine) Run(ctx context.Context, t *Task) {
 	} else if e.sandboxMode == sandbox.ModeOff && t.Store != nil {
 		_, _ = t.Store.AppendActivity(db.Activity{
 			Kind:    "system",
-			Summary: "sandbox=off: task running without container sandbox (HERMITE_SANDBOX=off)",
+			Summary: "sandbox=off: task running without container sandbox (SCHNORR_SANDBOX=off)",
 		})
 	}
 	workers := e.m.Workers()

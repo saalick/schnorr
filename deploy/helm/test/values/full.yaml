@@ -4,16 +4,16 @@
 images:
   tag: "0.8.0"
   worker:
-    repository: registry.example.com:5000/hermite-worker
+    repository: registry.example.com:5000/schnorr-worker
     digest: sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
   pullSecrets: [regcred]
-existingSecret: hermite-secrets
+existingSecret: schnorr-secrets
 panel:
   recordingProxy:
     enabled: true
   env:
-    HERMITE_LLM_PROVIDER: anthropic
-    HERMITE_UPDATE_CHECK: "0"
+    SCHNORR_LLM_PROVIDER: anthropic
+    SCHNORR_UPDATE_CHECK: "0"
 sandbox:
   runtimeClassName: gvisor
   globalDefaultPriorityClass: default-priority
@@ -50,7 +50,7 @@ networkPolicy:
 ingress:
   enabled: true
   className: nginx
-  host: hermite.example.com
+  host: schnorr.example.com
   tls:
-    - hosts: [hermite.example.com]
-      secretName: hermite-tls
+    - hosts: [schnorr.example.com]
+      secretName: schnorr-tls

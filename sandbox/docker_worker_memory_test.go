@@ -41,7 +41,7 @@ func workerMemoryLimit(t *testing.T, cfg DockerConfig) int64 {
 			w.WriteHeader(http.StatusNotFound)
 		case r.Method == http.MethodPost && r.URL.Path == "/containers/create":
 			name := r.URL.Query().Get("name")
-			if strings.HasPrefix(name, "hermite-worker-") {
+			if strings.HasPrefix(name, "schnorr-worker-") {
 				var spec struct {
 					HostConfig struct {
 						Memory int64
@@ -99,12 +99,12 @@ func TestComposeWorkerMemory(t *testing.T) {
 			if err := yaml.Unmarshal(raw, &project); err != nil {
 				t.Fatal(err)
 			}
-			const want = "${HERMITE_WORKER_MEMORY_MIB:-}"
-			if got := project.Services["hermite-runner"].Environment[EnvWorkerMemoryMiB]; got != want {
-				t.Errorf("hermite-runner %s = %q, want %q", EnvWorkerMemoryMiB, got, want)
+			const want = "${SCHNORR_WORKER_MEMORY_MIB:-}"
+			if got := project.Services["schnorr-runner"].Environment[EnvWorkerMemoryMiB]; got != want {
+				t.Errorf("schnorr-runner %s = %q, want %q", EnvWorkerMemoryMiB, got, want)
 			}
 			for name, svc := range project.Services {
-				if _, ok := svc.Environment[EnvWorkerMemoryMiB]; ok && name != "hermite-runner" {
+				if _, ok := svc.Environment[EnvWorkerMemoryMiB]; ok && name != "schnorr-runner" {
 					t.Errorf("unexpected %s on %s", EnvWorkerMemoryMiB, name)
 				}
 			}

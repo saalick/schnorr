@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/intercept"
 )
 
 // M. POST /api/tasks takes turbo; omitted means on. It never changes the gate.
@@ -47,7 +47,7 @@ func TestCreateTaskAcceptsTurbo(t *testing.T) {
 		}
 		want := "[]"
 		if tc.want {
-			want = fmt.Sprintf(`[{"after": true, "before": false, "task_id": %s, "client_ip": "192.0.2.1", "changed_by": "HERMITE"}]`, id)
+			want = fmt.Sprintf(`[{"after": true, "before": false, "task_id": %s, "client_ip": "192.0.2.1", "changed_by": "SCHNORR"}]`, id)
 		}
 		if activity != want {
 			t.Fatalf("create %q: activity %s, want %s", tc.field, activity, want)
@@ -122,8 +122,8 @@ func TestDecideEndpointIgnoresActorFields(t *testing.T) {
 	}
 	row, err := g.m.pg.GetInterceptDetail(id)
 	if err != nil || row == nil || row.Status != "allowed" || row.DecidedBy != "human" || row.Audit == nil ||
-		row.Audit.Approver != "HERMITE" || row.Audit.ApproverAddr != "192.0.2.1" {
-		t.Fatalf("row = %+v audit=%+v, %v; want human, HERMITE, 192.0.2.1", row, row.Audit, err)
+		row.Audit.Approver != "SCHNORR" || row.Audit.ApproverAddr != "192.0.2.1" {
+		t.Fatalf("row = %+v audit=%+v, %v; want human, SCHNORR, 192.0.2.1", row, row.Audit, err)
 	}
 }
 

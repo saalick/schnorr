@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/notify"
+	"github.com/schnorr-sec/schnorr/notify"
 )
 
 // Every case in this file connects to a real PostgreSQL (skipped when unavailable).

@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/egress"
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/egress"
+	"github.com/schnorr-sec/schnorr/traffic"
 )
 
 func recordingProxyTestAddr(t *testing.T) string {

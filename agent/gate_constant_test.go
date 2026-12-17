@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/intercept"
 )
 
 func TestGateConstantDetectionAndIntentGuard(t *testing.T) {
@@ -175,8 +175,8 @@ func TestGateConstantExcludesTransient429And5xxAndErrors(t *testing.T) {
 
 func TestGateConstantCTFGoalAutoEnablesStrictWithoutEnv(t *testing.T) {
 	ResetGateConstantStrictMode()
-	t.Setenv("HERMITE_CTF_STRICT", "")
-	t.Setenv("HERMITE_GATE_CONSTANT_STRICT", "")
+	t.Setenv("SCHNORR_CTF_STRICT", "")
+	t.Setenv("SCHNORR_GATE_CONSTANT_STRICT", "")
 
 	d := testDB(t)
 	t.Cleanup(func() { _ = d.Close() })
@@ -234,9 +234,9 @@ func TestGateConstantCTFGoalAutoEnablesStrictWithoutEnv(t *testing.T) {
 		t.Fatalf("expected Turbo CTF task to stay in shadow mode by default")
 	}
 	// Explicit env override still wins when operator opts into strict mode.
-	t.Setenv("HERMITE_GATE_CONSTANT_STRICT", "1")
+	t.Setenv("SCHNORR_GATE_CONSTANT_STRICT", "1")
 	if !gateConstantEnvExplicit() {
-		t.Fatalf("expected gateConstantEnvExplicit true when HERMITE_GATE_CONSTANT_STRICT=1")
+		t.Fatalf("expected gateConstantEnvExplicit true when SCHNORR_GATE_CONSTANT_STRICT=1")
 	}
 }
 

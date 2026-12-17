@@ -144,7 +144,7 @@ export default function LoginPage() {
         </Button>
 
         <p className="border-foreground/[0.06] border-t pt-4 text-center text-[13px] text-muted-foreground dark:border-white/[0.06]">
-          {t("New to Hermite?")}{" "}
+          {t("New to Schnorr?")}{" "}
           <Link href="/signup" className="text-foreground underline-offset-4 transition hover:underline">
             {t("Create an account")}
           </Link>

@@ -53,22 +53,22 @@ jobs:
           path: server/webui/dist
       - name: Build and package with build.sh
         env:
-          HERMITE_TARGET_OS: ${{ matrix.goos }}
-          HERMITE_TARGET_ARCH: ${{ matrix.goarch }}
-          HERMITE_BUILD_VERSION: ${{ github.ref_name }}
-          HERMITE_SKIP_FRONTEND: "1"
-          HERMITE_SKIP_NPM_CI: "1"
+          SCHNORR_TARGET_OS: ${{ matrix.goos }}
+          SCHNORR_TARGET_ARCH: ${{ matrix.goarch }}
+          SCHNORR_BUILD_VERSION: ${{ github.ref_name }}
+          SCHNORR_SKIP_FRONTEND: "1"
+          SCHNORR_SKIP_NPM_CI: "1"
           # UPX self-extracting ELF binaries crash on some Linux kernels, virtualization
           # setups, and security policies. Releases use Go linker trimming and zip
           # compression, prioritizing portability.
-          HERMITE_COMPRESS: "0"
-          HERMITE_PACKAGE: "1"
-          HERMITE_PACKAGE_DIR: dist
+          SCHNORR_COMPRESS: "0"
+          SCHNORR_PACKAGE: "1"
+          SCHNORR_PACKAGE_DIR: dist
         run: |
-          ./build.sh --target "${HERMITE_TARGET_OS}/${HERMITE_TARGET_ARCH}"
+          ./build.sh --target "${SCHNORR_TARGET_OS}/${SCHNORR_TARGET_ARCH}"
       - name: Smoke test Linux amd64 binary
         if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
-        run: dist/hermite-linux-amd64/hermite -h
+        run: dist/schnorr-linux-amd64/schnorr -h
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pkg-${{ matrix.goos }}-${{ matrix.goarch }}
@@ -78,7 +78,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bin-linux-amd64
-          path: dist/hermite-linux-amd64/hermite
+          path: dist/schnorr-linux-amd64/schnorr
 
   # ③ Collect all zips → create the GitHub Release
   release:
@@ -117,8 +117,8 @@ jobs:
           mkdir -p "$SRC/web"
           cp go.mod go.sum "$SRC/"
           cp web/package-lock.json "$SRC/web/"
-          sbom="dist/hermite-${TAG}.cdx.json"
-          "$SYFT" scan "dir:$SRC" --source-name hermite --source-version "$TAG" -o "cyclonedx-json=$sbom"
+          sbom="dist/schnorr-${TAG}.cdx.json"
+          "$SYFT" scan "dir:$SRC" --source-name schnorr --source-version "$TAG" -o "cyclonedx-json=$sbom"
           grep -q '"pkg:golang/' "$sbom" || { echo "::error::SBOM has no pkg:golang entries"; exit 1; }
           grep -q '"pkg:npm/' "$sbom" || { echo "::error::SBOM has no pkg:npm entries"; exit 1; }
           echo "SBOM_PATH=$sbom" >> "$GITHUB_ENV"
@@ -154,7 +154,7 @@ jobs:
 
   # ④ Sandbox images: the runner, the per-task worker and the egress proxy.
   # The panel image above is useless for agent execution without them when
-  # HERMITE_SANDBOX=required, so they are published from the same tag.
+  # SCHNORR_SANDBOX=required, so they are published from the same tag.
   sandbox-images:
     runs-on: ubuntu-latest
     permissions:
@@ -180,7 +180,7 @@ jobs:
       - uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         id: meta
         with:
-          images: ghcr.io/baarai/hermite-${{ matrix.name }}
+          images: ghcr.io/baarai/schnorr-${{ matrix.name }}
           tags: |
             type=ref,event=tag
             type=semver,pattern={{version}}
@@ -194,15 +194,15 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            HERMITE_VERSION=${{ github.ref_name }}
-            HERMITE_REVISION=${{ github.sha }}
+            SCHNORR_VERSION=${{ github.ref_name }}
+            SCHNORR_REVISION=${{ github.sha }}
           provenance: true
           sbom: true
       - name: Verify the image pulls anonymously
         if: github.event_name == 'push'
         run: |
           tag="${GITHUB_REF_NAME}"
-          image="ghcr.io/baarai/hermite-${{ matrix.name }}:${tag}"
+          image="ghcr.io/baarai/schnorr-${{ matrix.name }}:${tag}"
           cfg="$(mktemp -d)"
           for attempt in 1 2 3; do
             if DOCKER_CONFIG="$cfg" docker manifest inspect "$image" >/dev/null; then
@@ -258,8 +258,8 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            HERMITE_VERSION=${{ github.ref_name }}
-            HERMITE_REVISION=${{ github.sha }}
+            SCHNORR_VERSION=${{ github.ref_name }}
+            SCHNORR_REVISION=${{ github.sha }}
           provenance: true
           sbom: true
           cache-from: type=gha

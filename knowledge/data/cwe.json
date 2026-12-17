@@ -2968,89 +2968,89 @@
     },
     {
       "id": "CWE-312",
-      "name": "Clehermitet Storage of Sensitive Information",
+      "name": "Cleschnorrt Storage of Sensitive Information",
       "category": [
         "Base"
       ],
       "status": "Draft",
-      "description": "The product stores sensitive information in clehermitet within a resource that might be accessible to another control sphere.",
+      "description": "The product stores sensitive information in cleschnorrt within a resource that might be accessible to another control sphere.",
       "truncated": false,
       "url": "https://cwe.mitre.org/data/definitions/312.html"
     },
     {
       "id": "CWE-313",
-      "name": "Clehermitet Storage in a File or on Disk",
+      "name": "Cleschnorrt Storage in a File or on Disk",
       "category": [
         "Variant"
       ],
       "status": "Draft",
-      "description": "The product stores sensitive information in clehermitet in a file, or on disk.",
+      "description": "The product stores sensitive information in cleschnorrt in a file, or on disk.",
       "truncated": false,
       "url": "https://cwe.mitre.org/data/definitions/313.html"
     },
     {
       "id": "CWE-314",
-      "name": "Clehermitet Storage in the Registry",
+      "name": "Cleschnorrt Storage in the Registry",
       "category": [
         "Variant"
       ],
       "status": "Draft",
-      "description": "The product stores sensitive information in clehermitet in the registry.",
+      "description": "The product stores sensitive information in cleschnorrt in the registry.",
       "truncated": false,
       "url": "https://cwe.mitre.org/data/definitions/314.html"
     },
     {
       "id": "CWE-315",
-      "name": "Clehermitet Storage of Sensitive Information in a Cookie",
+      "name": "Cleschnorrt Storage of Sensitive Information in a Cookie",
       "category": [
         "Variant"
       ],
       "status": "Draft",
-      "description": "The product stores sensitive information in clehermitet in a cookie.",
+      "description": "The product stores sensitive information in cleschnorrt in a cookie.",
       "truncated": false,
       "url": "https://cwe.mitre.org/data/definitions/315.html"
     },
     {
       "id": "CWE-316",
-      "name": "Clehermitet Storage of Sensitive Information in Memory",
+      "name": "Cleschnorrt Storage of Sensitive Information in Memory",
       "category": [
         "Variant"
       ],
       "status": "Draft",
-      "description": "The product stores sensitive information in clehermitet in memory.",
+      "description": "The product stores sensitive information in cleschnorrt in memory.",
       "truncated": false,
       "url": "https://cwe.mitre.org/data/definitions/316.html"
     },
     {
       "id": "CWE-317",
-      "name": "Clehermitet Storage of Sensitive Information in GUI",
+      "name": "Cleschnorrt Storage of Sensitive Information in GUI",
       "category": [
         "Variant"
       ],
       "status": "Draft",
-      "description": "The product stores sensitive information in clehermitet within the GUI.",
+      "description": "The product stores sensitive information in cleschnorrt within the GUI.",
       "truncated": false,
       "url": "https://cwe.mitre.org/data/definitions/317.html"
     },
     {
       "id": "CWE-318",
-      "name": "Clehermitet Storage of Sensitive Information in Executable",
+      "name": "Cleschnorrt Storage of Sensitive Information in Executable",
       "category": [
         "Variant"
       ],
       "status": "Draft",
-      "description": "The product stores sensitive information in clehermitet in an executable.",
+      "description": "The product stores sensitive information in cleschnorrt in an executable.",
       "truncated": false,
       "url": "https://cwe.mitre.org/data/definitions/318.html"
     },
     {
       "id": "CWE-319",
-      "name": "Clehermitet Transmission of Sensitive Information",
+      "name": "Cleschnorrt Transmission of Sensitive Information",
       "category": [
         "Base"
       ],
       "status": "Draft",
-      "description": "The product transmits sensitive or security-critical data in clehermitet in a communication channel that can be sniffed by unauthorized actors.",
+      "description": "The product transmits sensitive or security-critical data in cleschnorrt in a communication channel that can be sniffed by unauthorized actors.",
       "truncated": false,
       "url": "https://cwe.mitre.org/data/definitions/319.html"
     },
@@ -4893,7 +4893,7 @@
     },
     {
       "id": "CWE-526",
-      "name": "Clehermitet Storage of Sensitive Information in an Environment Variable",
+      "name": "Cleschnorrt Storage of Sensitive Information in an Environment Variable",
       "category": [
         "Variant"
       ],

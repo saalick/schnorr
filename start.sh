@@ -1,12 +1,12 @@
 #!/bin/sh
-# HERMITE supervisor start script (Linux / macOS / Docker ENTRYPOINT)
+# SCHNORR supervisor start script (Linux / macOS / Docker ENTRYPOINT)
 #
 # Usage:
 #   ./start.sh                       run in the foreground (Ctrl-C to stop)
-#   nohup ./start.sh >hermite.log 2>&1 &   run persistently in the background
-#   ./start.sh -addr :9000           extra arguments are passed through to hermite as-is
+#   nohup ./start.sh >schnorr.log 2>&1 &   run persistently in the background
+#   ./start.sh -addr :9000           extra arguments are passed through to schnorr as-is
 #
-# It does exactly one thing: run hermite and, once the process exits, decide by exit code whether to relaunch it.
+# It does exactly one thing: run schnorr and, once the process exits, decide by exit code whether to relaunch it.
 #
 #   0      user stopped normally  -> exit the loop
 #   other  crash               -> rerun after backoff (1→2→4... up to 60 seconds)
@@ -14,18 +14,18 @@ set -u
 
 cd "$(dirname "$0")" || exit 1
 
-BIN=./hermite
-[ -x "$BIN" ] || { echo "[hermite] executable $BIN not found" >&2; exit 1; }
+BIN=./schnorr
+[ -x "$BIN" ] || { echo "[schnorr] executable $BIN not found" >&2; exit 1; }
 
 MAX_DELAY=60
 
 child=0
 stopping=0
 
-# Forward stop signals to hermite itself.
+# Forward stop signals to schnorr itself.
 #
 # Under Docker this is required: docker stop sends SIGTERM only to PID 1 (this script),
-# never to the child. Without forwarding, hermite never sees the signal and cannot shut down gracefully; after 10 seconds it gets
+# never to the child. Without forwarding, schnorr never sees the signal and cannot shut down gracefully; after 10 seconds it gets
 # hard-killed by SIGKILL and any running task is cut off mid-flight.
 forward() {
 	stopping=1
@@ -37,9 +37,9 @@ trap forward INT TERM
 
 delay=1
 while :; do
-	# A stop that arrived after the last check (e.g. during the backoff below) must not start hermite again.
+	# A stop that arrived after the last check (e.g. during the backoff below) must not start schnorr again.
 	if [ "$stopping" -eq 1 ]; then
-		echo "[hermite] stopped"
+		echo "[schnorr] stopped"
 		exit 0
 	fi
 
@@ -57,17 +57,17 @@ while :; do
 	child=0
 
 	if [ "$stopping" -eq 1 ]; then
-		echo "[hermite] stopped"
+		echo "[schnorr] stopped"
 		exit 0
 	fi
 
 	case "$code" in
 		0)
-			echo "[hermite] exited normally"
+			echo "[schnorr] exited normally"
 			exit 0
 			;;
 		*)
-			echo "[hermite] abnormal exit (code=$code), restarting in ${delay}s" >&2
+			echo "[schnorr] abnormal exit (code=$code), restarting in ${delay}s" >&2
 			# Sleep in the background and wait on it: a trap runs only after a foreground command
 			# returns, but it interrupts wait at once, and forward() kills the sleep. A stop during
 			# the backoff (up to 60 seconds, past docker stop's 10-second grace period) then exits now.

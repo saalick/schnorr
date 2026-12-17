@@ -3,7 +3,7 @@ package agent
 import (
 	"log/slog"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // coverageOn reports whether asset-coverage tools stay available for this task.

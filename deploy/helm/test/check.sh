@@ -17,7 +17,7 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
-CHART=$ROOT/deploy/helm/hermite
+CHART=$ROOT/deploy/helm/schnorr
 OUT=${OUT:-$(mktemp -d)}
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd) # go build -C and go test run elsewhere
@@ -28,7 +28,7 @@ VALUES=$OUT/values
 mkdir -p "$VALUES"
 cp "$ROOT"/deploy/helm/test/values/*.yaml "$VALUES"/
 caps() { # caps <name> <cluster CIDRs> <API server CIDRs>: 8 public denied CIDRs
-	printf 'images:\n  tag: "0.8.0"\nexistingSecret: hermite-secrets\nsandbox:\n  clusterCIDRs: [%s]\n  proxyDeniedCIDRs: [%s]\nnetworkPolicy:\n  apiServerCIDRs: [%s]\n' \
+	printf 'images:\n  tag: "0.8.0"\nexistingSecret: schnorr-secrets\nsandbox:\n  clusterCIDRs: [%s]\n  proxyDeniedCIDRs: [%s]\nnetworkPolicy:\n  apiServerCIDRs: [%s]\n' \
 		"$2" "$(printf '"45.0.%d.0/24",' 1 2 3 4 5 6 7 8 | sed 's/,$//')" "$3" >"$VALUES/$1.yaml"
 }
 caps caps-ipv4 "$(printf '"34.%d.0.0/20",' 0 1 2 3 4 5 6 7 | sed 's/,$//')" "$(printf '"35.1.0.%d/32",' 1 2 3 4 5 6 7 8 | sed 's/,$//')"
@@ -46,7 +46,7 @@ SETS=(minimal full no-netpol public-ranges caps-ipv4 caps-ipv6)
 declare -A SERVICE_IP=([minimal]=10.43.0.1 [full]=10.43.0.1 [no-netpol]=10.96.0.1 [public-ranges]=34.118.224.1 [caps-ipv4]=35.1.0.1 [caps-ipv6]=34.0.0.1)
 failed=0
 fail() { echo "FAIL: $*"; failed=$((failed + 1)); }
-render() { "$HELM" template rel "$CHART" -n hermite "$@"; }
+render() { "$HELM" template rel "$CHART" -n schnorr "$@"; }
 
 echo "== lint, render and schema-check each value set"
 for set in "${SETS[@]}"; do
@@ -106,7 +106,7 @@ refuse cluster-cidr-mapped 'sandbox/clusterCIDRs/0' "${M[@]}" --set-json 'sandbo
 refuse denied-ipv6 'sandbox/proxyDeniedCIDRs/0' "${M[@]}" --set-json 'sandbox.proxyDeniedCIDRs=["fd00::/8"]'
 refuse external-db-no-host 'postgres.external.host is required' "${M[@]}" --set postgres.enabled=false
 refuse env-secret-name "invalid propertyName 'FOO_TOKEN'" "${M[@]}" --set panel.env.FOO_TOKEN=x
-refuse env-chart-name "invalid propertyName 'HERMITE_PG_HOST'" "${M[@]}" --set panel.env.HERMITE_PG_HOST=x
+refuse env-chart-name "invalid propertyName 'SCHNORR_PG_HOST'" "${M[@]}" --set panel.env.SCHNORR_PG_HOST=x
 refuse quote-in-repository 'images/worker/repository' "${M[@]}" --set "images.worker.repository=evil'repo"
 refuse quote-in-dns-label 'sandbox/dns/podLabels/k8s-app' "${M[@]}" --set "sandbox.dns.podLabels.k8s-app=a'b"
 refuse quote-in-cpu-limit 'sandbox/worker/cpuLimit' "${M[@]}" --set "sandbox.worker.cpuLimit=2'"
@@ -121,12 +121,12 @@ refuse denied-cidrs-9 'maxItems' "${M[@]}" --set-json "sandbox.proxyDeniedCIDRs=
 echo "== admission policies against the requests the backend makes"
 go build -C "$ROOT/deploy/helm/test/chartcheck" -o "$OUT/chartcheck" .
 for set in "${SETS[@]}"; do
-	"$OUT/chartcheck" env "$OUT/$set-1.31.0.yaml" hermite "${SERVICE_IP[$set]}" >"$OUT/req/$set-env.json"
+	"$OUT/chartcheck" env "$OUT/$set-1.31.0.yaml" schnorr "${SERVICE_IP[$set]}" >"$OUT/req/$set-env.json"
 done
-# A Service IP outside both CIDR lists: the backend adds it to HERMITE_NEVER_CIDRS
+# A Service IP outside both CIDR lists: the backend adds it to SCHNORR_NEVER_CIDRS
 # and the policies refuse its egress proxy pods (fail closed).
-"$OUT/chartcheck" env "$OUT/minimal-1.31.0.yaml" hermite 192.0.2.10 >"$OUT/req/minimal+svcout-env.json"
-(cd "$ROOT" && HERMITE_CHART_CHECK_DIR=$OUT/req go test ./sandbox -run '^TestKubeChartRequests$' -count=1 -v) >"$OUT/requests.log" 2>&1 || true
+"$OUT/chartcheck" env "$OUT/minimal-1.31.0.yaml" schnorr 192.0.2.10 >"$OUT/req/minimal+svcout-env.json"
+(cd "$ROOT" && SCHNORR_CHART_CHECK_DIR=$OUT/req go test ./sandbox -run '^TestKubeChartRequests$' -count=1 -v) >"$OUT/requests.log" 2>&1 || true
 if ! grep -q '^--- PASS: TestKubeChartRequests ' "$OUT/requests.log"; then
 	fail "TestKubeChartRequests did not pass: $(tail -20 "$OUT/requests.log")"
 fi

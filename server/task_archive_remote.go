@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	pgdb "github.com/hermite-sec/hermite/db"
+	pgdb "github.com/schnorr-sec/schnorr/db"
 )
 
 // An outbox bridges the local PostgreSQL transaction and object storage. Never

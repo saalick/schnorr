@@ -369,7 +369,7 @@ export default function NotifyPage() {
             <Input
               id="n-base"
               disabled={globalDisabled}
-              placeholder="https://hermite.example.com"
+              placeholder="https://schnorr.example.com"
               value={baseURL}
               onChange={(e) => dispatch({ type: "globalsChanged", patch: { baseURL: e.target.value } })}
             />

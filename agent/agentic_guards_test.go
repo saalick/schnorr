@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
@@ -22,11 +22,11 @@ var (
 
 func ensureTestSecrets(t *testing.T, d *db.DB) {
 	t.Helper()
-	if os.Getenv("HERMITE_SECRET_KEY") == "" {
-		t.Setenv("HERMITE_SECRET_KEY", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
+	if os.Getenv("SCHNORR_SECRET_KEY") == "" {
+		t.Setenv("SCHNORR_SECRET_KEY", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
 	}
 	testSecretsOnce.Do(func() {
-		dir := filepath.Join(os.TempDir(), "hermite-agent-test-secrets")
+		dir := filepath.Join(os.TempDir(), "schnorr-agent-test-secrets")
 		_ = os.MkdirAll(dir, 0o700)
 		testSecretsDir = dir
 	})

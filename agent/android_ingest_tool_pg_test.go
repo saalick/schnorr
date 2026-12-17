@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/android"
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/android"
+	"github.com/schnorr-sec/schnorr/db"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
@@ -29,7 +29,7 @@ func androidTestSurface() android.Surface {
 		Schema: android.SchemaVersion,
 		APK:    android.APKInfo{SHA256: "not-a-sha", Size: 1234},
 		App: android.AppInfo{
-			Package: "com.example.lab", Label: "Hermite Lab", Debuggable: &yes, AllowBackup: &no,
+			Package: "com.example.lab", Label: "Schnorr Lab", Debuggable: &yes, AllowBackup: &no,
 		},
 		Components: []android.Component{
 			{

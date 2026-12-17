@@ -10,17 +10,17 @@ import (
 // MCP server inside the container fails every http(s) navigation with
 // net::ERR_EMPTY_RESPONSE while about:blank keeps working.
 func TestMCPContainerEnvHasNoAllProxy(t *testing.T) {
-	env := mcpContainerEnv("hermite-egress-t1")
+	env := mcpContainerEnv("schnorr-egress-t1")
 	for _, kv := range env {
 		if strings.HasPrefix(kv, "ALL_PROXY=") || strings.HasPrefix(kv, "all_proxy=") {
 			t.Fatalf("MCP container env sets %q", kv)
 		}
 	}
 	for _, want := range []string{
-		"HTTP_PROXY=http://hermite-egress-t1:3128",
-		"HTTPS_PROXY=http://hermite-egress-t1:3128",
-		"http_proxy=http://hermite-egress-t1:3128",
-		"https_proxy=http://hermite-egress-t1:3128",
+		"HTTP_PROXY=http://schnorr-egress-t1:3128",
+		"HTTPS_PROXY=http://schnorr-egress-t1:3128",
+		"http_proxy=http://schnorr-egress-t1:3128",
+		"https_proxy=http://schnorr-egress-t1:3128",
 	} {
 		found := false
 		for _, kv := range env {

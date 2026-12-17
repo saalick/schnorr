@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // rsiLessonsMode reads the shadow-mode switch:
@@ -23,7 +23,7 @@ import (
 // The flag is read per task-bundle build, so changing it needs a new task or a
 // task-agent invalidation, not a restart.
 func rsiLessonsMode() string {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("HERMITE_RSI_LESSONS"))) {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("SCHNORR_RSI_LESSONS"))) {
 	case "shadow":
 		return "shadow"
 	case "inject":

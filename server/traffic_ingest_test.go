@@ -9,7 +9,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/traffic"
 )
 
 // ingestServer wires a Server with a live traffic store, like

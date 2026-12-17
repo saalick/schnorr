@@ -10,10 +10,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/intercept"
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/intercept"
+	"github.com/schnorr-sec/schnorr/traffic"
 	"github.com/Autumn-27/norma/skill"
 	actool "github.com/Autumn-27/norma/tool"
 )
@@ -104,7 +104,7 @@ func wireAgentAugment(pg *db.DB, skillDir string, hostTools func(context.Context
 				dial, shared := m, false
 				if browser != nil && isSharedBrowserMCP(m) {
 					if agent.SandboxRequired() && !sharedBrowserAllowedInSandbox(ctx, m) {
-						log.Printf("[sandbox] skipping direct-network shared browser MCP %q (HERMITE_SANDBOX=required requires target_gate=on or explicit browser/egress proxy)", m.Name)
+						log.Printf("[sandbox] skipping direct-network shared browser MCP %q (SCHNORR_SANDBOX=required requires target_gate=on or explicit browser/egress proxy)", m.Name)
 						continue
 					}
 					var revoke func()
@@ -410,8 +410,8 @@ func wireTools(pg *db.DB, domainReg map[string]actool.CoreTool) {
 		// web_search), NOT by tools-table binding. Orchestration-only and reporting
 		// agents (auto, mainagent, reporter) have no shell execution tools and never
 		// receive shell_* even if an older DB had interactive_shell=true.
-		// In HERMITE_SANDBOX=required mode, sandbox interactive shell is opt-in via
-		// HERMITE_SANDBOX_INTERACTIVE_SHELL=1 (and excludes planner) so default
+		// In SCHNORR_SANDBOX=required mode, sandbox interactive shell is opt-in via
+		// SCHNORR_SANDBOX_INTERACTIVE_SHELL=1 (and excludes planner) so default
 		// sandbox deployments keep the Bash-only interception surface unchanged.
 		if agentKey != "auto" && agentKey != "mainagent" && agentKey != "reporter" && !actool.InteractiveShellDisabled() {
 			if a, err := pg.GetAgentByKey(agentKey); err == nil && a != nil && a.InteractiveShell {
@@ -484,7 +484,7 @@ func jsonStrMap(raw json.RawMessage) map[string]string {
 
 // sharedBrowserAllowedInSandbox requires either the task's target gate to be
 // enabled or an explicit proxy to be configured on the browser/panel before
-// attaching the opt-in panel-hosted shared browser in HERMITE_SANDBOX=required mode.
+// attaching the opt-in panel-hosted shared browser in SCHNORR_SANDBOX=required mode.
 func sharedBrowserAllowedInSandbox(ctx context.Context, m *db.MCPServer) bool {
 	if scope, ok := intercept.TargetScopeFromContext(ctx); ok && scope.Enabled != nil && scope.Enabled() {
 		return true
@@ -495,7 +495,7 @@ func sharedBrowserAllowedInSandbox(ctx context.Context, m *db.MCPServer) bool {
 			return true
 		}
 	}
-	for _, k := range []string{"HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "HERMITE_EGRESS_PROXY"} {
+	for _, k := range []string{"HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "SCHNORR_EGRESS_PROXY"} {
 		if strings.TrimSpace(os.Getenv(k)) != "" {
 			return true
 		}

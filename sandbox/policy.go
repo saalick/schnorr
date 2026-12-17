@@ -16,12 +16,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hermite-sec/hermite/internal/managementnet"
+	"github.com/schnorr-sec/schnorr/internal/managementnet"
 	"golang.org/x/net/idna"
 )
 
 // Metadata and reserved private prefixes denied by default unless explicitly
-// listed in HERMITE_SCOPE_CIDRS (CONTRACT.md §§1, 5).
+// listed in SCHNORR_SCOPE_CIDRS (CONTRACT.md §§1, 5).
 var defaultDeniedPrefixes = mustParsePrefixes([]string{
 	"0.0.0.0/8",
 	"10.0.0.0/8",
@@ -592,7 +592,7 @@ func isDefaultDeniedAddr(addr netip.Addr) bool {
 	}
 	addr = addr.Unmap()
 	// Only allow public global unicast IPv6 (2000::/3) minus special-use/transition
-	// prefixes in defaultDeniedPrefixes; everything else requires HERMITE_SCOPE_CIDRS.
+	// prefixes in defaultDeniedPrefixes; everything else requires SCHNORR_SCOPE_CIDRS.
 	if addr.Is6() {
 		if !ipv6GlobalUnicast.Contains(addr) {
 			return true
@@ -690,7 +690,7 @@ func (p *EgressPolicy) ResolveAndCheck(ctx context.Context, host string) (netip.
 	}
 
 	// Literal IP target: blocked by a deny rule, otherwise allowed ONLY if
-	// explicitly in HERMITE_SCOPE_CIDRS.
+	// explicitly in SCHNORR_SCOPE_CIDRS.
 	if addr, err := netip.ParseAddr(h); err == nil {
 		addr = addr.Unmap()
 		if managementnet.Contains(addr) {
@@ -806,7 +806,7 @@ func (p *EgressPolicy) checkTarget(ctx context.Context, host string, port int, p
 			}
 			if p.IsADBEndpoint(addr, port) {
 				if !ValidADBSerial(p.ADBSerial) {
-					return addr, errors.New("egress denied: HERMITE_ADB_SERIAL is not configured for this task")
+					return addr, errors.New("egress denied: SCHNORR_ADB_SERIAL is not configured for this task")
 				}
 				return addr, nil
 			}
@@ -814,7 +814,7 @@ func (p *EgressPolicy) checkTarget(ctx context.Context, host string, port int, p
 	}
 	addr, err := p.ResolveAndCheck(ctx, host)
 	if err == nil && strings.HasSuffix(protocol, "socks5") && p.IsADBEndpoint(addr, port) && !ValidADBSerial(p.ADBSerial) {
-		return addr, errors.New("egress denied: HERMITE_ADB_SERIAL is not configured for this task")
+		return addr, errors.New("egress denied: SCHNORR_ADB_SERIAL is not configured for this task")
 	}
 	return addr, err
 }

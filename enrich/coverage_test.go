@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
@@ -473,7 +473,7 @@ func TestDoDNSWithResolverDeadDB(t *testing.T) {
 func TestDoDNSQueryError(t *testing.T) {
 	e := testResolver(t)
 	e.as = deadAssetStore(t)
-	e.doDNS(1, "this-domain-does-not-exist-hermite-test.example")
+	e.doDNS(1, "this-domain-does-not-exist-schnorr-test.example")
 }
 
 func TestDoDNSCNAME(t *testing.T) {

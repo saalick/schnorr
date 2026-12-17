@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // Step 2.1 against PostgreSQL: a connection no pin covers at the dial opens or

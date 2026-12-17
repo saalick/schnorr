@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/agent"
-	pgdb "github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/agent"
+	pgdb "github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/traffic"
 )
 
 func TestSeedAssociatesTargetAssetWithTask(t *testing.T) {

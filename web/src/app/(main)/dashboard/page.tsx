@@ -64,14 +64,14 @@ export default function DashboardPage() {
     {
       done: didVerify,
       title: "Add a website you own",
-      body: "Hermite only scans sites you can prove are yours via a DNS record.",
+      body: "Schnorr only scans sites you can prove are yours via a DNS record.",
       href: "/onboarding/domain",
       ctaLabel: "Add a website",
     },
     {
       done: didScan,
       title: "Run your first security scan",
-      body: "Point Hermite at a verified website. AI agents look for common vulnerabilities and tell you what they found.",
+      body: "Point Schnorr at a verified website. AI agents look for common vulnerabilities and tell you what they found.",
       href: "/function/tasks",
       ctaLabel: "Run a scan",
     },
@@ -83,11 +83,11 @@ export default function DashboardPage() {
     <div className="mx-auto w-full max-w-3xl space-y-10 px-6 py-10 sm:py-14">
       {/* Warm welcome */}
       <header className="space-y-2">
-        <h1 className="hermite-display text-[42px] leading-[1.05] tracking-tight sm:text-[52px]">
+        <h1 className="schnorr-display text-[42px] leading-[1.05] tracking-tight sm:text-[52px]">
           Welcome, {firstName}.
         </h1>
         <p className="max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-          Hermite finds security problems on websites you own — the way a hacker would, but safely. Here's how to get
+          Schnorr finds security problems on websites you own — the way a hacker would, but safely. Here's how to get
           rolling.
         </p>
       </header>
@@ -221,7 +221,7 @@ export default function DashboardPage() {
         </p>
         <div className="space-y-3 rounded-xl border border-foreground/[0.06] bg-foreground/[0.02] p-5 text-[14px] leading-relaxed text-muted-foreground dark:border-white/[0.06] dark:bg-white/[0.02]">
           <p>
-            <span className="text-foreground">Hermite is an AI pentester.</span> You tell it which website is yours. It
+            <span className="text-foreground">Schnorr is an AI pentester.</span> You tell it which website is yours. It
             then explores the site the way a hacker would — looking for broken logins, leaky data, dangerous inputs,
             misconfigured servers — and reports what it finds with proof you can hand to your engineers.
           </p>
@@ -238,7 +238,7 @@ export default function DashboardPage() {
       <footer className="flex flex-wrap items-center gap-4 border-t border-foreground/[0.06] pt-5 text-[13px] text-muted-foreground dark:border-white/[0.06]">
         <span className="font-medium text-foreground">Need a hand?</span>
         <a
-          href="https://github.com/hermite-sec/hermite"
+          href="https://github.com/schnorr-sec/schnorr"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 transition hover:text-foreground"
@@ -271,7 +271,7 @@ function Stat({ label, value, hint }: { label: string; value: number | string; h
   return (
     <div className="rounded-xl border border-foreground/[0.06] bg-foreground/[0.02] p-3.5 dark:border-white/[0.06] dark:bg-white/[0.02]">
       <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className="mt-1.5 hermite-display text-[32px] leading-none tracking-tight">{value}</div>
+      <div className="mt-1.5 schnorr-display text-[32px] leading-none tracking-tight">{value}</div>
       <div className="mt-0.5 text-[11.5px] text-muted-foreground">{hint}</div>
     </div>
   );

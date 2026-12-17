@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/hermite-sec/hermite/notify"
+	"github.com/schnorr-sec/schnorr/notify"
 )
 
 // A model can write the severity of report_finding as "High" or " critical ".

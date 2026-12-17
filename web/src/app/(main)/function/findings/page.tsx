@@ -84,7 +84,7 @@ import {
   findingsPageReducer,
 } from "./_state/findings-page.reducer";
 
-const FINDING_LIST_PREFERENCE_KEY = "hermite_finding_list_preferences";
+const FINDING_LIST_PREFERENCE_KEY = "schnorr_finding_list_preferences";
 
 function findingGroupKey(group: FindingGroup) {
   return group.task_id === null ? UNASSIGNED_TASK : String(group.task_id);

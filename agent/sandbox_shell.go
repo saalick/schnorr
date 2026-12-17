@@ -15,18 +15,18 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/sandbox"
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
 // SandboxInteractiveShellEnv opts a deployment into tmux-backed interactive
-// PTY tools (shell_open/send/read/close/list) inside HERMITE_SANDBOX=required
+// PTY tools (shell_open/send/read/close/list) inside SCHNORR_SANDBOX=required
 // worker containers. Off by default so sandbox deployments keep the Bash-only
 // interception surface unless an operator explicitly opts in.
-const SandboxInteractiveShellEnv = "HERMITE_SANDBOX_INTERACTIVE_SHELL"
+const SandboxInteractiveShellEnv = "SCHNORR_SANDBOX_INTERACTIVE_SHELL"
 
-// SandboxInteractiveShellEnabled reports whether HERMITE_SANDBOX_INTERACTIVE_SHELL
+// SandboxInteractiveShellEnabled reports whether SCHNORR_SANDBOX_INTERACTIVE_SHELL
 // is explicitly enabled (1/true/on/yes, case-insensitive).
 func SandboxInteractiveShellEnabled() bool {
 	switch strings.ToLower(strings.TrimSpace(os.Getenv(SandboxInteractiveShellEnv))) {
@@ -112,10 +112,10 @@ func SandboxShellSessionTools() []actool.CoreTool {
 
 func sandboxShellSocket(taskID string) string {
 	if sandboxShellTaskIDRe.MatchString(taskID) {
-		return "/tmp/hermite-shell-" + taskID + ".sock"
+		return "/tmp/schnorr-shell-" + taskID + ".sock"
 	}
 	sum := sha256.Sum256([]byte(taskID))
-	return "/tmp/hermite-shell-" + hex.EncodeToString(sum[:8]) + ".sock"
+	return "/tmp/schnorr-shell-" + hex.EncodeToString(sum[:8]) + ".sock"
 }
 
 // exactSessionTarget returns tmux's exact-match session selector ("=s1"),
@@ -130,7 +130,7 @@ func sandboxShellContext(ctx context.Context) (SandboxRunInfo, string, error) {
 		return SandboxRunInfo{}, "", errors.New("interactive shell is globally disabled (AGENT_CORE_DISABLE_INTERACTIVE_SHELL)")
 	}
 	if !SandboxRequired() {
-		return SandboxRunInfo{}, "", errors.New("sandbox interactive shell requires HERMITE_SANDBOX=required")
+		return SandboxRunInfo{}, "", errors.New("sandbox interactive shell requires SCHNORR_SANDBOX=required")
 	}
 	info, ok := SandboxRunInfoFromContext(ctx)
 	if !ok || info.TaskID == "" {

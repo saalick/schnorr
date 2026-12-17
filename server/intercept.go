@@ -12,11 +12,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/guard"
-	"github.com/hermite-sec/hermite/intercept"
-	"github.com/hermite-sec/hermite/llmrec"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/guard"
+	"github.com/schnorr-sec/schnorr/intercept"
+	"github.com/schnorr-sec/schnorr/llmrec"
+	"github.com/schnorr-sec/schnorr/sandbox"
 	"github.com/Autumn-27/norma/llm"
 )
 
@@ -433,7 +433,7 @@ func (s *Server) interceptDecide(w http.ResponseWriter, r *http.Request) {
 
 // maxBatchDecide bounds one batch decision request.
 
-const sandboxGateApprovalNote = "Target-gate approval clears the tool approval gate only; in HERMITE_SANDBOX=required mode, worker egress still requires an operator-approved Task Scope entry (POST /api/tasks/{id}/scope) or task allow rule."
+const sandboxGateApprovalNote = "Target-gate approval clears the tool approval gate only; in SCHNORR_SANDBOX=required mode, worker egress still requires an operator-approved Task Scope entry (POST /api/tasks/{id}/scope) or task allow rule."
 
 const maxBatchDecide = 100
 

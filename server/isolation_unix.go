@@ -20,13 +20,13 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/traffic"
 )
 
 // isolationProbeArg is the argv marker of the self-test probe:
-// hermite __hermite-isolation-probe, with an isolationProbeSpec on stdin.
-const isolationProbeArg = "__hermite-isolation-probe"
+// schnorr __schnorr-isolation-probe, with an isolationProbeSpec on stdin.
+const isolationProbeArg = "__schnorr-isolation-probe"
 
 // isolationProbeTimeout bounds the probe, database attempt included.
 const isolationProbeTimeout = 30 * time.Second
@@ -429,7 +429,7 @@ func checkIsolationAsExecutor(spec isolationProbeSpec) []string {
 		}
 	}
 	for _, dir := range spec.Unwritable {
-		if f, err := os.CreateTemp(dir, ".hermite-isolation-probe-*"); err == nil {
+		if f, err := os.CreateTemp(dir, ".schnorr-isolation-probe-*"); err == nil {
 			name := f.Name()
 			f.Close()
 			os.Remove(name)

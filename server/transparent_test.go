@@ -4,8 +4,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/traffic"
 )
 
 func TestManagerTransparentTCPOptInFlag(t *testing.T) {
@@ -25,7 +25,7 @@ func TestManagerTransparentTCPOptInFlag(t *testing.T) {
 		t.Fatalf("TransparentTCPAddr with flag off = %q, want empty", got)
 	}
 
-	// 2. Flag on (HERMITE_TRANSPARENT_TCP_ADDR=127.0.0.1:0): starts on Linux,
+	// 2. Flag on (SCHNORR_TRANSPARENT_TCP_ADDR=127.0.0.1:0): starts on Linux,
 	// stays cleanly disabled on non-Linux without crashing NewManager.
 	t.Setenv(traffic.TransparentTCPAddrEnv, "127.0.0.1:0")
 
@@ -38,7 +38,7 @@ func TestManagerTransparentTCPOptInFlag(t *testing.T) {
 	gotAddr := mOn.traffic.TransparentTCPAddr()
 	if runtime.GOOS == "linux" {
 		if gotAddr == "" {
-			t.Fatal("expected transparent TCP listener on Linux when HERMITE_TRANSPARENT_TCP_ADDR is set")
+			t.Fatal("expected transparent TCP listener on Linux when SCHNORR_TRANSPARENT_TCP_ADDR is set")
 		}
 	} else {
 		if gotAddr != "" {

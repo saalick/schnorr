@@ -2,8 +2,8 @@
 // wraps Ghidra analyzeHeadless behind a local REST API. The sidecar analyzes
 // uploaded binaries; it never executes them.
 //
-// The service is optional. Set HERMITE_GHIDRA_URL (for example
-// http://ghidra:9090) to enable it; HERMITE_GHIDRA_API_KEY adds a bearer token
+// The service is optional. Set SCHNORR_GHIDRA_URL (for example
+// http://ghidra:9090) to enable it; SCHNORR_GHIDRA_API_KEY adds a bearer token
 // for deployments that put the sidecar behind an authenticating proxy. Without
 // a URL the agent tools report that the service is not configured.
 package ghidra
@@ -33,8 +33,8 @@ const maxResponseBytes = 8 << 20
 // sidecar overlay's MAX_UPLOAD_SIZE (512 MiB).
 const DefaultMaxUploadBytes int64 = 512 << 20
 
-// ErrNotConfigured is returned when HERMITE_GHIDRA_URL is empty.
-var ErrNotConfigured = errors.New("ghidra sidecar is not configured: set HERMITE_GHIDRA_URL")
+// ErrNotConfigured is returned when SCHNORR_GHIDRA_URL is empty.
+var ErrNotConfigured = errors.New("ghidra sidecar is not configured: set SCHNORR_GHIDRA_URL")
 
 // Client talks to one ghidra-headless-rest instance.
 type Client struct {
@@ -46,9 +46,9 @@ type Client struct {
 	http           *http.Client
 }
 
-// FromEnv builds a client from HERMITE_GHIDRA_URL and HERMITE_GHIDRA_API_KEY.
+// FromEnv builds a client from SCHNORR_GHIDRA_URL and SCHNORR_GHIDRA_API_KEY.
 func FromEnv() *Client {
-	return New(os.Getenv("HERMITE_GHIDRA_URL"), os.Getenv("HERMITE_GHIDRA_API_KEY"))
+	return New(os.Getenv("SCHNORR_GHIDRA_URL"), os.Getenv("SCHNORR_GHIDRA_API_KEY"))
 }
 
 func ghidraTransport() *http.Transport {
@@ -73,7 +73,7 @@ func parseBaseURL(raw string) (*url.URL, error) {
 		return nil, errors.New("ghidra URL must include a host")
 	}
 	if u.User != nil {
-		return nil, errors.New("ghidra URL must not contain embedded credentials; use HERMITE_GHIDRA_API_KEY")
+		return nil, errors.New("ghidra URL must not contain embedded credentials; use SCHNORR_GHIDRA_API_KEY")
 	}
 	return u, nil
 }

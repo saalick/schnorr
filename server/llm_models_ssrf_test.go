@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
+	"github.com/schnorr-sec/schnorr/agent"
 )
 
 func dialTestServerForHosts(routes map[string]string, fallback func(ctx context.Context, network, addr string) (net.Conn, error)) func(ctx context.Context, network, addr string) (net.Conn, error) {

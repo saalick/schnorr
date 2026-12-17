@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"testing"
 
-	pgdb "github.com/hermite-sec/hermite/db"
+	pgdb "github.com/schnorr-sec/schnorr/db"
 )
 
 // A named pipe or a socket left in the task workspace by a command must not

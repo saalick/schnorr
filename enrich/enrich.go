@@ -26,10 +26,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/egress"
-	"github.com/hermite-sec/hermite/intercept"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/egress"
+	"github.com/schnorr-sec/schnorr/intercept"
+	"github.com/schnorr-sec/schnorr/sandbox"
 
 	"github.com/miekg/dns"
 	"github.com/projectdiscovery/dnsx/libs/dnsx"
@@ -46,7 +46,7 @@ import (
 //
 // No public resolvers are hardcoded: a host without /etc/resolv.conf and without
 // this setting keeps enrichment disabled.
-const dnsResolversEnv = "HERMITE_DNS_RESOLVERS"
+const dnsResolversEnv = "SCHNORR_DNS_RESOLVERS"
 
 const resolvConfPath = "/etc/resolv.conf"
 
@@ -71,7 +71,7 @@ type Engine struct {
 	client *http.Client
 
 	// sandboxPolicy returns the task's egress policy while the panel runs in
-	// HERMITE_SANDBOX=required mode, nil otherwise. It is set once, before jobs.
+	// SCHNORR_SANDBOX=required mode, nil otherwise. It is set once, before jobs.
 	sandboxPolicy func(context.Context) *sandbox.EgressPolicy
 
 	jobs   chan job
@@ -255,7 +255,7 @@ func buildClient(proxy func() string) *http.Client {
 }
 
 // SetSandboxPolicy installs the source of the task egress policy applied to
-// panel-side HTTP probes while HERMITE_SANDBOX=required. It must return nil when
+// panel-side HTTP probes while SCHNORR_SANDBOX=required. It must return nil when
 // the sandbox is off; the probe then keeps the recording-proxy path. Set it once
 // at construction, before any job is enqueued.
 func (e *Engine) SetSandboxPolicy(policy func(context.Context) *sandbox.EgressPolicy) {
@@ -392,7 +392,7 @@ func itoa(n int64) string { return strconv.FormatInt(n, 10) }
 // resolve host for the call that queued it. The lookup leaves the panel through
 // its resolver, so it takes the decisions an HTTP probe of the name takes: the
 // target gate on the scope ctx carries (intercept.LookupAllowed: no scope
-// refuses, a gated scope needs the name approved) and, while HERMITE_SANDBOX is
+// refuses, a gated scope needs the name approved) and, while SCHNORR_SANDBOX is
 // required, the task's sandbox egress scope, checked on the name before
 // anything is resolved.
 func (e *Engine) lookupAllowed(ctx context.Context, host string) error {

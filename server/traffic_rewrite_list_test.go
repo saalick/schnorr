@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/traffic"
 )
 
 func TestGetTrafficRewrittenFlagAndFilter(t *testing.T) {

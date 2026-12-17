@@ -5,7 +5,7 @@ import (
 	"iter"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/google/uuid"
 )

@@ -405,7 +405,7 @@ func androidAttrName(resID uint32) string {
 	case 0x01010280:
 		return "allowBackup"
 	case 0x010104ec:
-		return "usesClehermitetTraffic"
+		return "usesCleschnorrtTraffic"
 	case 0x01010527:
 		return "networkSecurityConfig"
 	}

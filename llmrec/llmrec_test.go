@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 	"github.com/Autumn-27/norma/llm"
 	"github.com/Autumn-27/norma/transcript"
 	"github.com/google/uuid"
@@ -151,12 +151,12 @@ func (meteredStreamProvider) Stream(context.Context, llm.CompletionRequest) iter
 }
 
 func TestSideUsageRecordedOnceOnConsumerCancellation(t *testing.T) {
-	// Previously skipped as timing-sensitive (hermite-sec/hermite#9). The recorder now
+	// Previously skipped as timing-sensitive (schnorr-sec/schnorr#9). The recorder now
 	// decides the status at the point the consumer stops, so the result no
 	// longer depends on when the deferred finish runs.
-	dsn := os.Getenv("HERMITE_PG_DSN")
+	dsn := os.Getenv("SCHNORR_PG_DSN")
 	if dsn == "" {
-		t.Skip("requires isolated HERMITE_PG_DSN")
+		t.Skip("requires isolated SCHNORR_PG_DSN")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {

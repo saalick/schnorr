@@ -3,7 +3,7 @@ package intercept
 import (
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 const customToolApproval = `^(?:create_custom_tool|update_custom_tool)$`

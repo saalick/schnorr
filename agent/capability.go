@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
@@ -36,7 +36,7 @@ func capabilityStrictEnabled() bool {
 	case 2:
 		return true
 	default:
-		return os.Getenv("HERMITE_CAPABILITY_STRICT") == "1"
+		return os.Getenv("SCHNORR_CAPABILITY_STRICT") == "1"
 	}
 }
 

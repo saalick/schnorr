@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/traffic"
 )
 
 func parseTrafficTime(q url.Values, name string) (*int64, error) {
@@ -89,7 +89,7 @@ func (s *Server) importTrafficHAR(w http.ResponseWriter, r *http.Request) {
 
 // exportTrafficHAR exports recorded traffic matching the query filters as an
 // application/json HAR 1.2 document in stable chronological order. Entry and
-// total-byte caps are enforced and reported via both X-HERMITE-HAR-* headers and
+// total-byte caps are enforced and reported via both X-SCHNORR-HAR-* headers and
 // HAR 1.2 custom fields (_truncated, _truncatedReason, _totalMatched).
 func (s *Server) exportTrafficHAR(w http.ResponseWriter, r *http.Request) {
 	tr := s.m.Traffic()
@@ -121,12 +121,12 @@ func (s *Server) exportTrafficHAR(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Content-Disposition", `attachment; filename="hermite-traffic.har"`)
-	w.Header().Set("X-HERMITE-HAR-Truncated", strconv.FormatBool(meta.Truncated))
-	w.Header().Set("X-HERMITE-HAR-Exported", strconv.Itoa(meta.Exported))
-	w.Header().Set("X-HERMITE-HAR-Matched", strconv.Itoa(meta.TotalMatched))
+	w.Header().Set("Content-Disposition", `attachment; filename="schnorr-traffic.har"`)
+	w.Header().Set("X-SCHNORR-HAR-Truncated", strconv.FormatBool(meta.Truncated))
+	w.Header().Set("X-SCHNORR-HAR-Exported", strconv.Itoa(meta.Exported))
+	w.Header().Set("X-SCHNORR-HAR-Matched", strconv.Itoa(meta.TotalMatched))
 	if meta.Truncated {
-		w.Header().Set("X-HERMITE-HAR-Truncated-Reason", meta.TruncatedReason)
+		w.Header().Set("X-SCHNORR-HAR-Truncated-Reason", meta.TruncatedReason)
 	}
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(payload)

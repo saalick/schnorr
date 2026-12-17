@@ -1,4 +1,4 @@
-/* Editorial serif for Hermite headlines — must come BEFORE other @imports
+/* Editorial serif for Schnorr headlines — must come BEFORE other @imports
    because CSS @import rules must precede all other rules. */
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap");
 @import "tailwindcss";
@@ -56,7 +56,7 @@
   --font-sans: var(--font-sans);
 }
 
-/* Hermite editorial theme — pure black-and-white, no chroma.
+/* Schnorr editorial theme — pure black-and-white, no chroma.
 These override the inherited shadcn defaults; there is no separate default.css file. */
 :root {
   --radius: 0.25rem; /* sharper corners for the editorial look */
@@ -115,11 +115,11 @@ These override the inherited shadcn defaults; there is no separate default.css f
   --font-mono: var(--font-geist-mono);
 }
 
-/* Hermite editorial utilities */
+/* Schnorr editorial utilities */
 .font-serif {
   font-family: var(--font-serif);
 }
-.hermite-display {
+.schnorr-display {
   font-family: var(--font-serif);
   font-weight: 400;
   letter-spacing: -0.02em;

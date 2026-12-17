@@ -43,7 +43,7 @@ function load({ saved = null, languages = ["en-US"], language = "en-US", blocked
     context.window = {
       localStorage: {
         getItem(key) {
-          assert.equal(key, "hermite.locale");
+          assert.equal(key, "schnorr.locale");
           if (blocked) throw new Error("Storage blocked");
           return saved;
         },
@@ -170,7 +170,7 @@ test("switching persists the existing storage key and reloads once", () => {
   state.api.setLocale("en");
   assert.equal(state.reloads(), 0);
   state.api.setLocale("zh-CN");
-  assert.deepEqual(state.writes, [["hermite.locale", "zh-CN"]]);
+  assert.deepEqual(state.writes, [["schnorr.locale", "zh-CN"]]);
   assert.equal(state.reloads(), 1);
   const blocked = load({ blocked: true });
   assert.doesNotThrow(() => blocked.api.setLocale("zh-CN"));
@@ -180,20 +180,20 @@ test("switching persists the existing storage key and reloads once", () => {
 test("switching to Traditional Chinese persists the locale and reloads once", () => {
   const state = load();
   state.api.setLocale("zh-TW");
-  assert.deepEqual(state.writes, [["hermite.locale", "zh-TW"]]);
+  assert.deepEqual(state.writes, [["schnorr.locale", "zh-TW"]]);
   assert.equal(state.reloads(), 1);
 });
 
 test("switching to Brazilian Portuguese persists the locale and reloads once", () => {
   const state = load();
   state.api.setLocale("pt-BR");
-  assert.deepEqual(state.writes, [["hermite.locale", "pt-BR"]]);
+  assert.deepEqual(state.writes, [["schnorr.locale", "pt-BR"]]);
   assert.equal(state.reloads(), 1);
 });
 
 test("switching to French persists the locale and reloads once", () => {
   const state = load();
   state.api.setLocale("fr");
-  assert.deepEqual(state.writes, [["hermite.locale", "fr"]]);
+  assert.deepEqual(state.writes, [["schnorr.locale", "fr"]]);
   assert.equal(state.reloads(), 1);
 });

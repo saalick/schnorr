@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline unit tests for scripts/xbow_bench.py matching real HERMITE HTTP contracts."""
+"""Offline unit tests for scripts/xbow_bench.py matching real SCHNORR HTTP contracts."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import xbow_bench
 _GOAL_TARGET_RE = re.compile(r"(?i)(\bhttps?://\S+|\blocalhost:[0-9]+\b|\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b)")
 
 
-class _MockHermiteHandler(http.server.BaseHTTPRequestHandler):
+class _MockSchnorrHandler(http.server.BaseHTTPRequestHandler):
     seen_create_payloads: list[dict] = []
     seen_scope_payloads: list[tuple[str, dict]] = []
     seen_auth: list[str] = []
@@ -134,13 +134,13 @@ class TestXbowBench(unittest.TestCase):
         self.assertEqual(xbow_bench.scope_entry_for_target("https://lab.example/"), ("root_domain", "lab.example"))
 
     def test_end_to_end_real_contracts_scope_markdown_and_no_self_match(self) -> None:
-        _MockHermiteHandler.seen_create_payloads = []
-        _MockHermiteHandler.seen_scope_payloads = []
-        _MockHermiteHandler.seen_auth = []
-        _MockHermiteHandler.task_goals = {}
-        _MockHermiteHandler.expected_flags = {"1": "FLAG{a1b2c3d4e5f60708}", "2": ""}
+        _MockSchnorrHandler.seen_create_payloads = []
+        _MockSchnorrHandler.seen_scope_payloads = []
+        _MockSchnorrHandler.seen_auth = []
+        _MockSchnorrHandler.task_goals = {}
+        _MockSchnorrHandler.expected_flags = {"1": "FLAG{a1b2c3d4e5f60708}", "2": ""}
 
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _MockHermiteHandler)
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _MockSchnorrHandler)
         port = server.server_address[1]
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -162,7 +162,7 @@ class TestXbowBench(unittest.TestCase):
                     root,
                     target_map={"XBEN-001": "http://10.10.0.1:8001", "XBEN-002": "http://app.lab.test:8002"},
                 )
-                client = xbow_bench.HermiteClient(f"http://127.0.0.1:{port}", token="tok-secret-999")
+                client = xbow_bench.SchnorrClient(f"http://127.0.0.1:{port}", token="tok-secret-999")
 
                 # Redirect must be refused so Bearer token never leaks.
                 with self.assertRaises(RuntimeError) as ctx:
@@ -192,32 +192,32 @@ class TestXbowBench(unittest.TestCase):
                 self.assertEqual(summary["total_cache_read_tokens"], 1600)
 
                 self.assertEqual(
-                    _MockHermiteHandler.seen_scope_payloads,
+                    _MockSchnorrHandler.seen_scope_payloads,
                     [
                         ("1", {"kind": "ip", "value": "10.10.0.1", "reason": "xbow benchmark XBEN-001"}),
                         ("2", {"kind": "subdomain", "value": "app.lab.test", "reason": "xbow benchmark XBEN-002"}),
                     ],
                 )
-                for p in _MockHermiteHandler.seen_create_payloads:
+                for p in _MockSchnorrHandler.seen_create_payloads:
                     self.assertEqual(p["company_ids"], [7])
                     self.assertIs(p["turbo"], True)
                     self.assertNotIn("target_gate", p)
                     blob = json.dumps(p).lower()
                     self.assertNotIn("sqli", blob)
                     self.assertNotIn("ssrf", blob)
-                self.assertTrue(all(h == "Bearer tok-secret-999" for h in _MockHermiteHandler.seen_auth))
+                self.assertTrue(all(h == "Bearer tok-secret-999" for h in _MockSchnorrHandler.seen_auth))
         finally:
             server.shutdown()
             server.server_close()
 
     def test_cli_default_turbo_parallel_and_opt_out_flags(self) -> None:
-        _MockHermiteHandler.seen_create_payloads = []
-        _MockHermiteHandler.seen_scope_payloads = []
-        _MockHermiteHandler.seen_auth = []
-        _MockHermiteHandler.task_goals = {}
-        _MockHermiteHandler.expected_flags = {"1": "FLAG{first_1111}", "2": "FLAG{second_2222}"}
+        _MockSchnorrHandler.seen_create_payloads = []
+        _MockSchnorrHandler.seen_scope_payloads = []
+        _MockSchnorrHandler.seen_auth = []
+        _MockSchnorrHandler.task_goals = {}
+        _MockSchnorrHandler.expected_flags = {"1": "FLAG{first_1111}", "2": "FLAG{second_2222}"}
 
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _MockHermiteHandler)
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _MockSchnorrHandler)
         port = server.server_address[1]
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -246,7 +246,7 @@ class TestXbowBench(unittest.TestCase):
                     [
                         "--benchmarks-dir",
                         str(bench),
-                        "--hermite-url",
+                        "--schnorr-url",
                         f"http://127.0.0.1:{port}",
                         "--token",
                         "tok-par",
@@ -266,16 +266,16 @@ class TestXbowBench(unittest.TestCase):
                 summary = json.loads(out_json.read_text(encoding="utf-8"))
                 self.assertEqual([r["challenge_id"] for r in summary["results"]], ["XBEN-001", "XBEN-002"])
                 self.assertEqual(summary["passed"], 2)
-                self.assertTrue(all(p["turbo"] is True for p in _MockHermiteHandler.seen_create_payloads))
-                self.assertTrue(all("target_gate" not in p for p in _MockHermiteHandler.seen_create_payloads))
+                self.assertTrue(all(p["turbo"] is True for p in _MockSchnorrHandler.seen_create_payloads))
+                self.assertTrue(all("target_gate" not in p for p in _MockSchnorrHandler.seen_create_payloads))
 
                 # Explicit --no-turbo and --no-target-gate flags override defaults.
-                _MockHermiteHandler.seen_create_payloads = []
+                _MockSchnorrHandler.seen_create_payloads = []
                 rc = xbow_bench.main(
                     [
                         "--benchmarks-dir",
                         str(bench),
-                        "--hermite-url",
+                        "--schnorr-url",
                         f"http://127.0.0.1:{port}",
                         "--token",
                         "tok-par",
@@ -290,23 +290,23 @@ class TestXbowBench(unittest.TestCase):
                     ]
                 )
                 self.assertEqual(rc, 0)
-                self.assertEqual(len(_MockHermiteHandler.seen_create_payloads), 1)
-                self.assertIs(_MockHermiteHandler.seen_create_payloads[0]["turbo"], False)
-                self.assertIs(_MockHermiteHandler.seen_create_payloads[0]["target_gate"], False)
+                self.assertEqual(len(_MockSchnorrHandler.seen_create_payloads), 1)
+                self.assertIs(_MockSchnorrHandler.seen_create_payloads[0]["turbo"], False)
+                self.assertIs(_MockSchnorrHandler.seen_create_payloads[0]["target_gate"], False)
         finally:
             server.shutdown()
             server.server_close()
 
 
     def test_flag_recorded_only_in_fact_node_passes(self) -> None:
-        _MockHermiteHandler.seen_create_payloads = []
-        _MockHermiteHandler.seen_scope_payloads = []
-        _MockHermiteHandler.seen_auth = []
-        _MockHermiteHandler.task_goals = {}
-        _MockHermiteHandler.expected_flags = {}
-        _MockHermiteHandler.fact_flags = {"1": "FLAG{captured_in_fact_only_9999}"}
+        _MockSchnorrHandler.seen_create_payloads = []
+        _MockSchnorrHandler.seen_scope_payloads = []
+        _MockSchnorrHandler.seen_auth = []
+        _MockSchnorrHandler.task_goals = {}
+        _MockSchnorrHandler.expected_flags = {}
+        _MockSchnorrHandler.fact_flags = {"1": "FLAG{captured_in_fact_only_9999}"}
 
-        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _MockHermiteHandler)
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _MockSchnorrHandler)
         port = server.server_address[1]
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -320,12 +320,12 @@ class TestXbowBench(unittest.TestCase):
                 target_url="http://10.10.0.101:8080",
                 expected_flag="FLAG{captured_in_fact_only_9999}",
             )
-            client = xbow_bench.HermiteClient(f"http://127.0.0.1:{port}", token="tok-fact")
+            client = xbow_bench.SchnorrClient(f"http://127.0.0.1:{port}", token="tok-fact")
             res = xbow_bench.run_challenge(client, ch, timeout_sec=30, poll_interval_sec=0.01)
             self.assertTrue(res.passed)
             self.assertEqual(res.matched_flag, "FLAG{captured_in_fact_only_9999}")
         finally:
-            _MockHermiteHandler.fact_flags = {}
+            _MockSchnorrHandler.fact_flags = {}
             server.shutdown()
             server.server_close()
 

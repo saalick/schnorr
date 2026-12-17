@@ -1,5 +1,5 @@
 // Only explicit navigation writes history. Rendering and polling never do.
-export const NAVIGATION_EVENT = "hermite:navigation";
+export const NAVIGATION_EVENT = "schnorr:navigation";
 
 export function updateQuery(values: Record<string, string | null>, mode: "push" | "replace" = "push") {
   const url = new URL(window.location.href);

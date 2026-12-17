@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/notify"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/notify"
 )
 
 // Task credential HTTP handlers (#3). The agent-side write path is the

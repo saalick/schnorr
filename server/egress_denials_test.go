@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 func TestEgressDenialsKeepsLastDecisionAndMarksGrants(t *testing.T) {

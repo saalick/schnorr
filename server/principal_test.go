@@ -18,16 +18,16 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/server/perm"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/server/perm"
 )
 
-// principalFixture is a server with two users, HERMITE and alice, on the
+// principalFixture is a server with two users, SCHNORR and alice, on the
 // in-memory store or on PostgreSQL, and the store changes the table tests
 // need.
 type principalFixture struct {
 	s            *Server
-	hermite, alice *db.User
+	schnorr, alice *db.User
 	expireRow    func(t *testing.T, jti string)
 	disable      func(t *testing.T, u *db.User)
 	breakStore   func(t *testing.T) (restore func())
@@ -37,8 +37,8 @@ func memPrincipalFixture(t *testing.T) *principalFixture {
 	store := newMemSessions()
 	s := &Server{jwtKey: []byte("0123456789abcdef0123456789abcdef"), sessions: store}
 	s.applyPasswordVersion(3)
-	f := &principalFixture{s: s, hermite: hermiteUser(t, s), alice: store.addUser(t, "alice", "")}
-	s.sessCache.setLegacyUser(f.hermite, false)
+	f := &principalFixture{s: s, schnorr: schnorrUser(t, s), alice: store.addUser(t, "alice", "")}
+	s.sessCache.setLegacyUser(f.schnorr, false)
 	f.expireRow = func(t *testing.T, jti string) {
 		store.mu.Lock()
 		defer store.mu.Unlock()
@@ -66,10 +66,10 @@ func pgPrincipalFixture(t *testing.T) *principalFixture {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _, _ = pg.Exec(`DELETE FROM users WHERE id=$1`, alice.ID) })
-	// The startup read of the password state, which also records the HERMITE
+	// The startup read of the password state, which also records the SCHNORR
 	// user that tokens from before session rows act for.
 	s.loadPasswordVersion()
-	f := &principalFixture{s: s, hermite: hermiteUser(t, s), alice: alice}
+	f := &principalFixture{s: s, schnorr: schnorrUser(t, s), alice: alice}
 	f.expireRow = func(t *testing.T, jti string) {
 		if _, err := pg.Exec(`UPDATE user_sessions SET expires_at=now()-interval '1 second' WHERE id=$1`, jti); err != nil {
 			t.Fatal(err)
@@ -82,7 +82,7 @@ func pgPrincipalFixture(t *testing.T) *principalFixture {
 	}
 	// A closed pool: every session read fails with a real driver error.
 	f.breakStore = func(t *testing.T) func() {
-		closed, err := db.Open(strings.TrimSpace(os.Getenv("HERMITE_PG_DSN")))
+		closed, err := db.Open(strings.TrimSpace(os.Getenv("SCHNORR_PG_DSN")))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -176,21 +176,21 @@ func runPrincipalTable(t *testing.T, f *principalFixture) {
 	valid := func(u *db.User) string {
 		return signed(t, key, claimsFor(u.Username, f.session(t, u, later), v, now, later))
 	}
-	hermiteTok, aliceTok := valid(f.hermite), valid(f.alice)
+	schnorrTok, aliceTok := valid(f.schnorr), valid(f.alice)
 	legacyIat := legacyIssuedBefore.Add(-time.Minute)
-	legacy := signed(t, key, claimsFor(hermiteUsername, "", v, legacyIat, legacyIat.Add(jwtTTL)))
+	legacy := signed(t, key, claimsFor(schnorrUsername, "", v, legacyIat, legacyIat.Add(jwtTTL)))
 
-	revoked := valid(f.hermite)
+	revoked := valid(f.schnorr)
 	parsed, _ := parseSessionJWT(revoked, key)
 	if _, err := s.sessionStore().RevokeSession(parsed.ID); err != nil {
 		t.Fatal(err)
 	}
-	expiredRow := f.session(t, f.hermite, later)
+	expiredRow := f.session(t, f.schnorr, later)
 	f.expireRow(t, expiredRow)
-	hermiteRow, aliceRow := f.session(t, f.hermite, later), f.session(t, f.alice, later)
-	noIat := claimsFor(hermiteUsername, f.session(t, f.hermite, later), v, now, later)
+	schnorrRow, aliceRow := f.session(t, f.schnorr, later), f.session(t, f.alice, later)
+	noIat := claimsFor(schnorrUsername, f.session(t, f.schnorr, later), v, now, later)
 	noIat.IssuedAt = nil
-	none, err := jwt.NewWithClaims(jwt.SigningMethodNone, claimsFor(hermiteUsername, hermiteRow, v, now, later)).SignedString(jwt.UnsafeAllowNoneSignatureType)
+	none, err := jwt.NewWithClaims(jwt.SigningMethodNone, claimsFor(schnorrUsername, schnorrRow, v, now, later)).SignedString(jwt.UnsafeAllowNoneSignatureType)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -198,21 +198,21 @@ func runPrincipalTable(t *testing.T, f *principalFixture) {
 	unauthorized := []struct{ name, header string }{
 		{"no header", ""},
 		{"empty bearer", "Bearer "},
-		{"basic scheme", "Basic " + hermiteTok},
-		{"bearer without space", "Bearer" + hermiteTok},
+		{"basic scheme", "Basic " + schnorrTok},
+		{"bearer without space", "Bearer" + schnorrTok},
 		{"not a JWT", "Bearer not-a-token"},
 		{"three garbage parts", "Bearer a.b.c"},
-		{"cut signature", "Bearer " + hermiteTok[:len(hermiteTok)-4]},
-		{"other key", "Bearer " + signed(t, []byte("another-key-another-key-another-k"), claimsFor(hermiteUsername, hermiteRow, v, now, later))},
+		{"cut signature", "Bearer " + schnorrTok[:len(schnorrTok)-4]},
+		{"other key", "Bearer " + signed(t, []byte("another-key-another-key-another-k"), claimsFor(schnorrUsername, schnorrRow, v, now, later))},
 		{"alg none", "Bearer " + none},
-		{"token expired, row active", "Bearer " + signed(t, key, claimsFor(hermiteUsername, hermiteRow, v, now.Add(-2*time.Hour), now.Add(-time.Hour)))},
-		{"row expired, token not", "Bearer " + signed(t, key, claimsFor(hermiteUsername, expiredRow, v, now, later))},
+		{"token expired, row active", "Bearer " + signed(t, key, claimsFor(schnorrUsername, schnorrRow, v, now.Add(-2*time.Hour), now.Add(-time.Hour)))},
+		{"row expired, token not", "Bearer " + signed(t, key, claimsFor(schnorrUsername, expiredRow, v, now, later))},
 		{"revoked", "Bearer " + revoked},
-		{"no row", "Bearer " + signed(t, key, claimsFor(hermiteUsername, "no-such-session", v, now, later))},
-		{"HERMITE name on alice's row", "Bearer " + signed(t, key, claimsFor(hermiteUsername, aliceRow, v, now, later))},
-		{"alice's name on HERMITE's row", "Bearer " + signed(t, key, claimsFor(f.alice.Username, hermiteRow, v, now, later))},
-		{"name in other letter case", "Bearer " + signed(t, key, claimsFor(strings.ToLower(hermiteUsername), hermiteRow, v, now, later))},
-		{"old password version", "Bearer " + signed(t, key, claimsFor(hermiteUsername, hermiteRow, v+1, now, later))},
+		{"no row", "Bearer " + signed(t, key, claimsFor(schnorrUsername, "no-such-session", v, now, later))},
+		{"SCHNORR name on alice's row", "Bearer " + signed(t, key, claimsFor(schnorrUsername, aliceRow, v, now, later))},
+		{"alice's name on SCHNORR's row", "Bearer " + signed(t, key, claimsFor(f.alice.Username, schnorrRow, v, now, later))},
+		{"name in other letter case", "Bearer " + signed(t, key, claimsFor(strings.ToLower(schnorrUsername), schnorrRow, v, now, later))},
+		{"old password version", "Bearer " + signed(t, key, claimsFor(schnorrUsername, schnorrRow, v+1, now, later))},
 		{"no iat", "Bearer " + signed(t, key, noIat)},
 		{"legacy shape for alice", "Bearer " + signed(t, key, claimsFor(f.alice.Username, "", v, legacyIat, legacyIat.Add(jwtTTL)))},
 	}
@@ -227,9 +227,9 @@ func runPrincipalTable(t *testing.T, f *principalFixture) {
 		user      *db.User
 		method    AuthMethod
 	}{
-		{"HERMITE", hermiteTok, f.hermite, AuthPassword},
+		{"SCHNORR", schnorrTok, f.schnorr, AuthPassword},
 		{"alice", aliceTok, f.alice, AuthPassword},
-		{"legacy token", legacy, f.hermite, AuthLegacyToken},
+		{"legacy token", legacy, f.schnorr, AuthLegacyToken},
 	} {
 		w := getMe(s, "Bearer "+c.tok)
 		if w.Code != 200 {
@@ -251,15 +251,15 @@ func runPrincipalTable(t *testing.T, f *principalFixture) {
 	}
 
 	// auth.legacy_tokens_refused read with the password state refuses the
-	// legacy token while HERMITE is enabled; a token with a row still works.
-	s.sessCache.setLegacyUser(f.hermite, true)
+	// legacy token while SCHNORR is enabled; a token with a row still works.
+	s.sessCache.setLegacyUser(f.schnorr, true)
 	if w := getMe(s, "Bearer "+legacy); w.Code != 401 {
 		t.Errorf("legacy token after refusal: status %d, want 401", w.Code)
 	}
-	if w := getMe(s, "Bearer "+hermiteTok); w.Code != 200 {
+	if w := getMe(s, "Bearer "+schnorrTok); w.Code != 200 {
 		t.Errorf("session token after legacy refusal: status %d, want 200", w.Code)
 	}
-	s.sessCache.setLegacyUser(f.hermite, false)
+	s.sessCache.setLegacyUser(f.schnorr, false)
 
 	// A disabled user's session is refused once the cache is dropped, as
 	// code that disables users must do (sessionRecheck).
@@ -272,11 +272,11 @@ func runPrincipalTable(t *testing.T, f *principalFixture) {
 	// The store fails: 503, never 401, so the console stays signed in.
 	s.sessCache.revokedAll()
 	restore := f.breakStore(t)
-	if w := getMe(s, "Bearer "+hermiteTok); w.Code != 503 {
+	if w := getMe(s, "Bearer "+schnorrTok); w.Code != 503 {
 		t.Errorf("store error: status %d body=%s, want 503", w.Code, w.Body.String())
 	}
 	restore()
-	if w := getMe(s, "Bearer "+hermiteTok); w.Code != 200 {
+	if w := getMe(s, "Bearer "+schnorrTok); w.Code != 200 {
 		t.Errorf("store back: status %d, want 200", w.Code)
 	}
 }
@@ -290,7 +290,7 @@ func TestPrincipalNotSetByRequest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	hermiteTok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), f.hermite, 3)
+	schnorrTok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), f.schnorr, 3)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -307,13 +307,13 @@ func TestPrincipalNotSetByRequest(t *testing.T) {
 	spoof := func(r *http.Request) {
 		for _, name := range []string{"X-User", "X-Username", "X-User-Id", "X-Forwarded-User", "X-Remote-User",
 			"Remote-User", "X-Auth-Request-User", "X-Auth-Request-Email", "X-Principal", "X-Webauth-User", "X-Forwarded-Email"} {
-			r.Header.Set(name, hermiteUsername)
+			r.Header.Set(name, schnorrUsername)
 		}
-		r.AddCookie(&http.Cookie{Name: "hermite_token", Value: hermiteTok})
+		r.AddCookie(&http.Cookie{Name: "schnorr_token", Value: schnorrTok})
 		r.Header.Set("Content-Type", "application/json")
 	}
-	body := `{"id":1,"user_id":1,"username":"HERMITE","approver":"HERMITE","principal":{"UserID":1,"Username":"HERMITE"}}`
-	query := "?token=" + hermiteTok + "&access_token=" + hermiteTok + "&username=HERMITE&user_id=1"
+	body := `{"id":1,"user_id":1,"username":"SCHNORR","approver":"SCHNORR","principal":{"UserID":1,"Username":"SCHNORR"}}`
+	query := "?token=" + schnorrTok + "&access_token=" + schnorrTok + "&username=SCHNORR&user_id=1"
 
 	for _, bearer := range []string{"", aliceTok} {
 		r := httptest.NewRequest("GET", "/api/me"+query, strings.NewReader(body))
@@ -370,7 +370,7 @@ func TestPrincipalPerRequestConcurrent(t *testing.T) {
 	s := f.s
 	h := s.Handler()
 	toks := map[int64]string{}
-	for _, u := range []*db.User{f.hermite, f.alice} {
+	for _, u := range []*db.User{f.schnorr, f.alice} {
 		tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), u, 3)
 		if err != nil {
 			t.Fatal(err)
@@ -379,7 +379,7 @@ func TestPrincipalPerRequestConcurrent(t *testing.T) {
 	}
 	var wg sync.WaitGroup
 	for i := range 200 {
-		id := []int64{f.hermite.ID, f.alice.ID}[i%2]
+		id := []int64{f.schnorr.ID, f.alice.ID}[i%2]
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -405,7 +405,7 @@ func TestPrincipalPerRequestConcurrent(t *testing.T) {
 func TestRequirePermDoesNotCheckAgain(t *testing.T) {
 	store := newMemSessions()
 	s := &Server{jwtKey: []byte("0123456789abcdef0123456789abcdef"), sessions: store}
-	tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), hermiteUser(t, s), 0)
+	tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), schnorrUser(t, s), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -432,8 +432,8 @@ func TestRequirePermDoesNotCheckAgain(t *testing.T) {
 	w = httptest.NewRecorder()
 	h.ServeHTTP(w, requestWithToken("GET", "/api/tasks", tok))
 	after, _ := store.counts()
-	if w.Code != 204 || who != hermiteUsername || after-gets != 1 {
-		t.Errorf("status %d approver %q session reads %d, want 204, %q and 1", w.Code, who, after-gets, hermiteUsername)
+	if w.Code != 204 || who != schnorrUsername || after-gets != 1 {
+		t.Errorf("status %d approver %q session reads %d, want 204, %q and 1", w.Code, who, after-gets, schnorrUsername)
 	}
 	// The next request reads the row again and gets 503, not 401.
 	store.onGet = nil
@@ -450,7 +450,7 @@ func TestRequirePermDoesNotCheckAgain(t *testing.T) {
 func TestRequirePermResolvesExemptPath(t *testing.T) {
 	store := newMemSessions()
 	s := &Server{jwtKey: []byte("0123456789abcdef0123456789abcdef"), sessions: store}
-	tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), hermiteUser(t, s), 0)
+	tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), schnorrUser(t, s), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -476,8 +476,8 @@ func TestRequirePermResolvesExemptPath(t *testing.T) {
 	if got := status("not-a-token"); got != 401 {
 		t.Errorf("bad token: status %d, want 401", got)
 	}
-	if got := status(tok); got != 204 || p.UserID != 1 || p.Username != hermiteUsername {
-		t.Errorf("good token: status %d principal %+v, want 204 and HERMITE", got, p)
+	if got := status(tok); got != 204 || p.UserID != 1 || p.Username != schnorrUsername {
+		t.Errorf("good token: status %d principal %+v, want 204 and SCHNORR", got, p)
 	}
 	s.sessCache.revokedAll()
 	store.err = errors.New("db down")
@@ -549,7 +549,7 @@ func TestStreamsNeedPrincipal(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = m.Close() })
 	s := &Server{m: m, jwtKey: []byte("0123456789abcdef0123456789abcdef"), sessions: newMemSessions()}
-	tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), hermiteUser(t, s), 0)
+	tok, err := s.issueSession(httptest.NewRequest("POST", "/api/auth/login", nil), schnorrUser(t, s), 0)
 	if err != nil {
 		t.Fatal(err)
 	}

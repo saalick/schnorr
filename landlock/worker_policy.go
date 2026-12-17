@@ -6,9 +6,9 @@ import (
 	"strings"
 )
 
-// The allowlist HERMITE applies to agent commands inside an hermite-worker
+// The allowlist SCHNORR applies to agent commands inside an schnorr-worker
 // container, as data: which paths a command may read, write and execute, and
-// nothing else. hermite-exec-wrap applies it with Restrict, and hermite-runner
+// nothing else. schnorr-exec-wrap applies it with Restrict, and schnorr-runner
 // selects the mode; keeping the decision itself separate lets a reviewer read
 // the whole of it - every path, every right - line by line.
 
@@ -69,7 +69,7 @@ func WorkerPolicy() Policy {
 		// Docker worker mounts them noexec. On Kubernetes the emptyDirs carry no
 		// noexec flag, so a file dropped there could be executed; it still cannot
 		// reach any path outside this policy.
-		{Path: "/usr/local/lib/hermite-pycache", Access: Read | Write},
+		{Path: "/usr/local/lib/schnorr-pycache", Access: Read | Write},
 		// Read-only system state.
 		{Path: "/etc", Access: Read},
 		{Path: "/proc", Access: Read},

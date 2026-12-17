@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 // Bounds on the audit tail this endpoint reads. The file grows for the whole

@@ -15,11 +15,11 @@ import (
 	"unicode"
 )
 
-const MCPBridge = "/usr/local/bin/hermite-mcp-bridge"
+const MCPBridge = "/usr/local/bin/schnorr-mcp-bridge"
 const MCPMaxBytes = 900 << 10
 const componentMCP = "mcp"
-const labelMCPName = "hermite.mcp"
-const labelMCPConfig = "hermite.mcp_config"
+const labelMCPName = "schnorr.mcp"
+const labelMCPConfig = "schnorr.mcp_config"
 
 var mcpNameRE = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,64}$`)
 

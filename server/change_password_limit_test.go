@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -82,8 +82,8 @@ func changePasswordServer(t *testing.T, clk *fakeClock) (*Server, string, func(r
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(clearHermitePassword(t, m))
-	if _, err := m.pg.Exec(`UPDATE users SET password_hash=$2 WHERE lower(username)=lower($1)`, hermiteUsername, string(hash)); err != nil {
+	t.Cleanup(clearSchnorrPassword(t, m))
+	if _, err := m.pg.Exec(`UPDATE users SET password_hash=$2 WHERE lower(username)=lower($1)`, schnorrUsername, string(hash)); err != nil {
 		t.Fatal(err)
 	}
 	s.applyPasswordVersion(0)
@@ -159,7 +159,7 @@ func TestChangePasswordSuccessResetsCounter(t *testing.T) {
 	}
 
 	w := httptest.NewRecorder()
-	login := httptest.NewRequest("POST", "/api/auth/login", strings.NewReader(`{"username":"HERMITE","password":"correct-horse-2"}`))
+	login := httptest.NewRequest("POST", "/api/auth/login", strings.NewReader(`{"username":"SCHNORR","password":"correct-horse-2"}`))
 	login.RemoteAddr = ip
 	s.authLogin(w, login)
 	if w.Code != 200 {

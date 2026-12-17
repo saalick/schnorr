@@ -17,15 +17,15 @@ import (
 // or `go build` fails in the image with "no required module provides package"
 // while every local build and test still passes.
 func TestSandboxDockerfilesCopyEveryModulePackageTheyBuild(t *testing.T) {
-	const module = "github.com/hermite-sec/hermite"
+	const module = "github.com/schnorr-sec/schnorr"
 	cases := []struct {
 		dockerfile string
 		roots      []string
 	}{
-		{"Dockerfile.runner", []string{"cmd/hermite-runner"}},
-		{"Dockerfile.egress-proxy", []string{"cmd/hermite-egress-proxy"}},
-		{"Dockerfile.worker", []string{"cmd/hermite-exec-wrap", "cmd/hermite-nmap", "cmd/hermite-adb-relay", "cmd/hermite-adb-broker", "cmd/hermite-adb", "cmd/hermite-android-surface"}},
-		{"Dockerfile.mcp-rea", []string{"cmd/hermite-mcp-bridge", "cmd/hermite-exec-wrap", "cmd/hermite-adb-broker", "cmd/hermite-adb"}},
+		{"Dockerfile.runner", []string{"cmd/schnorr-runner"}},
+		{"Dockerfile.egress-proxy", []string{"cmd/schnorr-egress-proxy"}},
+		{"Dockerfile.worker", []string{"cmd/schnorr-exec-wrap", "cmd/schnorr-nmap", "cmd/schnorr-adb-relay", "cmd/schnorr-adb-broker", "cmd/schnorr-adb", "cmd/schnorr-android-surface"}},
+		{"Dockerfile.mcp-rea", []string{"cmd/schnorr-mcp-bridge", "cmd/schnorr-exec-wrap", "cmd/schnorr-adb-broker", "cmd/schnorr-adb"}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.dockerfile, func(t *testing.T) {

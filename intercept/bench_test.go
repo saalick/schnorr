@@ -3,7 +3,7 @@ package intercept
 import (
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 func benchRuleSet() []db.InterceptRule {

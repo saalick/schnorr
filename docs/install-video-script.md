@@ -1,6 +1,6 @@
 # Installation video script
 
-Audience: a first-time self-hoster who has Docker but has never seen HERMITE.
+Audience: a first-time self-hoster who has Docker but has never seen SCHNORR.
 Length: 75 to 90 seconds. Format: 16:9, 1080p, terminal and browser, captions, optional calm
 voiceover. The commands must match [INSTALL.md](../INSTALL.md); if the guide changes, update this
 script in the same pull request.
@@ -8,7 +8,7 @@ script in the same pull request.
 ## Before recording
 
 - Use a clean terminal, dark theme, font size 16 or larger, and a neutral prompt such as
-  `~/hermite-demo`.
+  `~/schnorr-demo`.
 - Use the placeholder password `change-me-please`. Never show a real setup token, API key, cookie
   or target data. Replace the token with `SETUP-TOKEN` in post if needed.
 - Pre-pull the base images so the build does not dominate the video.
@@ -18,28 +18,28 @@ script in the same pull request.
 
 | Time | Visual | On-screen text | Voiceover |
 | --- | --- | --- | --- |
-| 0:00 to 0:08 | HERMITE logo and console screenshot | Install HERMITE in three commands | HERMITE is self-hosted and installs with Docker Compose. |
+| 0:00 to 0:08 | SCHNORR logo and console screenshot | Install SCHNORR in three commands | SCHNORR is self-hosted and installs with Docker Compose. |
 | 0:08 to 0:20 | Requirement card | Docker Desktop or Docker Engine, Compose v2, buildx. An LLM key is optional at install time. | You need Docker with Compose v2 and buildx. PostgreSQL comes with the stack. |
-| 0:20 to 0:38 | Terminal: clone, enter, copy env | `git clone`, `cd HERMITE`, `cp .env.example .env` | Clone the repository and create your environment file. |
-| 0:38 to 0:48 | Editor open on `.env`, cursor on `POSTGRES_PASSWORD` | Set `POSTGRES_PASSWORD` and `HERMITE_RUNNER_TOKEN` | Set a database password and the runner token. Add an LLM key here or later in the UI. |
-| 0:48 to 1:05 | Terminal: compose build, compose up, compose ps | `docker compose build hermite hermite-runner`, `docker compose --profile build-only build hermite-worker hermite-egress-proxy`, `docker compose up -d`, `docker compose ps` | Build the stack images — the second command builds the sandbox images the runner starts per task. Three containers come up: HERMITE, its runner and PostgreSQL. |
-| 1:05 to 1:20 | Terminal: log grep, then browser at localhost:8787 | `docker compose logs hermite \| grep "Setup token"` | The logs print a one-time setup token. Open localhost port 8787 and paste it. |
+| 0:20 to 0:38 | Terminal: clone, enter, copy env | `git clone`, `cd SCHNORR`, `cp .env.example .env` | Clone the repository and create your environment file. |
+| 0:38 to 0:48 | Editor open on `.env`, cursor on `POSTGRES_PASSWORD` | Set `POSTGRES_PASSWORD` and `SCHNORR_RUNNER_TOKEN` | Set a database password and the runner token. Add an LLM key here or later in the UI. |
+| 0:48 to 1:05 | Terminal: compose build, compose up, compose ps | `docker compose build schnorr schnorr-runner`, `docker compose --profile build-only build schnorr-worker schnorr-egress-proxy`, `docker compose up -d`, `docker compose ps` | Build the stack images — the second command builds the sandbox images the runner starts per task. Three containers come up: SCHNORR, its runner and PostgreSQL. |
+| 1:05 to 1:20 | Terminal: log grep, then browser at localhost:8787 | `docker compose logs schnorr \| grep "Setup token"` | The logs print a one-time setup token. Open localhost port 8787 and paste it. |
 | 1:20 to 1:28 | Browser setup screen, fake token, password form | One-time setup, then choose your console password | Choose the console password and you are in. |
-| 1:28 to 1:38 | Three troubleshooting cards | Cannot open: check `docker compose port hermite 8787`. Docker Desktop: add the desktop overlay. Version says `dev`: run `./update.sh`. | If localhost does not answer, check the port mapping. On Docker Desktop use the overlay file. |
+| 1:28 to 1:38 | Three troubleshooting cards | Cannot open: check `docker compose port schnorr 8787`. Docker Desktop: add the desktop overlay. Version says `dev`: run `./update.sh`. | If localhost does not answer, check the port mapping. On Docker Desktop use the overlay file. |
 | 1:38 to 1:45 | End card | INSTALL.md, Discord | The full guide and troubleshooting are in INSTALL.md. Questions go to Discord. |
 
 ## Commands to record
 
 ```bash
-git clone https://github.com/hermite-sec/hermite.git
-cd HERMITE
+git clone https://github.com/schnorr-sec/schnorr.git
+cd SCHNORR
 cp .env.example .env
-# edit .env: POSTGRES_PASSWORD=change-me-please, HERMITE_RUNNER_TOKEN=$(openssl rand -hex 32)
-docker compose build hermite hermite-runner
-docker compose --profile build-only build hermite-worker hermite-egress-proxy
+# edit .env: POSTGRES_PASSWORD=change-me-please, SCHNORR_RUNNER_TOKEN=$(openssl rand -hex 32)
+docker compose build schnorr schnorr-runner
+docker compose --profile build-only build schnorr-worker schnorr-egress-proxy
 docker compose up -d
 docker compose ps
-docker compose logs hermite | grep "Setup token"
+docker compose logs schnorr | grep "Setup token"
 # open http://localhost:8787
 ```
 

@@ -3,8 +3,8 @@ package server
 import (
 	"strings"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/llmpolicy"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/llmpolicy"
 )
 
 // Pointers preserve omitted versus explicit settings, including legacy clients

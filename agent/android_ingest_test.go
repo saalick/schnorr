@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/android"
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/android"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 func TestAndroidSurfaceCellsVectorsAndDeviceFlag(t *testing.T) {

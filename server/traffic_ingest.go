@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"unicode/utf8"
 
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/traffic"
 )
 
 // Ingest caps: a browser tab can produce a burst of entries, but the ingest

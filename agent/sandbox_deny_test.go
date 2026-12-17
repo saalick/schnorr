@@ -6,7 +6,7 @@ import (
 	"net/netip"
 	"testing"
 
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 // TestSandboxEgressPolicyAppliesDenyRules is the panel-side half of #802:

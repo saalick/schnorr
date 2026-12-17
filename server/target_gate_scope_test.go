@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/guard"
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/guard"
+	"github.com/schnorr-sec/schnorr/intercept"
 	"github.com/Autumn-27/norma/llm"
 )
 
@@ -409,7 +409,7 @@ func TestTargetGateSeamAllowsWithoutDBWrite(t *testing.T) {
 	if err := ic.SetEnabledTools([]string{"Bash"}); err != nil {
 		t.Fatal(err)
 	}
-	const sentinel = "HERMITE_TARGET_SEAM_PROBE"
+	const sentinel = "SCHNORR_TARGET_SEAM_PROBE"
 	rule, err := f.m.pg.CreateInterceptRule("target seam probe", "tool_input", "string", sentinel, "deny", "", 1000000, true, false, 0, "deny")
 	if err != nil {
 		t.Fatal(err)

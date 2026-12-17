@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# HERMITE install script: 1) all-Docker  2) local build & run
+# SCHNORR install script: 1) all-Docker  2) local build & run
 set -euo pipefail
 cd "$(cd "$(dirname "$0")" && pwd)"
 
@@ -28,18 +28,18 @@ set_env(){
 }
 
 # stamp_version records the commit the image or binary is built from. Without it
-# docker-compose.yml passes HERMITE_VERSION=dev and every local install reports the
+# docker-compose.yml passes SCHNORR_VERSION=dev and every local install reports the
 # same meaningless version in the UI and the startup banner.
 stamp_version(){
   if ! command -v git >/dev/null 2>&1 || ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    warn "not a git working copy: leaving HERMITE_VERSION in .env unchanged"
+    warn "not a git working copy: leaving SCHNORR_VERSION in .env unchanged"
     return 0
   fi
   BUILD_VERSION="$(git describe --tags --always --dirty 2>/dev/null || git rev-parse --short HEAD)"
   BUILD_REVISION="$(git rev-parse HEAD 2>/dev/null || true)"
   if [ -f .env ]; then
-    set_env HERMITE_VERSION "$BUILD_VERSION"
-    [ -n "$BUILD_REVISION" ] && set_env HERMITE_REVISION "$BUILD_REVISION"
+    set_env SCHNORR_VERSION "$BUILD_VERSION"
+    [ -n "$BUILD_REVISION" ] && set_env SCHNORR_REVISION "$BUILD_REVISION"
   fi
   ok "Build identity: ${BUILD_VERSION}${BUILD_REVISION:+ (${BUILD_REVISION:0:12})}"
 }
@@ -54,14 +54,14 @@ normalize_env(){
   ok ".env converted from CRLF to LF"
 }
 
-# ensure_runner_token fills HERMITE_RUNNER_TOKEN in .env once. The panel and the
+# ensure_runner_token fills SCHNORR_RUNNER_TOKEN in .env once. The panel and the
 # runner authenticate the internal execution API with it; an empty value makes
 # the panel fail closed, so the token is generated with the rest of the setup.
 ensure_runner_token(){
   [ -f .env ] || return 0
-  grep -q '^HERMITE_RUNNER_TOKEN=[^[:space:]]' .env && return 0
-  set_env HERMITE_RUNNER_TOKEN "$(rand)"
-  ok "HERMITE_RUNNER_TOKEN generated"
+  grep -q '^SCHNORR_RUNNER_TOKEN=[^[:space:]]' .env && return 0
+  set_env SCHNORR_RUNNER_TOKEN "$(rand)"
+  ok "SCHNORR_RUNNER_TOKEN generated"
 }
 
 # json_str prints $1 as a JSON string literal: backslash, double quote and the
@@ -283,7 +283,7 @@ persist_docker_sock(){
   if [ "$DOCKER_SOCK_RESOLVED" = "$DOCKER_DEFAULT_SOCK" ]; then
     return 0
   fi
-  set_env HERMITE_DOCKER_SOCK "$DOCKER_SOCK_RESOLVED"
+  set_env SCHNORR_DOCKER_SOCK "$DOCKER_SOCK_RESOLVED"
   ok "Docker API socket: $DOCKER_SOCK_RESOLVED"
 }
 
@@ -322,12 +322,12 @@ install_docker(){
   ensure_runner_token
   persist_docker_sock
   info "building the panel and the sandbox images from this checkout..."
-  "${COMPOSE_CMD[@]}" build hermite hermite-runner
-  "${COMPOSE_CMD[@]}" --profile build-only build hermite-worker hermite-egress-proxy
+  "${COMPOSE_CMD[@]}" build schnorr schnorr-runner
+  "${COMPOSE_CMD[@]}" --profile build-only build schnorr-worker schnorr-egress-proxy
   info "starting..."
   "${COMPOSE_CMD[@]}" up -d
   ok "started → http://localhost:8787"
-  info "view logs: ${COMPOSE_CMD[*]} logs -f hermite"
+  info "view logs: ${COMPOSE_CMD[*]} logs -f schnorr"
 }
 
 # ── 2) Local build & run ──────────────────────────────
@@ -335,7 +335,7 @@ install_local(){
   # The binary refuses to start (fail-closed isolation self-test) unless it can run
   # agent processes as the unprivileged executor, which needs Linux and root.
   if [ "$(id -u)" != "0" ]; then
-    warn "not running as root: ./hermite will stop at start-up with 'agent isolation self-test failed'; rerun with sudo (see INSTALL.md, Troubleshooting)"
+    warn "not running as root: ./schnorr will stop at start-up with 'agent isolation self-test failed'; rerun with sudo (see INSTALL.md, Troubleshooting)"
   fi
   echo "Database setup:"
   echo "  1) Connect to an existing PostgreSQL"
@@ -344,16 +344,16 @@ install_local(){
     2)
       ensure_docker 0
       local pw; pw="$(ask 'Postgres password (press Enter for random)' "$(rand)")"
-      docker run -d --name hermite-pg -p 127.0.0.1:5432:5432 \
-        -e POSTGRES_USER=hermite -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=hermite \
-        -v hermite-pg:/var/lib/postgresql/data postgres:16-alpine
-      DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=hermite DB_PASS="$pw" DB_NAME=hermite DB_SSL=disable ;;
+      docker run -d --name schnorr-pg -p 127.0.0.1:5432:5432 \
+        -e POSTGRES_USER=schnorr -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=schnorr \
+        -v schnorr-pg:/var/lib/postgresql/data postgres:16-alpine
+      DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=schnorr DB_PASS="$pw" DB_NAME=schnorr DB_SSL=disable ;;
     *)
       DB_HOST="$(ask 'Database host' 127.0.0.1)"
       DB_PORT="$(ask 'Port' 5432)"
-      DB_USER="$(ask 'User' hermite)"
+      DB_USER="$(ask 'User' schnorr)"
       DB_PASS="$(ask 'Password' '')"
-      DB_NAME="$(ask 'Database name' hermite)"
+      DB_NAME="$(ask 'Database name' schnorr)"
       DB_SSL="$(ask 'sslmode (disable/require)' disable)" ;;
   esac
 
@@ -388,19 +388,19 @@ JSON
     ( cd web && npm ci --ignore-scripts && npm run build:static )
     rm -rf server/webui/dist && mkdir -p server/webui && cp -r web/out server/webui/dist
     info "compiling embedded single binary..."
-    CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags "${LDFLAGS}" -o hermite ./cmd/hermite
+    CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags "${LDFLAGS}" -o schnorr ./cmd/schnorr
   else
     warn "npm not detected: building a backend WITHOUT the embedded frontend (run npm run dev separately for the frontend)"
-    CGO_ENABLED=0 go build -ldflags "${LDFLAGS}" -o hermite ./cmd/hermite
+    CGO_ENABLED=0 go build -ldflags "${LDFLAGS}" -o schnorr ./cmd/schnorr
   fi
-  ok "build complete → ./hermite"
+  ok "build complete → ./schnorr"
 
   info "starting... (Ctrl-C to exit)"
-  ./hermite
+  ./schnorr
 }
 
 echo "=============================="
-echo "  HERMITE Install"
+echo "  SCHNORR Install"
 echo "  1) All-Docker install"
 echo "  2) Run locally (go build)"
 echo "=============================="

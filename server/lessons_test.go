@@ -9,15 +9,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 func TestRSILessonsMode(t *testing.T) {
 	cases := map[string]string{"": "off", "off": "off", "shadow": "shadow", "INJECT": "inject", "nonsense": "off"}
 	for raw, want := range cases {
-		t.Setenv("HERMITE_RSI_LESSONS", raw)
+		t.Setenv("SCHNORR_RSI_LESSONS", raw)
 		if got := rsiLessonsMode(); got != want {
-			t.Fatalf("HERMITE_RSI_LESSONS=%q -> %q, want %q", raw, got, want)
+			t.Fatalf("SCHNORR_RSI_LESSONS=%q -> %q, want %q", raw, got, want)
 		}
 	}
 }

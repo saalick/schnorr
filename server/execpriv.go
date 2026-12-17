@@ -16,7 +16,7 @@ import (
 // the config file and /proc/<server-pid>/environ with root's rights.
 //
 // The drop is applied to the child, never to the server: SysProcAttr.Credential for
-// the processes HERMITE starts itself, and for the processes the Norma library starts
+// the processes SCHNORR starts itself, and for the processes the Norma library starts
 // (Bash, shell, MCP stdio) a shim in the same binary that drops and then execs the
 // real program. See execpriv_unix.go.
 
@@ -28,8 +28,8 @@ const (
 )
 
 // execDropArg is the argv marker of the MCP drop shim:
-// hermite __hermite-exec-drop <uid> <gid> -- <command> <args...>.
-const execDropArg = "__hermite-exec-drop"
+// schnorr __schnorr-exec-drop <uid> <gid> -- <command> <args...>.
+const execDropArg = "__schnorr-exec-drop"
 
 // ExecPrivilege is the identity agent processes run under. The zero value is
 // disabled: children keep the server's identity, which is the state before this

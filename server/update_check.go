@@ -12,14 +12,14 @@ import (
 	"time"
 )
 
-// The update check is opt-in: only HERMITE_UPDATE_CHECK=1 (or true/on/yes) lets
-// the backend ask the public GitHub releases API for the latest HERMITE tag.
+// The update check is opt-in: only SCHNORR_UPDATE_CHECK=1 (or true/on/yes) lets
+// the backend ask the public GitHub releases API for the latest SCHNORR tag.
 // Unset, it makes no request at all and the UI shows no banner.
-const updateCheckURL = "https://api.github.com/repos/hermite-sec/hermite/releases/latest"
+const updateCheckURL = "https://api.github.com/repos/schnorr-sec/schnorr/releases/latest"
 const updateCheckInterval = 24 * time.Hour
 
 func updateCheckEnabled() bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("HERMITE_UPDATE_CHECK"))) {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("SCHNORR_UPDATE_CHECK"))) {
 	case "1", "true", "on", "yes":
 		return true
 	}
@@ -66,7 +66,7 @@ func fetchLatestRelease(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "hermite-update-check")
+	req.Header.Set("User-Agent", "schnorr-update-check")
 	req.Header.Set("Accept", "application/vnd.github+json")
 	resp, err := (&http.Client{Timeout: 5 * time.Second}).Do(req)
 	if err != nil {

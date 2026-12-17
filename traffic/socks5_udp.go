@@ -14,7 +14,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/hermite-sec/hermite/egress"
+	"github.com/schnorr-sec/schnorr/egress"
 )
 
 var (

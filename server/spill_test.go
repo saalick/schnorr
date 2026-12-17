@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hermite-sec/hermite/agent"
+	"github.com/schnorr-sec/schnorr/agent"
 )
 
 // Deleting a conversation removes the spill directory of its chat session only: the

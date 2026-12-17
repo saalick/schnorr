@@ -7,38 +7,38 @@ import (
 
 func TestArchiveStorageEnvironment(t *testing.T) {
 	for _, key := range []string{
-		"HERMITE_ARCHIVE_STORAGE", "HERMITE_ARCHIVE_S3_ENDPOINT", "HERMITE_ARCHIVE_S3_REGION",
-		"HERMITE_ARCHIVE_S3_BUCKET", "HERMITE_ARCHIVE_S3_PREFIX", "HERMITE_ARCHIVE_S3_ACCESS_KEY_ID",
-		"HERMITE_ARCHIVE_S3_SECRET_ACCESS_KEY", "HERMITE_ARCHIVE_S3_PATH_STYLE",
-		"HERMITE_ARCHIVE_S3_SESSION_TOKEN", "HERMITE_ARCHIVE_S3_SSE", "HERMITE_ARCHIVE_S3_KMS_KEY_ID",
+		"SCHNORR_ARCHIVE_STORAGE", "SCHNORR_ARCHIVE_S3_ENDPOINT", "SCHNORR_ARCHIVE_S3_REGION",
+		"SCHNORR_ARCHIVE_S3_BUCKET", "SCHNORR_ARCHIVE_S3_PREFIX", "SCHNORR_ARCHIVE_S3_ACCESS_KEY_ID",
+		"SCHNORR_ARCHIVE_S3_SECRET_ACCESS_KEY", "SCHNORR_ARCHIVE_S3_PATH_STYLE",
+		"SCHNORR_ARCHIVE_S3_SESSION_TOKEN", "SCHNORR_ARCHIVE_S3_SSE", "SCHNORR_ARCHIVE_S3_KMS_KEY_ID",
 	} {
 		t.Setenv(key, "")
 	}
 	for _, backend := range []string{"", "local"} {
-		t.Setenv("HERMITE_ARCHIVE_STORAGE", backend)
+		t.Setenv("SCHNORR_ARCHIVE_STORAGE", backend)
 		if store, err := FromEnv(); err != nil || store != nil {
 			t.Fatalf("local default: %v %v", store, err)
 		}
 	}
 	for _, backend := range []string{"unknown", "s3"} {
-		t.Setenv("HERMITE_ARCHIVE_STORAGE", backend)
+		t.Setenv("SCHNORR_ARCHIVE_STORAGE", backend)
 		if _, err := FromEnv(); err == nil {
 			t.Fatalf("%q silently fell back to local", backend)
 		}
 	}
-	t.Setenv("HERMITE_ARCHIVE_S3_ENDPOINT", "http://127.0.0.1:9000")
-	t.Setenv("HERMITE_ARCHIVE_S3_BUCKET", "test-bucket")
-	t.Setenv("HERMITE_ARCHIVE_S3_ACCESS_KEY_ID", "test-key")
-	t.Setenv("HERMITE_ARCHIVE_S3_SECRET_ACCESS_KEY", "test-secret")
-	t.Setenv("HERMITE_ARCHIVE_S3_PATH_STYLE", "true")
+	t.Setenv("SCHNORR_ARCHIVE_S3_ENDPOINT", "http://127.0.0.1:9000")
+	t.Setenv("SCHNORR_ARCHIVE_S3_BUCKET", "test-bucket")
+	t.Setenv("SCHNORR_ARCHIVE_S3_ACCESS_KEY_ID", "test-key")
+	t.Setenv("SCHNORR_ARCHIVE_S3_SECRET_ACCESS_KEY", "test-secret")
+	t.Setenv("SCHNORR_ARCHIVE_S3_PATH_STYLE", "true")
 	store, err := FromEnv()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if uri := store.URI(1, 2, "checksum"); uri != "s3://test-bucket/hermite/tasks/task-1-2-checksum.tar.zst" {
+	if uri := store.URI(1, 2, "checksum"); uri != "s3://test-bucket/schnorr/tasks/task-1-2-checksum.tar.zst" {
 		t.Fatal("unexpected default object location", uri)
 	}
-	t.Setenv("HERMITE_ARCHIVE_S3_SECRET_ACCESS_KEY", "")
+	t.Setenv("SCHNORR_ARCHIVE_S3_SECRET_ACCESS_KEY", "")
 	if _, err := FromEnv(); err == nil {
 		t.Fatal("missing credentials accepted")
 	}

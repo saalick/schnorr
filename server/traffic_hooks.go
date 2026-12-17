@@ -12,14 +12,14 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/traffic"
-	"github.com/hermite-sec/hermite/traffic/rewrite"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/traffic"
+	"github.com/schnorr-sec/schnorr/traffic/rewrite"
 )
 
 // --- capture-proxy constrained Go tampering hooks (P4.2) ---
 // Global configuration, operator/admin only, never exposed as an agent tool.
-// Execution is opt-in behind HERMITE_TAMPER_HOOKS_ENABLED=1 (off by default).
+// Execution is opt-in behind SCHNORR_TAMPER_HOOKS_ENABLED=1 (off by default).
 
 type tamperHookReq struct {
 	Name     string           `json:"name"`
@@ -131,7 +131,7 @@ func (m *Manager) tamperHookDTO(row db.TrafficTamperHook) tamperHookDTO {
 }
 
 // reloadTamperHooks compiles enabled hooks into an immutable snapshot and swaps
-// it onto the capture proxy. When HERMITE_TAMPER_HOOKS_ENABLED is off (default),
+// it onto the capture proxy. When SCHNORR_TAMPER_HOOKS_ENABLED is off (default),
 // zero hooks are loaded and the proxy receives nil (baseline fast path).
 func (m *Manager) reloadTamperHooks() {
 	m.hookMu.Lock()

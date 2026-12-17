@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // TestRunIntentFailLoopEmitsAskOperatorActivityAndPausesWithHandoffCause
@@ -38,7 +38,7 @@ func TestRunIntentFailLoopEmitsAskOperatorActivityAndPausesWithHandoffCause(t *t
 		case 1, 2, 3:
 			tcID = "f" + string(rune('0'+cur))
 			tcName = "Bash"
-			tcArgs = `{"command":"ls /hermite-failloop-nope"}`
+			tcArgs = `{"command":"ls /schnorr-failloop-nope"}`
 		default:
 			// Never reached once the failure loop pauses the intent; kept so a
 			// regression that lets the run continue still terminates cleanly.

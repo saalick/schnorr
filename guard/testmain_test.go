@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 func TestMain(m *testing.M) {

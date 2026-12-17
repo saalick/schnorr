@@ -5,8 +5,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/intercept"
 )
 
 // The target fingerprint and asset enrichment dial the target themselves,

@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/notify"
+	"github.com/schnorr-sec/schnorr/notify"
 )
 
 var (

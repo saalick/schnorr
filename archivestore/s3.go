@@ -44,20 +44,20 @@ type Store struct {
 // FromEnv returns nil for the default local backend. A configured but invalid
 // backend is an error, never a silent fallback to the machine's local disk.
 func FromEnv() (*Store, error) {
-	switch os.Getenv("HERMITE_ARCHIVE_STORAGE") {
+	switch os.Getenv("SCHNORR_ARCHIVE_STORAGE") {
 	case "", "local":
 		return nil, nil
 	case "s3":
 		return New(Config{
-			Endpoint: os.Getenv("HERMITE_ARCHIVE_S3_ENDPOINT"), Region: os.Getenv("HERMITE_ARCHIVE_S3_REGION"),
-			Bucket: os.Getenv("HERMITE_ARCHIVE_S3_BUCKET"), Prefix: os.Getenv("HERMITE_ARCHIVE_S3_PREFIX"),
-			AccessKey: os.Getenv("HERMITE_ARCHIVE_S3_ACCESS_KEY_ID"), SecretKey: os.Getenv("HERMITE_ARCHIVE_S3_SECRET_ACCESS_KEY"),
-			PathStyle:    os.Getenv("HERMITE_ARCHIVE_S3_PATH_STYLE") == "true",
-			SessionToken: os.Getenv("HERMITE_ARCHIVE_S3_SESSION_TOKEN"),
-			SSE:          os.Getenv("HERMITE_ARCHIVE_S3_SSE"), KMSKeyID: os.Getenv("HERMITE_ARCHIVE_S3_KMS_KEY_ID"),
+			Endpoint: os.Getenv("SCHNORR_ARCHIVE_S3_ENDPOINT"), Region: os.Getenv("SCHNORR_ARCHIVE_S3_REGION"),
+			Bucket: os.Getenv("SCHNORR_ARCHIVE_S3_BUCKET"), Prefix: os.Getenv("SCHNORR_ARCHIVE_S3_PREFIX"),
+			AccessKey: os.Getenv("SCHNORR_ARCHIVE_S3_ACCESS_KEY_ID"), SecretKey: os.Getenv("SCHNORR_ARCHIVE_S3_SECRET_ACCESS_KEY"),
+			PathStyle:    os.Getenv("SCHNORR_ARCHIVE_S3_PATH_STYLE") == "true",
+			SessionToken: os.Getenv("SCHNORR_ARCHIVE_S3_SESSION_TOKEN"),
+			SSE:          os.Getenv("SCHNORR_ARCHIVE_S3_SSE"), KMSKeyID: os.Getenv("SCHNORR_ARCHIVE_S3_KMS_KEY_ID"),
 		})
 	default:
-		return nil, errors.New("HERMITE_ARCHIVE_STORAGE must be local or s3")
+		return nil, errors.New("SCHNORR_ARCHIVE_STORAGE must be local or s3")
 	}
 }
 
@@ -76,7 +76,7 @@ func New(c Config) (*Store, error) {
 	}
 	c.Prefix = strings.Trim(c.Prefix, "/")
 	if c.Prefix == "" {
-		c.Prefix = "hermite/tasks"
+		c.Prefix = "schnorr/tasks"
 	}
 	if path.Clean(c.Prefix) != c.Prefix || strings.Contains(c.Prefix, "..") || strings.ContainsAny(c.Prefix, "\\?#") {
 		return nil, errors.New("invalid archive S3 prefix")

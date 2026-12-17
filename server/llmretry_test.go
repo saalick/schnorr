@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // With no configuration at all, the resolved result must be all zeros — i.e. the

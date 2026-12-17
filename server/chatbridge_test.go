@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/chatbridge"
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/chatbridge"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // fakeBridgeTransport is an in-memory chat app. The runner tests use their

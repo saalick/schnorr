@@ -56,10 +56,10 @@ func TestCreateDatabaseSQLQuotesName(t *testing.T) {
 		name string
 		want string
 	}{
-		{"hermite", `CREATE DATABASE "hermite"`},
-		{"hermite-db", `CREATE DATABASE "hermite-db"`},
+		{"schnorr", `CREATE DATABASE "schnorr"`},
+		{"schnorr-db", `CREATE DATABASE "schnorr-db"`},
 		{"café", `CREATE DATABASE "café"`},
-		{`hermite"`, `CREATE DATABASE "hermite"""`},
+		{`schnorr"`, `CREATE DATABASE "schnorr"""`},
 		{`x"; DROP TABLE y; --`, `CREATE DATABASE "x""; DROP TABLE y; --"`},
 	}
 	for _, tt := range tests {

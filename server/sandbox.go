@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 // SandboxClient is the subset of *sandbox.Client used by the panel server & engine.
@@ -38,7 +38,7 @@ func (s *Server) pauseTaskForSandboxFailure(taskID string, runnerErr error) {
 }
 
 // WithSandbox configures the panel's sandbox execution mode ("required" or "off")
-// and its hermite-runner client (CONTRACT.md §6).
+// and its schnorr-runner client (CONTRACT.md §6).
 func WithSandbox(client SandboxClient, mode string) Option {
 	return func(s *Server) {
 		s.sandboxClient = client
@@ -46,25 +46,25 @@ func WithSandbox(client SandboxClient, mode string) Option {
 	}
 }
 
-// LogSandboxOffBanner logs one prominent startup warning when HERMITE_SANDBOX=off
+// LogSandboxOffBanner logs one prominent startup warning when SCHNORR_SANDBOX=off
 // is explicitly selected (CONTRACT.md §6).
 func LogSandboxOffBanner() {
 	bar := strings.Repeat("!", 78)
 	log.Print("[sandbox] " + bar)
-	log.Print("[sandbox] !! WARNING: SANDBOX IS OFF (HERMITE_SANDBOX=off) — EXPLICIT DEGRADED MODE.")
+	log.Print("[sandbox] !! WARNING: SANDBOX IS OFF (SCHNORR_SANDBOX=off) — EXPLICIT DEGRADED MODE.")
 	log.Print("[sandbox] !! Agent commands will execute locally on the panel container instead of")
-	log.Print("[sandbox] !! isolated per-task hermite-worker containers. Do not use with untrusted targets.")
+	log.Print("[sandbox] !! isolated per-task schnorr-worker containers. Do not use with untrusted targets.")
 	log.Print("[sandbox] " + bar)
 }
 
-// checkSandboxReady verifies hermite-runner is reachable and connected to Docker
-// before starting a task in HERMITE_SANDBOX=required mode.
+// checkSandboxReady verifies schnorr-runner is reachable and connected to Docker
+// before starting a task in SCHNORR_SANDBOX=required mode.
 func (s *Server) checkSandboxReady(ctx context.Context) error {
 	if s.sandboxMode != sandbox.ModeRequired {
 		return nil
 	}
 	if s.sandboxClient == nil {
-		return fmt.Errorf("%w: HERMITE_SANDBOX=required but no runner client is configured (set HERMITE_RUNNER_URL and HERMITE_RUNNER_TOKEN)", sandbox.ErrRunnerUnavailable)
+		return fmt.Errorf("%w: SCHNORR_SANDBOX=required but no runner client is configured (set SCHNORR_RUNNER_URL and SCHNORR_RUNNER_TOKEN)", sandbox.ErrRunnerUnavailable)
 	}
 	hctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()

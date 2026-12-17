@@ -24,10 +24,10 @@ func (f *denyDocker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewEncoder(w).Encode([]map[string]any{
 			{"Name": DefaultEgressNet, "Driver": "bridge", "IPAM": map[string]any{"Config": []map[string]string{{"Subnet": "172.30.0.0/24", "Gateway": "172.30.0.1"}}}},
 		})
-	case r.Method == http.MethodGet && strings.HasPrefix(p, "/networks/hermite-task-"):
+	case r.Method == http.MethodGet && strings.HasPrefix(p, "/networks/schnorr-task-"):
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"Internal": true,
-			"Labels":   map[string]string{LabelManagedBy: ManagedByRunner, LabelTask: strings.TrimPrefix(p, "/networks/hermite-task-")},
+			"Labels":   map[string]string{LabelManagedBy: ManagedByRunner, LabelTask: strings.TrimPrefix(p, "/networks/schnorr-task-")},
 		})
 	case r.Method == http.MethodGet && strings.HasPrefix(p, "/networks/"):
 		_ = json.NewEncoder(w).Encode(map[string]any{"Internal": false, "Labels": map[string]string{}})
@@ -36,12 +36,12 @@ func (f *denyDocker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_ = json.NewDecoder(r.Body).Decode(&spec)
 		name := r.URL.Query().Get("name")
 		switch {
-		case strings.HasPrefix(name, "hermite-egress-"):
+		case strings.HasPrefix(name, "schnorr-egress-"):
 			f.mu.Lock()
 			f.proxies = append(f.proxies, spec.Env)
 			f.mu.Unlock()
 			_ = json.NewEncoder(w).Encode(map[string]string{"Id": "proxy-1"})
-		case strings.HasPrefix(name, "hermite-worker-"):
+		case strings.HasPrefix(name, "schnorr-worker-"):
 			_ = json.NewEncoder(w).Encode(map[string]string{"Id": "worker-1"})
 		default:
 			http.Error(w, "no MCP container on this fake", http.StatusInternalServerError)
@@ -55,7 +55,7 @@ func (f *denyDocker) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// denyEnvs is the HERMITE_DENY_RULES value of every proxy created so far.
+// denyEnvs is the SCHNORR_DENY_RULES value of every proxy created so far.
 func (f *denyDocker) denyEnvs() []string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -63,7 +63,7 @@ func (f *denyDocker) denyEnvs() []string {
 	for _, env := range f.proxies {
 		v := "(unset)"
 		for _, kv := range env {
-			if rest, ok := strings.CutPrefix(kv, "HERMITE_DENY_RULES="); ok {
+			if rest, ok := strings.CutPrefix(kv, "SCHNORR_DENY_RULES="); ok {
 				v = rest
 			}
 		}

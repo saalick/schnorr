@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/traffic"
 )
 
 func TestTrafficHARExportMatchesCompanyView(t *testing.T) {
@@ -92,8 +92,8 @@ func TestTrafficHARExportMatchesCompanyView(t *testing.T) {
 			if !slices.Equal(got, want) || len(list.Exchanges) != len(want) {
 				t.Fatalf("export hosts=%v list count=%d want hosts=%v", got, len(list.Exchanges), want)
 			}
-			if w.Header().Get("X-HERMITE-HAR-Matched") != strconv.Itoa(len(want)) {
-				t.Fatalf("matched header=%q want %d", w.Header().Get("X-HERMITE-HAR-Matched"), len(want))
+			if w.Header().Get("X-SCHNORR-HAR-Matched") != strconv.Itoa(len(want)) {
+				t.Fatalf("matched header=%q want %d", w.Header().Get("X-SCHNORR-HAR-Matched"), len(want))
 			}
 		})
 	}
@@ -212,7 +212,7 @@ func TestTrafficHAREndpointsRoundTripFilterAndErrors(t *testing.T) {
 	if ct := wExp.Header().Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
 		t.Fatalf("export Content-Type = %q, want application/json", ct)
 	}
-	if wExp.Header().Get("X-HERMITE-HAR-Truncated") != "false" || wExp.Header().Get("X-HERMITE-HAR-Exported") != "1" || wExp.Header().Get("X-HERMITE-HAR-Matched") != "1" {
+	if wExp.Header().Get("X-SCHNORR-HAR-Truncated") != "false" || wExp.Header().Get("X-SCHNORR-HAR-Exported") != "1" || wExp.Header().Get("X-SCHNORR-HAR-Matched") != "1" {
 		t.Fatalf("unexpected export headers: %+v", wExp.Header())
 	}
 	var exported traffic.HAR
@@ -353,7 +353,7 @@ func TestTrafficHARExportNearCapReimportsThroughHTTPHandler(t *testing.T) {
 	if wExp.Code != http.StatusOK {
 		t.Fatalf("export status=%d", wExp.Code)
 	}
-	if wExp.Header().Get("X-HERMITE-HAR-Truncated") != "false" {
+	if wExp.Header().Get("X-SCHNORR-HAR-Truncated") != "false" {
 		t.Fatalf("expected non-truncated export, headers=%+v", wExp.Header())
 	}
 	if wExp.Body.Len() >= decodeMaxBytes {

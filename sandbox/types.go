@@ -12,20 +12,20 @@ const (
 	ModeRequired = "required"
 	ModeOff      = "off"
 
-	EnvSandboxMode   = "HERMITE_SANDBOX"
-	EnvRunnerURL     = "HERMITE_RUNNER_URL"
-	EnvRunnerToken   = "HERMITE_RUNNER_TOKEN"
-	EnvWorkerImage   = "HERMITE_WORKER_IMAGE"
-	EnvProxyImage    = "HERMITE_EGRESS_PROXY_IMAGE"
-	EnvWorkspaceRoot = "HERMITE_WORKSPACE_ROOT"
-	EnvAuditRoot     = "HERMITE_AUDIT_ROOT"
-	EnvKeysRoot      = "HERMITE_KEYS_ROOT"
-	EnvTaskNetPrefix = "HERMITE_TASK_NET_PREFIX"
-	EnvEgressNet     = "HERMITE_EGRESS_NET"
-	EnvRunnerBackend = "HERMITE_RUNNER_BACKEND"
+	EnvSandboxMode   = "SCHNORR_SANDBOX"
+	EnvRunnerURL     = "SCHNORR_RUNNER_URL"
+	EnvRunnerToken   = "SCHNORR_RUNNER_TOKEN"
+	EnvWorkerImage   = "SCHNORR_WORKER_IMAGE"
+	EnvProxyImage    = "SCHNORR_EGRESS_PROXY_IMAGE"
+	EnvWorkspaceRoot = "SCHNORR_WORKSPACE_ROOT"
+	EnvAuditRoot     = "SCHNORR_AUDIT_ROOT"
+	EnvKeysRoot      = "SCHNORR_KEYS_ROOT"
+	EnvTaskNetPrefix = "SCHNORR_TASK_NET_PREFIX"
+	EnvEgressNet     = "SCHNORR_EGRESS_NET"
+	EnvRunnerBackend = "SCHNORR_RUNNER_BACKEND"
 
 	// Docker worker memory limits, in MiB.
-	EnvWorkerMemoryMiB     = "HERMITE_WORKER_MEMORY_MIB"
+	EnvWorkerMemoryMiB     = "SCHNORR_WORKER_MEMORY_MIB"
 	DefaultWorkerMemoryMiB = 2048
 	MinWorkerMemoryMiB     = 512
 	MaxWorkerMemoryMiB     = 32768
@@ -33,14 +33,14 @@ const (
 	BackendDocker     = "docker"
 	BackendKubernetes = "kubernetes"
 
-	DefaultRunnerURL     = "http://hermite-runner:8789"
+	DefaultRunnerURL     = "http://schnorr-runner:8789"
 	DefaultRunnerAddr    = ":8789"
-	DefaultWorkerImage   = "hermite-worker:local"
-	DefaultProxyImage    = "hermite-egress-proxy:local"
+	DefaultWorkerImage   = "schnorr-worker:local"
+	DefaultProxyImage    = "schnorr-egress-proxy:local"
 	DefaultWorkspaceRoot = "/app/data/tasks"
 	DefaultAuditRoot     = "/app/data/egress-audit"
 	DefaultKeysRoot      = "/app/keys"
-	DefaultTaskNetPrefix = "hermite-task-"
+	DefaultTaskNetPrefix = "schnorr-task-"
 	DefaultEgressNet     = "egress-net"
 
 	DefaultProxyPort = 3128
@@ -53,21 +53,21 @@ const (
 	// panel and the chained task proxies: the panel is not on the egress
 	// network, where every task proxy and any container an operator attaches
 	// could reach its ports.
-	EnvCaptureUpstream = "HERMITE_CAPTURE_UPSTREAM"
-	EnvCaptureNet      = "HERMITE_CAPTURE_NET"
+	EnvCaptureUpstream = "SCHNORR_CAPTURE_UPSTREAM"
+	EnvCaptureNet      = "SCHNORR_CAPTURE_NET"
 	DefaultCaptureNet  = "capture-net"
 	// EnvCaptureToken carries the recording proxy's capture token to a
 	// chained egress proxy (ExecCapture.Token).
-	EnvCaptureToken = "HERMITE_CAPTURE_TOKEN"
+	EnvCaptureToken = "SCHNORR_CAPTURE_TOKEN"
 	// DefaultCaptureDirectPort is the egress proxy's direct leg: the recording
 	// proxy sends a chained connection back here, and it is checked, pinned
 	// and dialled like any other connection of the proxy.
 	DefaultCaptureDirectPort = 3129
 	// CaptureMarkerUser is the Proxy-Authorization user the egress proxy sends
 	// to the recording proxy; the password is "<direct leg port>:<token>".
-	CaptureMarkerUser = "hermite-capture"
+	CaptureMarkerUser = "schnorr-capture"
 	// WorkerCaptureDir holds the recording proxy CA in the worker (read-only).
-	WorkerCaptureDir = "/etc/hermite-capture"
+	WorkerCaptureDir = "/etc/schnorr-capture"
 	// MaxCaptureCAPEMBytes bounds ExecCapture.CACertPEM.
 	MaxCaptureCAPEMBytes = 16 << 10
 	// MaxCaptureTokenBytes bounds ExecCapture.Token.
@@ -84,24 +84,24 @@ const (
 	// MaxDenyKindBytes bounds a rule kind. A kind is one of the fixed names the
 	// policy understands, so anything long is malformed input.
 	MaxDenyKindBytes = 32
-	// MaxDenyEnvBytes bounds the whole HERMITE_DENY_RULES environment entry,
+	// MaxDenyEnvBytes bounds the whole SCHNORR_DENY_RULES environment entry,
 	// including the variable name. Linux rejects an entry above MAX_ARG_STRLEN
 	// (128 KiB) with E2BIG, which would keep the proxy from starting.
 	MaxDenyEnvBytes = 120 << 10
 
-	LabelTask      = "hermite.task"
-	LabelComponent = "hermite.component"
-	LabelManagedBy = "hermite.managed_by"
+	LabelTask      = "schnorr.task"
+	LabelComponent = "schnorr.component"
+	LabelManagedBy = "schnorr.managed_by"
 
 	ComponentWorker = "worker"
 	ComponentProxy  = "egress-proxy"
-	ManagedByRunner = "hermite-runner"
+	ManagedByRunner = "schnorr-runner"
 
 	WorkerUID = 10001
 	WorkerGID = 10001
 
 	// WorkerPycachePrefix is prebuilt by Dockerfile.worker on the read-only rootfs.
-	WorkerPycachePrefix = "/usr/local/lib/hermite-pycache"
+	WorkerPycachePrefix = "/usr/local/lib/schnorr-pycache"
 
 	// WorkerExtraBindRoot is the dedicated, root-owned, read-only container
 	// prefix under which operator-configured extra bind mounts may land. Keeping
@@ -113,7 +113,7 @@ const (
 
 // ProxyName is the Docker container name of a task's egress proxy. The worker
 // reaches it by that name through HTTP_PROXY and ALL_PROXY.
-func ProxyName(taskID string) string { return "hermite-egress-" + taskID }
+func ProxyName(taskID string) string { return "schnorr-egress-" + taskID }
 
 // Typed client / runner errors.
 var (
@@ -205,7 +205,7 @@ type PanelConfig struct {
 	RunnerToken string
 }
 
-// ModeFromEnv reads HERMITE_SANDBOX. Unset/empty defaults to "required".
+// ModeFromEnv reads SCHNORR_SANDBOX. Unset/empty defaults to "required".
 func ModeFromEnv() (string, error) {
 	raw := strings.ToLower(strings.TrimSpace(os.Getenv(EnvSandboxMode)))
 	switch raw {
@@ -218,7 +218,7 @@ func ModeFromEnv() (string, error) {
 	}
 }
 
-// PanelConfigFromEnv parses panel sandbox env vars (HERMITE_SANDBOX, HERMITE_RUNNER_URL, HERMITE_RUNNER_TOKEN).
+// PanelConfigFromEnv parses panel sandbox env vars (SCHNORR_SANDBOX, SCHNORR_RUNNER_URL, SCHNORR_RUNNER_TOKEN).
 func PanelConfigFromEnv() (PanelConfig, error) {
 	mode, err := ModeFromEnv()
 	if err != nil {

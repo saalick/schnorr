@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/llmrec"
+	"github.com/schnorr-sec/schnorr/llmrec"
 )
 
 // The transport is the only layer that still sees the wire bodies: norma builds

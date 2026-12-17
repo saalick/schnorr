@@ -9,8 +9,8 @@ import (
 	"strconv"
 	"testing"
 
-	pgdb "github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/sandbox"
+	pgdb "github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 type archiveSandboxClient struct {
@@ -26,8 +26,8 @@ func (c *archiveSandboxClient) Delete(ctx context.Context, id string) (sandbox.D
 func newArchiveSandboxFixture(t *testing.T) (*Server, *Task, int64, string) {
 	t.Helper()
 	skipWithoutDSN(t)
-	t.Setenv("HERMITE_CONFIG", filepath.Join(t.TempDir(), "absent.json"))
-	t.Setenv("HERMITE_JWT_KEY_DIR", t.TempDir())
+	t.Setenv("SCHNORR_CONFIG", filepath.Join(t.TempDir(), "absent.json"))
+	t.Setenv("SCHNORR_JWT_KEY_DIR", t.TempDir())
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {
 		t.Fatal(err)

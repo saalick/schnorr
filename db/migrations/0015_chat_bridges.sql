@@ -1,4 +1,4 @@
--- Inbound chat bridges (issue #5): an operator drives HERMITE from a chat app.
+-- Inbound chat bridges (issue #5): an operator drives SCHNORR from a chat app.
 -- One row per transport kind ('telegram' first). Global configuration: not
 -- part of a task archive.
 --

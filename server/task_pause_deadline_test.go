@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
+	"github.com/schnorr-sec/schnorr/agent"
 )
 
 func TestTaskPauseReportsLocalCleanupFailure(t *testing.T) {

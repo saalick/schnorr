@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 func TestArtifactSpecUsesContainerWorkdirInSandbox(t *testing.T) {

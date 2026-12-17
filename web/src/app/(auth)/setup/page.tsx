@@ -64,16 +64,16 @@ export default function SetupPage() {
     <div className="flex min-h-dvh flex-col bg-background">
       <header className="mx-auto w-full max-w-5xl px-6 pt-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-wordmark.svg" alt="HERMITE" className="h-7 w-auto dark:hidden" />
+        <img src="/logo-wordmark.svg" alt="SCHNORR" className="h-7 w-auto dark:hidden" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/hermite-wordmark-white.png" alt="HERMITE" className="hidden h-7 w-auto dark:block" />
+        <img src="/schnorr-wordmark-white.png" alt="SCHNORR" className="hidden h-7 w-auto dark:block" />
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 py-16">
         <div className="w-full max-w-md space-y-12">
           <div className="space-y-5">
             <p className="text-muted-foreground text-xs uppercase tracking-[0.2em]">Setup</p>
-            <h1 className="hermite-display text-6xl">
+            <h1 className="schnorr-display text-6xl">
               {unavailable ? t("Backend unavailable.") : t("One last step.")}
             </h1>
             <p className="max-w-sm text-base text-muted-foreground leading-relaxed">
@@ -161,7 +161,7 @@ export default function SetupPage() {
       </main>
 
       <footer className="mx-auto w-full max-w-5xl px-6 pb-8 text-muted-foreground text-xs">
-        <p>© {new Date().getFullYear()} Hermite. An autonomous pentesting console.</p>
+        <p>© {new Date().getFullYear()} Schnorr. An autonomous pentesting console.</p>
       </footer>
     </div>
   );

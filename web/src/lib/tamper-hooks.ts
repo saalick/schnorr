@@ -9,7 +9,7 @@ import type { TamperDryRunIO, TamperHookHeaderMatcher, TamperHookMatchers, Tampe
 export const DEFAULT_REQUEST_HOOK_SOURCE = `package hook
 
 func OnRequest(req *Request) error {
-\treq.SetHeader("X-Hermite-Hook", "1")
+\treq.SetHeader("X-Schnorr-Hook", "1")
 \treturn nil
 }
 `;
@@ -17,7 +17,7 @@ func OnRequest(req *Request) error {
 export const DEFAULT_RESPONSE_HOOK_SOURCE = `package hook
 
 func OnResponse(req *Request, resp *Response) error {
-\tresp.SetHeader("X-Hermite-Hook", "1")
+\tresp.SetHeader("X-Schnorr-Hook", "1")
 \treturn nil
 }
 `;

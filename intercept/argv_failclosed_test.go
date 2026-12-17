@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // Every form below runs nmap, or may run it: a deny or ask argv rule on nmap

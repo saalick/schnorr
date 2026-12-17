@@ -3,8 +3,8 @@ package db_test
 import (
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/intercept"
 )
 
 // The judge writer (package intercept) and the decision_source readers (package

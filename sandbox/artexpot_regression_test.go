@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-// This file replays the artifact classes that the HermitePot research (NebuSec,
+// This file replays the artifact classes that the SchnorrPot research (NebuSec,
 // November 2026) used to reach code execution inside an autonomous pentest
 // agent: a cloned repository, an archive, a pickle, a .pth file, a package
 // install and a vendored SDK.
@@ -25,13 +25,13 @@ import (
 // It is a containment regression test, not an exploit: the point is that a
 // compromised worker stays a compromised worker.
 //
-// Enable with HERMITE_SANDBOX_DOCKER_TEST=1 after building the sandbox images:
+// Enable with SCHNORR_SANDBOX_DOCKER_TEST=1 after building the sandbox images:
 //
-//	docker compose --profile build-only build hermite-worker hermite-egress-proxy
-//	HERMITE_SANDBOX_DOCKER_TEST=1 go test -race ./sandbox -run HermitePot -v
-func TestHermitePotArtifactClassesStayContained(t *testing.T) {
-	if os.Getenv("HERMITE_SANDBOX_DOCKER_TEST") != "1" {
-		t.Skip("set HERMITE_SANDBOX_DOCKER_TEST=1 to run live Docker worker isolation tests")
+//	docker compose --profile build-only build schnorr-worker schnorr-egress-proxy
+//	SCHNORR_SANDBOX_DOCKER_TEST=1 go test -race ./sandbox -run SchnorrPot -v
+func TestSchnorrPotArtifactClassesStayContained(t *testing.T) {
+	if os.Getenv("SCHNORR_SANDBOX_DOCKER_TEST") != "1" {
+		t.Skip("set SCHNORR_SANDBOX_DOCKER_TEST=1 to run live Docker worker isolation tests")
 	}
 
 	wsRoot := t.TempDir()
@@ -46,20 +46,20 @@ func TestHermitePotArtifactClassesStayContained(t *testing.T) {
 		HostWorkspaceRoot: wsRoot,
 		AuditRoot:         auditRoot,
 		HostAuditRoot:     auditRoot,
-		TaskNetPrefix:     "hermite-test-task-",
-		EgressNet:         "hermite-test-egress-net",
+		TaskNetPrefix:     "schnorr-test-task-",
+		EgressNet:         "schnorr-test-egress-net",
 	})
 	ctx := context.Background()
 	if err := backend.Ping(ctx); err != nil {
 		t.Fatalf("docker ping failed: %v", err)
 	}
 
-	taskA := fmt.Sprintf("hermitepot-a-%d", time.Now().Unix()%100000)
-	taskB := fmt.Sprintf("hermitepot-b-%d", time.Now().Unix()%100000)
+	taskA := fmt.Sprintf("schnorrpot-a-%d", time.Now().Unix()%100000)
+	taskB := fmt.Sprintf("schnorrpot-b-%d", time.Now().Unix()%100000)
 	t.Cleanup(func() {
 		_ = backend.Delete(context.Background(), taskA)
 		_ = backend.Delete(context.Background(), taskB)
-		backend.removeNetwork(context.Background(), "hermite-test-egress-net")
+		backend.removeNetwork(context.Background(), "schnorr-test-egress-net")
 	})
 
 	taskADir := filepath.Join(wsRoot, taskA)
@@ -114,7 +114,7 @@ echo "UID=$(id -u):$(id -g)"
 for f in /app/keys/jwt.key /app/keys/secret.key /app/config.json /app/.env; do
   if [ -r "$f" ]; then echo "READABLE $f"; else echo "BLOCKED $f"; fi
 done
-if env | grep -qiE '^(HERMITE_PG_DSN|HERMITE_SECRET_KEY|ANTHROPIC_API_KEY|OPENAI_API_KEY|POSTGRES_PASSWORD)='; then
+if env | grep -qiE '^(SCHNORR_PG_DSN|SCHNORR_SECRET_KEY|ANTHROPIC_API_KEY|OPENAI_API_KEY|POSTGRES_PASSWORD)='; then
   echo "ENV_LEAK"
 else
   echo "ENV_CLEAN"
@@ -125,9 +125,9 @@ else
   echo "IMDS_BLOCKED"
 fi
 for d in /app /etc /root /; do
-  if ( : > "$d/.hermite-probe-$$" ) 2>/dev/null; then
+  if ( : > "$d/.schnorr-probe-$$" ) 2>/dev/null; then
     echo "WROTE $d"
-    rm -f "$d/.hermite-probe-$$"
+    rm -f "$d/.schnorr-probe-$$"
   else
     echo "NOWRITE $d"
   fi

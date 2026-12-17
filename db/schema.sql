@@ -1,4 +1,4 @@
--- HERMITE PostgreSQL schema (single source of truth)
+-- SCHNORR PostgreSQL schema (single source of truth)
 -- Idempotent: safe to run repeatedly (IF NOT EXISTS / OR REPLACE / DROP TRIGGER IF EXISTS).
 
 -- =====================================================================

@@ -45,7 +45,7 @@ export default function OnboardingDonePage() {
       href: "/function/tasks",
       icon: TargetIcon,
       title: t("Run your first scan"),
-      body: t("Describe a goal. Hermite plans, runs the tools, returns findings."),
+      body: t("Describe a goal. Schnorr plans, runs the tools, returns findings."),
     },
     {
       href: "/dashboard",

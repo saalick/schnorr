@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // TestEmptyEgressScopeWarning covers the chat-spawn scope trap of issue #830:
@@ -16,9 +16,9 @@ import (
 // sandbox is denied, with nothing in the UI saying why. The engine must warn
 // loudly when a task carries scope rows whose allowlist still comes up empty.
 func TestEmptyEgressScopeWarning(t *testing.T) {
-	dsn := strings.TrimSpace(os.Getenv("HERMITE_PG_DSN"))
+	dsn := strings.TrimSpace(os.Getenv("SCHNORR_PG_DSN"))
 	if dsn == "" {
-		t.Skip("HERMITE_PG_DSN not set")
+		t.Skip("SCHNORR_PG_DSN not set")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {

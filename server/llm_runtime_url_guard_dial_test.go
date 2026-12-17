@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
+	"github.com/schnorr-sec/schnorr/agent"
 )
 
 // The run-time client checks the address each connection dials, not only the

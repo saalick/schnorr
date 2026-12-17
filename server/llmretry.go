@@ -3,8 +3,8 @@ package server
 import (
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // Server-side resolution of the retry policy; see docs/llm-retry-design.md. Of the five layers:

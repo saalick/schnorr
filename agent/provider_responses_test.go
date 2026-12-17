@@ -114,15 +114,15 @@ func TestOpenAIResponsesDefaultModel(t *testing.T) {
 		t.Fatalf("ConfigFrom explicit model=%q, want gpt-5 kept", c.Model)
 	}
 
-	t.Setenv("HERMITE_LLM_PROVIDER", "openai-responses")
+	t.Setenv("SCHNORR_LLM_PROVIDER", "openai-responses")
 	t.Setenv("OPENAI_API_KEY", "sk-oai")
-	t.Setenv("HERMITE_LLM_BASE_URL", "")
-	t.Setenv("HERMITE_LLM_MODEL", "")
+	t.Setenv("SCHNORR_LLM_BASE_URL", "")
+	t.Setenv("SCHNORR_LLM_MODEL", "")
 	c, ok := FromEnv()
 	if !ok || c.Model != want {
 		t.Fatalf("FromEnv default model=%q ok=%v, want %q", c.Model, ok, want)
 	}
-	t.Setenv("HERMITE_LLM_MODEL", "gpt-5")
+	t.Setenv("SCHNORR_LLM_MODEL", "gpt-5")
 	if c, ok := FromEnv(); !ok || c.Model != "gpt-5" {
 		t.Fatalf("FromEnv explicit model=%q ok=%v, want gpt-5 kept", c.Model, ok)
 	}

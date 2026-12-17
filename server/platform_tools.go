@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
@@ -371,7 +371,7 @@ func (s *Server) toolCreateMCP() actool.CoreTool {
 				return actool.Errorf("name / transport are required"), nil
 			}
 			if sandboxBlocksStdioMCP(a.toDB()) {
-				return actool.Errorf("stdio MCP runtime profiles must be configured by an administrator while HERMITE_SANDBOX=required; use the MCP management page to register the profile name"), nil
+				return actool.Errorf("stdio MCP runtime profiles must be configured by an administrator while SCHNORR_SANDBOX=required; use the MCP management page to register the profile name"), nil
 			}
 			id, err := s.m.pg.SaveMCP(a.toDB())
 			if err != nil {
@@ -382,7 +382,7 @@ func (s *Server) toolCreateMCP() actool.CoreTool {
 }
 
 func (s *Server) toolUpdateMCP() actool.CoreTool {
-	return wrTool("update_mcp", "Replace the configuration of an existing MCP server identified by id. When HERMITE_SANDBOX=required, stdio MCP runtime profiles must be registered by an administrator via the MCP management page.",
+	return wrTool("update_mcp", "Replace the configuration of an existing MCP server identified by id. When SCHNORR_SANDBOX=required, stdio MCP runtime profiles must be registered by an administrator via the MCP management page.",
 		mcpSchema(true),
 		func(_ context.Context, in json.RawMessage) (actool.Result, error) {
 			var a mcpToolInput
@@ -391,7 +391,7 @@ func (s *Server) toolUpdateMCP() actool.CoreTool {
 				return actool.Errorf("id is required"), nil
 			}
 			if sandboxBlocksStdioMCP(a.toDB()) {
-				return actool.Errorf("stdio MCP runtime profiles must be configured by an administrator while HERMITE_SANDBOX=required; use the MCP management page to register the profile name"), nil
+				return actool.Errorf("stdio MCP runtime profiles must be configured by an administrator while SCHNORR_SANDBOX=required; use the MCP management page to register the profile name"), nil
 			}
 			if _, err := s.m.pg.SaveMCP(a.toDB()); err != nil {
 				return actool.Errorf(err.Error()), nil

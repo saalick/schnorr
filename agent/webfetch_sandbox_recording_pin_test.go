@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 // Through the recording proxy the sandbox dialer only opens the proxy, and

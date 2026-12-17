@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/hermite-sec/hermite/egress"
+	"github.com/schnorr-sec/schnorr/egress"
 	mproxy "github.com/lqqyt2423/go-mitmproxy/proxy"
 )
 

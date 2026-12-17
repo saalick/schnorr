@@ -1,4 +1,4 @@
-// Hermite sidebar navigation: the full feature surface, with beginner-friendly labels.
+// Schnorr sidebar navigation: the full feature surface, with beginner-friendly labels.
 import {
   Activity,
   Ban,
@@ -73,7 +73,7 @@ export const sidebarItems: NavGroup[] = [
     label: t("Overview"),
     items: [
       { id: "dashboard", title: t("Dashboard"), url: "/dashboard", icon: LayoutDashboard },
-      { id: "chat", title: t("Ask Hermite"), url: "/chat", icon: MessageSquare },
+      { id: "chat", title: t("Ask Schnorr"), url: "/chat", icon: MessageSquare },
     ],
   },
   {

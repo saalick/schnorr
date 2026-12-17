@@ -200,7 +200,7 @@ func TestLockDownCAKeyUsesGivenDataDir(t *testing.T) {
 	base := t.TempDir()
 	defaultKey := caKeyPath(filepath.Join(base, "data"))
 	writeMode(t, defaultKey, 0o644)
-	custom := filepath.Join(base, "custom", "hermite-data")
+	custom := filepath.Join(base, "custom", "schnorr-data")
 	customKey := caKeyPath(custom)
 	writeMode(t, customKey, 0o644)
 	if err := LockDownCAKey(custom); err != nil {

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // A failed coverage-flag read stays enabled: the log says so, the worker keeps

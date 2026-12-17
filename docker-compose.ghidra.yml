@@ -4,12 +4,12 @@
 # Without this overlay the main compose file is unchanged and the ghidra_* tools
 # report that the service is not configured.
 services:
-  hermite:
+  schnorr:
     environment:
       # Empty in .env falls back to the bundled sidecar. Point it at an external
       # sidecar to keep this one unused (the container still starts, harmlessly).
-      HERMITE_GHIDRA_URL: ${HERMITE_GHIDRA_URL:-http://ghidra:9090}
-      HERMITE_GHIDRA_API_KEY: ${HERMITE_GHIDRA_API_KEY:-}
+      SCHNORR_GHIDRA_URL: ${SCHNORR_GHIDRA_URL:-http://ghidra:9090}
+      SCHNORR_GHIDRA_API_KEY: ${SCHNORR_GHIDRA_API_KEY:-}
     networks:
       - default
       - ghidra-internal

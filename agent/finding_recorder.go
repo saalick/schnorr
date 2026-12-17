@@ -3,7 +3,7 @@ package agent
 import (
 	"context"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // FindingRecorder is injected by the host; agents never synthesize or copy

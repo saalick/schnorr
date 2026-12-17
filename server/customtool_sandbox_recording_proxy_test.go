@@ -9,12 +9,12 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 // An http tool with use_recording_proxy goes through the recording proxy on
-// loopback while capture is on. In HERMITE_SANDBOX=required mode the transport
+// loopback while capture is on. In SCHNORR_SANDBOX=required mode the transport
 // opens that proxy as a hop without loopback in the task scope; without the
 // hop, or for any other loopback address, the dial is still refused, and the
 // target and every redirect hop stay checked against the egress policy.

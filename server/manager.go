@@ -19,16 +19,16 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/config"
-	pgdb "github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/egress"
-	"github.com/hermite-sec/hermite/enrich"
-	"github.com/hermite-sec/hermite/guard"
-	"github.com/hermite-sec/hermite/intercept"
-	"github.com/hermite-sec/hermite/sandbox"
-	"github.com/hermite-sec/hermite/traffic"
-	"github.com/hermite-sec/hermite/traffic/rewrite"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/config"
+	pgdb "github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/egress"
+	"github.com/schnorr-sec/schnorr/enrich"
+	"github.com/schnorr-sec/schnorr/guard"
+	"github.com/schnorr-sec/schnorr/intercept"
+	"github.com/schnorr-sec/schnorr/sandbox"
+	"github.com/schnorr-sec/schnorr/traffic"
+	"github.com/schnorr-sec/schnorr/traffic/rewrite"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
@@ -289,7 +289,7 @@ type Manager struct {
 	rewriteMu     sync.Mutex
 	rewriteSet    atomic.Pointer[rewrite.Set]
 	rewriteErrors rewrite.ErrorLog
-	// Capture-proxy constrained Go tampering hooks (P4.2), behind HERMITE_TAMPER_HOOKS_ENABLED.
+	// Capture-proxy constrained Go tampering hooks (P4.2), behind SCHNORR_TAMPER_HOOKS_ENABLED.
 	hookMu       sync.Mutex
 	hookSet      atomic.Pointer[traffic.HookSet]
 	hookLoadErrs map[int64]string
@@ -376,7 +376,7 @@ const (
 	// agent/chat) have context compaction taken over by noa, replacing the built-in compaction. Read once per run; toggling affects only runs started afterwards.
 	settingNoaCompaction = "noa_compaction"
 	// Target noise profile (off|quiet|balanced|aggressive). When stored it wins over
-	// HERMITE_NOISE_PROFILE, which stays the fallback; applied at startup and on PUT.
+	// SCHNORR_NOISE_PROFILE, which stays the fallback; applied at startup and on PUT.
 	settingNoiseProfile = "noise_profile"
 	// settingTriageProfile names an llm_profiles row that serves the decision-model
 	// (/v1/systemone) contract: the triage client for closed-list judgements such as
@@ -472,8 +472,8 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return nil, err
 	}
-	// cmd/hermite runs this before the isolation self-test and fails the start on
-	// an error unless the operator opts out (HERMITE_ALLOW_UNISOLATED=1), as for the
+	// cmd/schnorr runs this before the isolation self-test and fails the start on
+	// an error unless the operator opts out (SCHNORR_ALLOW_UNISOLATED=1), as for the
 	// key directory. Here it covers every other way a Manager is built, and only
 	// logs: the start decision is made there.
 	if err := LockDownPrivateDataDirs(dir); err != nil {
@@ -580,7 +580,7 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 		if tr != nil {
 			m.traffic = tr
 			m.reloadRewriteRules() // in place before the proxy accepts a connection
-			m.reloadTamperHooks()  // opt-in behind HERMITE_TAMPER_HOOKS_ENABLED=1
+			m.reloadTamperHooks()  // opt-in behind SCHNORR_TAMPER_HOOKS_ENABLED=1
 			if err := m.traffic.SetUpstreamProxy(m.globalProxy); err != nil {
 				// Neither the stored value nor err (which quotes it) is logged: both
 				// can carry the proxy credentials.
@@ -1291,7 +1291,7 @@ func (m *Manager) targetGateEndpoints() []string {
 }
 
 // workerCommandGateEndpoints lists platform endpoints (such as configured ADB
-// device endpoints from HERMITE_ADB_ENDPOINTS) that only worker commands may name
+// device endpoints from SCHNORR_ADB_ENDPOINTS) that only worker commands may name
 // without target approval. They are read on every gated worker command check,
 // never stored in task_scope, and never applied to direct panel connections or
 // non-worker tools.

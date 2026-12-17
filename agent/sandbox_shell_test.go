@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/sandbox"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
@@ -133,7 +133,7 @@ func TestSandboxShellToolsFailClosedWithoutSandboxOrContext(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !res.IsError || !strings.Contains(resultText(res), "HERMITE_SANDBOX=required") {
+	if !res.IsError || !strings.Contains(resultText(res), "SCHNORR_SANDBOX=required") {
 		t.Fatalf("expected sandbox-required error, got %+v", res)
 	}
 
@@ -254,7 +254,7 @@ func TestSandboxShellFullLifecycleUsesExactTargetsAndHexSend(t *testing.T) {
 			if taskID != "task-7" {
 				t.Errorf("unexpected taskID %q", taskID)
 			}
-			if len(req.Argv) < 4 || req.Argv[0] != "tmux" || req.Argv[1] != "-S" || req.Argv[2] != "/tmp/hermite-shell-task-7.sock" {
+			if len(req.Argv) < 4 || req.Argv[0] != "tmux" || req.Argv[1] != "-S" || req.Argv[2] != "/tmp/schnorr-shell-task-7.sock" {
 				t.Errorf("unexpected tmux prefix argv: %#v", req.Argv)
 			}
 			switch {

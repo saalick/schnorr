@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/enrich"
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/enrich"
+	"github.com/schnorr-sec/schnorr/intercept"
 
 	"github.com/miekg/dns"
 )
@@ -59,7 +59,7 @@ func realEnrichEngine(t *testing.T) (*enrich.Engine, *lookupCounter) {
 	})}
 	go func() { _ = srv.ActivateAndServe() }()
 	t.Cleanup(func() { _ = srv.Shutdown() })
-	t.Setenv("HERMITE_DNS_RESOLVERS", pc.LocalAddr().String())
+	t.Setenv("SCHNORR_DNS_RESOLVERS", pc.LocalAddr().String())
 	e := enrich.New(nil, nil, 1)
 	t.Cleanup(e.Close)
 	return e, c

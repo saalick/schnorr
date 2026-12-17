@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // RecordFindingTx accepts the model's severity as free text. The export already

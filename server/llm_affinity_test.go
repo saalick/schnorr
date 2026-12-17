@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/llmpolicy"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/llmpolicy"
 )
 
 func TestAffinityInputCompatibility(t *testing.T) {
@@ -267,10 +267,10 @@ func TestProfileAffinityReadFailureStatus(t *testing.T) {
 
 func TestEnvAffinityDefaultsOff(t *testing.T) {
 	skipWithoutDSN(t)
-	t.Setenv("HERMITE_LLM_PROVIDER", "openai")
-	t.Setenv("HERMITE_LLM_MODEL", "env-affinity-test")
-	t.Setenv("HERMITE_LLM_BASE_URL", "https://tokenhub.tencentmaas.com/v1")
-	t.Setenv("HERMITE_LLM_PROXY", "")
+	t.Setenv("SCHNORR_LLM_PROVIDER", "openai")
+	t.Setenv("SCHNORR_LLM_MODEL", "env-affinity-test")
+	t.Setenv("SCHNORR_LLM_BASE_URL", "https://tokenhub.tencentmaas.com/v1")
+	t.Setenv("SCHNORR_LLM_PROXY", "")
 	t.Setenv("OPENAI_API_KEY", "test-key")
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {

@@ -6,12 +6,12 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/hermite-sec/hermite/egress"
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/egress"
+	"github.com/schnorr-sec/schnorr/intercept"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
-// pinNoiseOff runs t with the off noise profile, whatever HERMITE_NOISE_PROFILE says.
+// pinNoiseOff runs t with the off noise profile, whatever SCHNORR_NOISE_PROFILE says.
 func pinNoiseOff(t *testing.T) {
 	old := egressGovernor
 	egressGovernor = func() *egress.Governor { return egress.New(egress.Profile{Name: "off"}) }

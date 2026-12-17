@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/intercept"
 )
 
-// PG test: needs a PostgreSQL database (HERMITE_PG_DSN); skipped without one.
+// PG test: needs a PostgreSQL database (SCHNORR_PG_DSN); skipped without one.
 // POST /api/intercept/pending/{id}/always-allow derives the rule from the
 // stored row, never from the body, and leaves the request pending.
 func TestInterceptAlwaysAllowPG(t *testing.T) {

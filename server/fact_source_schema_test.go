@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
+	"github.com/schnorr-sec/schnorr/agent"
 )
 
 // PG: on an existing database whose stored record_fact row predates the source

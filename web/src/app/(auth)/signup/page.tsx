@@ -65,7 +65,7 @@ export default function SignupPage() {
     <OnboardingShell
       step={1}
       title={t("Create your account")}
-      lede={t("A minute now, and Hermite starts scanning the domains you own.")}
+      lede={t("A minute now, and Schnorr starts scanning the domains you own.")}
     >
       <form onSubmit={handleSubmit} className="space-y-2.5">
         <div className="space-y-1.5">

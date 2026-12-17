@@ -4,8 +4,8 @@ import (
 	"net"
 	"testing"
 
-	"github.com/hermite-sec/hermite/internal/testnet"
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/internal/testnet"
+	"github.com/schnorr-sec/schnorr/traffic"
 )
 
 // registerRealRecordingProxy starts a recording proxy and registers it as the

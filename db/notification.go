@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/notify"
+	"github.com/schnorr-sec/schnorr/notify"
 )
 
 // This file is the channel configuration and event layer for IM delivery. Claiming

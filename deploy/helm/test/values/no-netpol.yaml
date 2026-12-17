@@ -1,10 +1,10 @@
 # kind-like ranges, a per-image tag, existing claims, two DNS pod labels and
 # networkPolicy.enabled=false (the runner and task policies stay).
 images:
-  hermite: {repository: ghcr.io/baarai/hermite, tag: "0.8.0"}
-  runner: {repository: ghcr.io/baarai/hermite-runner, tag: "0.8.0"}
-  worker: {repository: ghcr.io/baarai/hermite-worker, tag: "0.8.0"}
-  egressProxy: {repository: ghcr.io/baarai/hermite-egress-proxy, tag: "0.8.0"}
+  schnorr: {repository: ghcr.io/baarai/schnorr, tag: "0.8.0"}
+  runner: {repository: ghcr.io/baarai/schnorr-runner, tag: "0.8.0"}
+  worker: {repository: ghcr.io/baarai/schnorr-worker, tag: "0.8.0"}
+  egressProxy: {repository: ghcr.io/baarai/schnorr-egress-proxy, tag: "0.8.0"}
   pullPolicy: Never
 existingSecret: my-secret
 persistence:

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/llmpolicy"
+	"github.com/schnorr-sec/schnorr/llmpolicy"
 )
 
 // ---------- LLM profiles ----------

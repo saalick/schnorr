@@ -9,9 +9,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 func setTestSandboxRequired(t *testing.T) {
@@ -60,7 +60,7 @@ func TestFingerprintTargetSandboxBlocksUnscopedLoopbackWithGateOff(t *testing.T)
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if hits.Load() != 0 {
-		t.Fatalf("internal loopback target was reached %d times despite HERMITE_SANDBOX=required", hits.Load())
+		t.Fatalf("internal loopback target was reached %d times despite SCHNORR_SANDBOX=required", hits.Load())
 	}
 }
 

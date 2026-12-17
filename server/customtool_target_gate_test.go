@@ -19,9 +19,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/intercept"
 	"github.com/Autumn-27/norma/llm"
 	actool "github.com/Autumn-27/norma/tool"
 )
@@ -522,7 +522,7 @@ func TestDenyRuleWinsBeforeRenderedTarget(t *testing.T) {
 	if err := ic.SetEnabledTools(append(slices.Clone(prior), "probe_http")); err != nil {
 		t.Fatal(err)
 	}
-	const sentinel = "HERMITE_RENDERED_DENY_PROBE"
+	const sentinel = "SCHNORR_RENDERED_DENY_PROBE"
 	rule, err := pg.CreateInterceptRule("rendered deny probe", "tool_input", "string", sentinel, "deny", "", 1000000, true, false, 0, "deny")
 	if err != nil {
 		t.Fatal(err)

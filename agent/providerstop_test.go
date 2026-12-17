@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/llmrec"
+	"github.com/schnorr-sec/schnorr/llmrec"
 	"github.com/Autumn-27/norma/harness"
 	"github.com/Autumn-27/norma/llm"
 )

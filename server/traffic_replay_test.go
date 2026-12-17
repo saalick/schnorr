@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/internal/testnet"
-	"github.com/hermite-sec/hermite/traffic"
-	"github.com/hermite-sec/hermite/traffic/rewrite"
+	"github.com/schnorr-sec/schnorr/internal/testnet"
+	"github.com/schnorr-sec/schnorr/traffic"
+	"github.com/schnorr-sec/schnorr/traffic/rewrite"
 )
 
 // replayServer wires a Server like ingestServer. With traffic off,

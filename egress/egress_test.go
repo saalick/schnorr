@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/intercept"
 )
 
 // open is a profile that does not limit, for the tests of one lever.
@@ -336,12 +336,12 @@ func TestUserAgentAndEnv(t *testing.T) {
 	if p := ProfileFromEnv(); p.RPS != 0 || p.Name != "off" {
 		t.Fatalf("default profile: %+v, want off", p)
 	}
-	t.Setenv("HERMITE_NOISE_PROFILE", "Balanced")
-	t.Setenv("HERMITE_TARGET_USER_AGENT", "x/1")
+	t.Setenv("SCHNORR_NOISE_PROFILE", "Balanced")
+	t.Setenv("SCHNORR_TARGET_USER_AGENT", "x/1")
 	if p := ProfileFromEnv(); p.Name != "balanced" || p.RPS != 5 || p.UserAgent != "x/1" {
 		t.Fatalf("balanced from env: %+v", p)
 	}
-	t.Setenv("HERMITE_NOISE_PROFILE", "loud")
+	t.Setenv("SCHNORR_NOISE_PROFILE", "loud")
 	if p := ProfileFromEnv(); p.RPS != 0 {
 		t.Fatalf("unknown profile: %+v, want off", p)
 	}

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/notify"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/notify"
 )
 
 // This file is the HTTP API for the notification delivery feature. All routes are
@@ -475,8 +475,8 @@ func notifyTestMessage(baseURL string) notify.Message {
 			Name:      "Test message · channel configuration OK",
 			VulnClass: "Connectivity test",
 			Severity:  "low",
-			Summary:   "This is a test message for an HERMITE notification channel; receiving it means the channel is configured correctly.",
-			Assets:    []string{"hermite.example.com"},
+			Summary:   "This is a test message for an SCHNORR notification channel; receiving it means the channel is configured correctly.",
+			Assets:    []string{"schnorr.example.com"},
 			DetailURL: baseURL,
 		}},
 		HomeURL: baseURL,

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/hermite-sec/hermite/notify"
+	"github.com/schnorr-sec/schnorr/notify"
 )
 
 // The masking convention is the one the notification channels use, so the UI

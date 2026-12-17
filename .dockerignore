@@ -3,13 +3,13 @@
 web/.next
 web/out
 server/webui/dist
-/hermite
+/schnorr
 /data
 keys
 backups
 # Backup archives also appear under custom --output-dir directories.
-**/hermite-db-*.sql.gz
-**/hermite-data-*.tar.gz
+**/schnorr-db-*.sql.gz
+**/schnorr-data-*.tar.gz
 .env
 config.json
 jwt.key

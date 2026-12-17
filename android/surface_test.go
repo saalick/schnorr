@@ -56,7 +56,7 @@ func TestParseAPKPlainXMLManifest(t *testing.T) {
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.CAMERA"/>
   <application android:label="Example" android:debuggable="true"
-      android:allowBackup="false" android:usesClehermitetTraffic="true">
+      android:allowBackup="false" android:usesCleschnorrtTraffic="true">
     <activity android:name=".MainActivity" android:exported="true">
       <intent-filter>
         <action android:name="android.intent.action.VIEW"/>
@@ -76,8 +76,8 @@ func TestParseAPKPlainXMLManifest(t *testing.T) {
 </manifest>`)
 	nsc := []byte(`<?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-  <base-config clehermitetTrafficPermitted="false"/>
-  <domain-config clehermitetTrafficPermitted="true">
+  <base-config cleschnorrtTrafficPermitted="false"/>
+  <domain-config cleschnorrtTrafficPermitted="true">
     <domain includeSubdomains="true">api.example.com</domain>
     <domain includeSubdomains="false">legacy.example.org</domain>
   </domain-config>
@@ -119,8 +119,8 @@ func TestParseAPKPlainXMLManifest(t *testing.T) {
 	if s.App.AllowBackup == nil || *s.App.AllowBackup {
 		t.Fatalf("allowBackup not false: %+v", s.App.AllowBackup)
 	}
-	if s.App.UsesClehermitet == nil || !*s.App.UsesClehermitet {
-		t.Fatalf("usesClehermitetTraffic not true: %+v", s.App.UsesClehermitet)
+	if s.App.UsesCleschnorrt == nil || !*s.App.UsesCleschnorrt {
+		t.Fatalf("usesCleschnorrtTraffic not true: %+v", s.App.UsesCleschnorrt)
 	}
 	if len(s.Permissions) != 2 || s.Permissions[0] != "android.permission.CAMERA" ||
 		s.Permissions[1] != "android.permission.INTERNET" {
@@ -178,12 +178,12 @@ func TestParseAPKPlainXMLManifest(t *testing.T) {
 		t.Fatalf("network security = %+v", s.NetworkSecurity)
 	}
 	cfg := s.NetworkSecurity[0]
-	if cfg.BaseClehermitet == nil || *cfg.BaseClehermitet {
-		t.Fatalf("nsc base clehermitet = %+v", cfg.BaseClehermitet)
+	if cfg.BaseCleschnorrt == nil || *cfg.BaseCleschnorrt {
+		t.Fatalf("nsc base cleschnorrt = %+v", cfg.BaseCleschnorrt)
 	}
 	if len(cfg.Domains) != 3 || cfg.Domains[0].Domain != "api.example.com" ||
-		cfg.Domains[0].Clehermitet == nil || !*cfg.Domains[0].Clehermitet ||
-		cfg.Domains[2].Clehermitet != nil {
+		cfg.Domains[0].Cleschnorrt == nil || !*cfg.Domains[0].Cleschnorrt ||
+		cfg.Domains[2].Cleschnorrt != nil {
 		t.Fatalf("nsc domains = %+v", cfg.Domains)
 	}
 	if len(cfg.Pins) != 1 || cfg.Pins[0] != "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" {
@@ -332,7 +332,7 @@ var testAttrResIDs = map[string]uint32{
 	"host": 0x01010028, "port": 0x01010029, "path": 0x0101002a,
 	"pathPrefix": 0x0101002b, "pathPattern": 0x0101002c, "minSdkVersion": 0x0101020c,
 	"versionCode": 0x0101021b, "versionName": 0x0101021c, "targetSdkVersion": 0x01010270,
-	"testOnly": 0x01010272, "allowBackup": 0x01010280, "usesClehermitetTraffic": 0x010104ec,
+	"testOnly": 0x01010272, "allowBackup": 0x01010280, "usesCleschnorrtTraffic": 0x010104ec,
 	"networkSecurityConfig": 0x01010527,
 }
 

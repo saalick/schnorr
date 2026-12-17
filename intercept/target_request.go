@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // Block codes a target request can end with. They are carried in the

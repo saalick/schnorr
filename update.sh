@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# HERMITE update script: (1) Docker update (rebuild the image from this checkout)  (2) local build update (rebuild the binary)
+# SCHNORR update script: (1) Docker update (rebuild the image from this checkout)  (2) local build update (rebuild the binary)
 # Counterpart of install.sh: install handles the first-time setup, update upgrades to a new version.
-# No manual DB migration needed — hermite idempotently re-runs schema.sql on every start (with ADD COLUMN/CREATE
+# No manual DB migration needed — schnorr idempotently re-runs schema.sql on every start (with ADD COLUMN/CREATE
 # INDEX IF NOT EXISTS), so "restart equals migrate". Data (pgdata volume, ./data, ./skills) is not affected.
 set -euo pipefail
 cd "$(cd "$(dirname "$0")" && pwd)"
@@ -31,18 +31,18 @@ set_env(){
 }
 
 # stamp_version records the commit the image is about to be built from. Without
-# it docker-compose.yml passes HERMITE_VERSION=dev and every local install reports
+# it docker-compose.yml passes SCHNORR_VERSION=dev and every local install reports
 # the same meaningless version in the UI and the startup banner.
 stamp_version(){
   if ! command -v git >/dev/null 2>&1 || ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    warn "not a git working copy: leaving HERMITE_VERSION in .env unchanged"
+    warn "not a git working copy: leaving SCHNORR_VERSION in .env unchanged"
     return 0
   fi
   BUILD_VERSION="$(git describe --tags --always --dirty 2>/dev/null || git rev-parse --short HEAD)"
   BUILD_REVISION="$(git rev-parse HEAD 2>/dev/null || true)"
   if [ -f .env ]; then
-    set_env HERMITE_VERSION "$BUILD_VERSION"
-    [ -n "$BUILD_REVISION" ] && set_env HERMITE_REVISION "$BUILD_REVISION"
+    set_env SCHNORR_VERSION "$BUILD_VERSION"
+    [ -n "$BUILD_REVISION" ] && set_env SCHNORR_REVISION "$BUILD_REVISION"
   fi
   ok "Build identity: ${BUILD_VERSION}${BUILD_REVISION:+ (${BUILD_REVISION:0:12})}"
 }
@@ -58,14 +58,14 @@ normalize_env(){
   ok ".env converted from CRLF to LF"
 }
 
-# ensure_runner_token fills HERMITE_RUNNER_TOKEN in .env once. The panel and the
+# ensure_runner_token fills SCHNORR_RUNNER_TOKEN in .env once. The panel and the
 # runner authenticate the internal execution API with it; an empty value makes
 # the panel fail closed, so an existing .env gets one before the upgrade.
 ensure_runner_token(){
   [ -f .env ] || return 0
-  grep -q '^HERMITE_RUNNER_TOKEN=[^[:space:]]' .env && return 0
-  set_env HERMITE_RUNNER_TOKEN "$(rand)"
-  ok "HERMITE_RUNNER_TOKEN generated"
+  grep -q '^SCHNORR_RUNNER_TOKEN=[^[:space:]]' .env && return 0
+  set_env SCHNORR_RUNNER_TOKEN "$(rand)"
+  ok "SCHNORR_RUNNER_TOKEN generated"
 }
 
 # ── Optional: sync the repo to the latest code (compose/scripts/local build sources all update through it) ───────
@@ -180,7 +180,7 @@ persist_docker_sock(){
   if [ "$DOCKER_SOCK_RESOLVED" = "$DOCKER_DEFAULT_SOCK" ]; then
     return 0
   fi
-  set_env HERMITE_DOCKER_SOCK "$DOCKER_SOCK_RESOLVED"
+  set_env SCHNORR_DOCKER_SOCK "$DOCKER_SOCK_RESOLVED"
   ok "Docker API socket: $DOCKER_SOCK_RESOLVED"
 }
 
@@ -227,17 +227,17 @@ update_docker(){
   normalize_env
   ensure_runner_token
   persist_docker_sock
-  # Touch only hermite and hermite-runner: postgres is pinned to 16-alpine and does not
+  # Touch only schnorr and schnorr-runner: postgres is pinned to 16-alpine and does not
   # need upgrading along (pulling it wastes bandwidth, and a major version bump
   # risks compatibility). The worker and proxy images are built locally because the
   # runner creates one container of each per task.
   info "Building the panel and the sandbox images from this checkout…"
-  "${COMPOSE_CMD[@]}" build hermite hermite-runner
-  "${COMPOSE_CMD[@]}" --profile build-only build hermite-worker hermite-egress-proxy
-  info "Recreating hermite and hermite-runner (schema migrates automatically on restart)…"
-  "${COMPOSE_CMD[@]}" up -d hermite hermite-runner
+  "${COMPOSE_CMD[@]}" build schnorr schnorr-runner
+  "${COMPOSE_CMD[@]}" --profile build-only build schnorr-worker schnorr-egress-proxy
+  info "Recreating schnorr and schnorr-runner (schema migrates automatically on restart)…"
+  "${COMPOSE_CMD[@]}" up -d schnorr schnorr-runner
   ok "Update complete → http://localhost:8787"
-  info "View logs: ${COMPOSE_CMD[*]} logs -f hermite"
+  info "View logs: ${COMPOSE_CMD[*]} logs -f schnorr"
   info "Clean up old images (optional): docker image prune -f"
 }
 
@@ -254,17 +254,17 @@ update_local(){
     ( cd web && npm ci --ignore-scripts && npm run build:static )
     rm -rf server/webui/dist && mkdir -p server/webui && cp -r web/out server/webui/dist
     info "Recompiling the embedded single binary (version ${BUILD_VERSION})…"
-    CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags "${LDFLAGS}" -o hermite ./cmd/hermite
+    CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags "${LDFLAGS}" -o schnorr ./cmd/schnorr
   else
     warn "npm not detected: building a backend **without the embedded frontend** (run the frontend separately with npm run dev)"
-    CGO_ENABLED=0 go build -ldflags "${LDFLAGS}" -o hermite ./cmd/hermite
+    CGO_ENABLED=0 go build -ldflags "${LDFLAGS}" -o schnorr ./cmd/schnorr
   fi
-  ok "Build complete → ./hermite"
-  warn "Restart the running hermite process to take effect (schema migrates automatically on restart)"
+  ok "Build complete → ./schnorr"
+  warn "Restart the running schnorr process to take effect (schema migrates automatically on restart)"
 }
 
 echo "=============================="
-echo "  HERMITE Update"
+echo "  SCHNORR Update"
 echo "  1) Docker update (pull new image and rebuild)"
 echo "  2) Local update (rebuild with go)"
 echo "=============================="

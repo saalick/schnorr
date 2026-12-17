@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify HERMITE locally, reproducing the checks from .github/workflows/ci.yml.
+# Verify SCHNORR locally, reproducing the checks from .github/workflows/ci.yml.
 #
 # Usage:
 #   scripts/verify.sh [--full] [--security] [--go-only] [--web-only] [--keep-going]
@@ -96,8 +96,8 @@ if want_go; then
     exit 1
   fi
 
-  if [ -z "${HERMITE_PG_DSN:-}" ]; then
-    printf 'note: HERMITE_PG_DSN is unset; PostgreSQL-dependent tests will skip themselves\n'
+  if [ -z "${SCHNORR_PG_DSN:-}" ]; then
+    printf 'note: SCHNORR_PG_DSN is unset; PostgreSQL-dependent tests will skip themselves\n'
   fi
 
   check_gofmt() {
@@ -125,7 +125,7 @@ if want_go; then
 
   if [ "$FULL" -eq 1 ]; then
     RACE_PKGS=(
-      ./agent ./cmd/hermite ./config ./db ./evidence ./guard
+      ./agent ./cmd/schnorr ./config ./db ./evidence ./guard
       ./intercept ./llmpool ./llmrec ./mcphttp ./notify ./server
       ./sidequestion ./traffic ./traffic/rewrite
     )

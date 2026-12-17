@@ -34,12 +34,12 @@ run_case() (
   printf 'fixture\n' > "$fixture/wordlists/fixture.txt"
   cd "$fixture"
   export PATH="$tmp/bin:$PATH"
-  export HERMITE_SKIP_FRONTEND=1 HERMITE_PACKAGE=1 HERMITE_COMPRESS=off
-  export HERMITE_BUILD_VERSION=fixture HERMITE_REVISION=fixture
-  export HERMITE_TARGET_OS="$goos" HERMITE_TARGET_ARCH=amd64
-  export HERMITE_OUTPUT_DIR="$fixture/dist" HERMITE_PACKAGE_DIR="$fixture/packages"
-  unset HERMITE_TARGETS HERMITE_OUTPUT HERMITE_RELEASE
-  if [ -n "$custom_name" ]; then export HERMITE_OUTPUT="$fixture/custom output/$custom_name"; fi
+  export SCHNORR_SKIP_FRONTEND=1 SCHNORR_PACKAGE=1 SCHNORR_COMPRESS=off
+  export SCHNORR_BUILD_VERSION=fixture SCHNORR_REVISION=fixture
+  export SCHNORR_TARGET_OS="$goos" SCHNORR_TARGET_ARCH=amd64
+  export SCHNORR_OUTPUT_DIR="$fixture/dist" SCHNORR_PACKAGE_DIR="$fixture/packages"
+  unset SCHNORR_TARGETS SCHNORR_OUTPUT SCHNORR_RELEASE
+  if [ -n "$custom_name" ]; then export SCHNORR_OUTPUT="$fixture/custom output/$custom_name"; fi
   bash build.sh > build.log 2>&1 || { cat build.log >&2; return 1; }
 
   # The launcher, rather than the caller's output path, defines the package's
@@ -51,8 +51,8 @@ import zipfile
 
 fixture = pathlib.Path(sys.argv[1])
 goos = sys.argv[2]
-name = f"hermite-fixture-{goos}-amd64"
-binary = "hermite.exe" if goos == "windows" else "hermite"
+name = f"schnorr-fixture-{goos}-amd64"
+binary = "schnorr.exe" if goos == "windows" else "schnorr"
 launcher = "start.bat" if goos == "windows" else "start.sh"
 with zipfile.ZipFile(fixture / "packages" / f"{name}.zip") as archive:
     assert f"{name}/{binary}" in archive.namelist(), f"missing launcher executable: {binary}"
@@ -65,9 +65,9 @@ with zipfile.ZipFile(fixture / "packages" / f"{name}.zip") as archive:
             (fixture / "unpacked" / entry.filename).chmod(mode)
 PY
   if [ "$goos" != windows ]; then
-    sh "$fixture/unpacked/hermite-fixture-$goos-amd64/start.sh" > launcher.log 2>&1 \
+    sh "$fixture/unpacked/schnorr-fixture-$goos-amd64/start.sh" > launcher.log 2>&1 \
       || { cat launcher.log >&2; return 1; }
-    grep -Fq '[hermite] exited normally' launcher.log
+    grep -Fq '[schnorr] exited normally' launcher.log
   fi
   echo "ok: $label"
 )

@@ -15,7 +15,7 @@ import (
 func TestPrepareExecPrivilegeTightensConfigFileWithoutExecDrop(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "config.json")
-	body := []byte(`{"database":{"user":"hermite","password":"s3cret"}}`)
+	body := []byte(`{"database":{"user":"schnorr","password":"s3cret"}}`)
 	if err := os.WriteFile(path, body, 0o644); err != nil {
 		t.Fatal(err)
 	}

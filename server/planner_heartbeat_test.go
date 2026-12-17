@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
+	"github.com/schnorr-sec/schnorr/agent"
 	"github.com/Autumn-27/norma/llm"
 )
 
@@ -50,7 +50,7 @@ func TestStaleHeartbeatAfterLongRound(t *testing.T) {
 	// A heartbeat inside a retry backoff wait is not stale (no round ran
 	// since), so the stored next_check is what holds it: a heartbeat (10 min
 	// at least) cannot shorten the 30 min wait, and the 30 s and 5 min waits
-	// end before any heartbeat. Needs PostgreSQL (HERMITE_PG_DSN).
+	// end before any heartbeat. Needs PostgreSQL (SCHNORR_PG_DSN).
 	t.Run("heartbeat inside a retry backoff wait", func(t *testing.T) {
 		skipWithoutDSN(t)
 		_, task, _ := planningLoopFixture(t)
@@ -88,7 +88,7 @@ func TestStaleHeartbeatAfterLongRound(t *testing.T) {
 // Resume clears the recovery state and nudges a round. When it lands while a
 // failing round is still running, that round's failure is saved after the
 // reset; the engine must clear it again, or the operator's Resume is lost and
-// the task stays running with no planning. Needs PostgreSQL (HERMITE_PG_DSN);
+// the task stays running with no planning. Needs PostgreSQL (SCHNORR_PG_DSN);
 // skipped without it.
 func TestPlannerProgressResumeDuringFailingRound(t *testing.T) {
 	skipWithoutDSN(t)

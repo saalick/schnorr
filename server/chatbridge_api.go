@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/chatbridge"
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/chatbridge"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // HTTP API of the inbound chat bridges. Mounted behind requireAuth like the

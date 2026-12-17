@@ -3,7 +3,7 @@ package server
 import (
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // Planner quiet-mode (#79): an edge round is dropped only when BOTH hold — the

@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"net/url"
 
-	"github.com/hermite-sec/hermite/egress"
-	"github.com/hermite-sec/hermite/intercept"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/egress"
+	"github.com/schnorr-sec/schnorr/intercept"
+	"github.com/schnorr-sec/schnorr/sandbox"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
@@ -23,7 +23,7 @@ import (
 // adds it, so the tool list keeps its order. caCert is the recording proxy's
 // CA, trusted to verify the HTTPS it re-signs. Each call goes through the shared
 // egress governor (see governedFetch). tools is not modified.
-// In HERMITE_SANDBOX=required mode each redirect hop is first checked against the
+// In SCHNORR_SANDBOX=required mode each redirect hop is first checked against the
 // task's egress policy (sandboxRedirectCheck): through a proxy the sandbox
 // dialer only sees the proxy. When that proxy is the recording proxy
 // (SandboxProxyHop) the dialer opens it without the egress check.
@@ -86,7 +86,7 @@ func (f governedFetch) Call(ctx context.Context, input json.RawMessage, tc *acto
 }
 
 // NewWebFetchTool builds a WebFetch tool configured for ctx (including
-// HERMITE_SANDBOX=required scope enforcement when SandboxRequired() is true).
+// SCHNORR_SANDBOX=required scope enforcement when SandboxRequired() is true).
 func NewWebFetchTool(ctx context.Context, proxy, caCert string) actool.CoreTool {
 	tools := withWebFetch(ctx, nil, proxy, caCert)
 	return tools[len(tools)-1]

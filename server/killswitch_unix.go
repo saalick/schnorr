@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
+	"github.com/schnorr-sec/schnorr/agent"
 )
 
 type procEntry struct {

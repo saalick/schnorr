@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
+	"github.com/schnorr-sec/schnorr/agent"
 )
 
 // TestSelectTaskProcsKeepsOtherTasks checks the task scoping of the local kill

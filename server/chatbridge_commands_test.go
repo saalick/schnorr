@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/chatbridge"
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/chatbridge"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // bridgeCommandServer is a Server with one task and an enabled fake bridge
@@ -77,7 +77,7 @@ func TestChatBridgeTaskCommands(t *testing.T) {
 		}
 	}
 
-	// The task is unnamed: with excerpts off its description stays in HERMITE.
+	// The task is unnamed: with excerpts off its description stays in SCHNORR.
 	if got := runBridgeCommand(t, s, "tasks", ""); !strings.Contains(got, "#"+task.ID+" ") || !strings.Contains(got, "(unnamed)") || strings.Contains(got, "chat bridge commands fixture") {
 		t.Fatalf("/tasks = %q", got)
 	}
@@ -144,14 +144,14 @@ func TestChatBridgeTaskCommands(t *testing.T) {
 		t.Fatalf("/findings leaked evidence or summary: %q", got)
 	}
 	// Links appear once a public address is configured.
-	if err := s.m.PG().SetSetting(settingNotifyPublicBaseURL, "https://hermite.example/"); err != nil {
+	if err := s.m.PG().SetSetting(settingNotifyPublicBaseURL, "https://schnorr.example/"); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _, _ = s.m.PG().Exec(`DELETE FROM settings WHERE key=$1`, settingNotifyPublicBaseURL) })
-	if got := runBridgeCommand(t, s, "findings", ""); !strings.Contains(got, "https://hermite.example/function/findings/detail?id=") {
+	if got := runBridgeCommand(t, s, "findings", ""); !strings.Contains(got, "https://schnorr.example/function/findings/detail?id=") {
 		t.Fatalf("/findings links = %q", got)
 	}
-	if got := runBridgeCommand(t, s, "task", ""); !strings.Contains(got, "https://hermite.example/function/tasks/detail?id="+task.ID) {
+	if got := runBridgeCommand(t, s, "task", ""); !strings.Contains(got, "https://schnorr.example/function/tasks/detail?id="+task.ID) {
 		t.Fatalf("/task link = %q", got)
 	}
 
@@ -207,7 +207,7 @@ func TestChatBridgeRelayAnswer(t *testing.T) {
 	// Excerpts are off by default: the chat hears that there is an answer,
 	// not what it says.
 	s.bridgeRelayAnswer(req, task.ID, answer, nil)
-	if got := fake.sent["100"]; len(got) != 1 || !strings.Contains(got[0], "answered. Read it in HERMITE") || strings.Contains(got[0], "admin") {
+	if got := fake.sent["100"]; len(got) != 1 || !strings.Contains(got[0], "answered. Read it in SCHNORR") || strings.Contains(got[0], "admin") {
 		t.Fatalf("relay without excerpts = %q", got)
 	}
 

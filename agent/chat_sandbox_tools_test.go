@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/sandbox"
 	"github.com/Autumn-27/norma/llm"
 )
 

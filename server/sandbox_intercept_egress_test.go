@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 // TestSandboxEgressFromTaskAllowRules covers the operator's task allow rules
@@ -16,9 +16,9 @@ import (
 // looked for an "ip" kind that the rule tables never store, so a task scoped
 // to one address could not reach it from the sandbox.
 func TestSandboxEgressFromTaskAllowRules(t *testing.T) {
-	dsn := strings.TrimSpace(os.Getenv("HERMITE_PG_DSN"))
+	dsn := strings.TrimSpace(os.Getenv("SCHNORR_PG_DSN"))
 	if dsn == "" {
-		t.Skip("HERMITE_PG_DSN not set")
+		t.Skip("SCHNORR_PG_DSN not set")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {

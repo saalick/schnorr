@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 var (

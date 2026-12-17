@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // Scheduler drives P3 triggers: on each tick it fires due interval triggers and

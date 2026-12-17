@@ -16,8 +16,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/intercept"
 )
 
 const (
@@ -71,7 +71,7 @@ func isCTFTask(ts *db.ExplorationStore) bool {
 }
 
 func gateConstantEnvExplicit() bool {
-	for _, k := range []string{"HERMITE_GATE_CONSTANT_STRICT", "HERMITE_CTF_STRICT"} {
+	for _, k := range []string{"SCHNORR_GATE_CONSTANT_STRICT", "SCHNORR_CTF_STRICT"} {
 		if strings.TrimSpace(os.Getenv(k)) != "" {
 			return true
 		}
@@ -96,7 +96,7 @@ func (t *ToolSet) isGateConstantStrict() bool {
 	if t != nil && t.strictGateConstant != nil {
 		return *t.strictGateConstant
 	}
-	for _, k := range []string{"HERMITE_GATE_CONSTANT_STRICT", "HERMITE_CTF_STRICT"} {
+	for _, k := range []string{"SCHNORR_GATE_CONSTANT_STRICT", "SCHNORR_CTF_STRICT"} {
 		v := strings.ToLower(strings.TrimSpace(os.Getenv(k)))
 		switch v {
 		case "1", "true", "on", "yes":
@@ -112,7 +112,7 @@ func (t *ToolSet) isGateConstantStrict() bool {
 }
 
 func gateConstantThreshold() int {
-	raw := strings.TrimSpace(os.Getenv("HERMITE_GATE_CONSTANT_N"))
+	raw := strings.TrimSpace(os.Getenv("SCHNORR_GATE_CONSTANT_N"))
 	if raw != "" {
 		if n, err := strconv.Atoi(raw); err == nil && n >= 2 && n <= 100 {
 			return n
@@ -123,7 +123,7 @@ func gateConstantThreshold() int {
 
 func sweepLoopThreshold() int {
 	n := gateConstantThreshold() + sweepLoopDefaultOffset
-	if raw := strings.TrimSpace(os.Getenv("HERMITE_SWEEP_LOOP_N")); raw != "" {
+	if raw := strings.TrimSpace(os.Getenv("SCHNORR_SWEEP_LOOP_N")); raw != "" {
 		if v, err := strconv.Atoi(raw); err == nil && v >= gateConstantThreshold() && v <= 200 {
 			return v
 		}

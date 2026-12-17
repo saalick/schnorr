@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // jwtKeyDirs returns fresh key, data and legacy base dirs and points
@@ -250,22 +250,22 @@ func TestAuthInitRequiresSetupToken(t *testing.T) {
 		db.SkipPGUnavailable(t, err)
 	}
 	defer m.Close()
-	defer clearHermitePassword(t, m)()
+	defer clearSchnorrPassword(t, m)()
 	clearPassword := func() {
 		if _, err := m.pg.Exec(`DELETE FROM settings WHERE key=$1 OR key=$2`, authPassKey, authPwdVersionKey); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := m.pg.Exec(`UPDATE users SET password_hash=NULL WHERE lower(username)=lower($1)`, hermiteUsername); err != nil {
+		if _, err := m.pg.Exec(`UPDATE users SET password_hash=NULL WHERE lower(username)=lower($1)`, schnorrUsername); err != nil {
 			t.Fatal(err)
 		}
 	}
 	clearPassword()
 	defer clearPassword()
-	hermiteHash := func() string {
+	schnorrHash := func() string {
 		t.Helper()
-		u, err := m.pg.GetUserByUsername(hermiteUsername)
+		u, err := m.pg.GetUserByUsername(schnorrUsername)
 		if err != nil || u == nil {
-			t.Fatalf("HERMITE user: %v, %v", u, err)
+			t.Fatalf("SCHNORR user: %v, %v", u, err)
 		}
 		return u.PasswordHash
 	}
@@ -291,7 +291,7 @@ func TestAuthInitRequiresSetupToken(t *testing.T) {
 			t.Fatalf("%s setup token: status=%d want 403 without a token; body=%s", name, w.Code, w.Body.String())
 		}
 	}
-	if hash := hermiteHash(); hash != "" {
+	if hash := schnorrHash(); hash != "" {
 		t.Fatal("a rejected request changed the password state")
 	}
 
@@ -299,7 +299,7 @@ func TestAuthInitRequiresSetupToken(t *testing.T) {
 	if w := post(ok); w.Code != 200 || !strings.Contains(w.Body.String(), `"token"`) {
 		t.Fatalf("right setup token: status=%d want 200 with a token; body=%s", w.Code, w.Body.String())
 	}
-	if hermiteHash() == "" {
+	if schnorrHash() == "" {
 		t.Fatal("password not stored")
 	}
 

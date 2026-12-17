@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
+	"github.com/schnorr-sec/schnorr/agent"
 )
 
 type listedGlobalEngineLLM struct {
@@ -29,10 +29,10 @@ func llmTestServer(t *testing.T) *Server {
 
 func configureEnvOnlyEngine(t *testing.T, s *Server) {
 	t.Helper()
-	t.Setenv("HERMITE_LLM_PROVIDER", "openai")
-	t.Setenv("HERMITE_LLM_MODEL", "env-only-model")
-	t.Setenv("HERMITE_LLM_BASE_URL", "https://user:base-secret@llm.example/v1")
-	t.Setenv("HERMITE_LLM_PROXY", "http://user:proxy-secret@proxy.example:8080")
+	t.Setenv("SCHNORR_LLM_PROVIDER", "openai")
+	t.Setenv("SCHNORR_LLM_MODEL", "env-only-model")
+	t.Setenv("SCHNORR_LLM_BASE_URL", "https://user:base-secret@llm.example/v1")
+	t.Setenv("SCHNORR_LLM_PROXY", "http://user:proxy-secret@proxy.example:8080")
 	t.Setenv("ANTHROPIC_API_KEY", "")
 	t.Setenv("OPENAI_API_KEY", "sk-env-secret")
 	cfg, ok := agent.FromEnv()

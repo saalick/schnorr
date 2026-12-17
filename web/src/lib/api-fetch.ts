@@ -4,7 +4,7 @@ import { getNeonAccessToken } from "@/lib/neon-auth-client";
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem("hermite_token");
+  return localStorage.getItem("schnorr_token");
 }
 
 // getAuthToken returns the token every backend request sends: a fresh Neon

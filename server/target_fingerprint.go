@@ -13,10 +13,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/intercept"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/intercept"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 var (
@@ -28,7 +28,7 @@ var (
 )
 
 func allowFingerprintExtraProbes(goal, desc string) bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("HERMITE_FINGERPRINT_PROBES"))) {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("SCHNORR_FINGERPRINT_PROBES"))) {
 	case "1", "true", "on", "yes":
 		return true
 	case "0", "false", "off", "no":
@@ -350,7 +350,7 @@ func (s *Server) FingerprintTarget(ctx context.Context, t *Task, goalURL string)
 // hop, a probe path) resolves the name again at the dial and goes only to the
 // addresses a pin covers, so a name that answers another address after the
 // gate check (loopback, private, instance metadata) is not reached. When a
-// sandbox egress policy is active (HERMITE_SANDBOX=required), every dial is also
+// sandbox egress policy is active (SCHNORR_SANDBOX=required), every dial is also
 // resolved, validated and pinned against that policy first, even when the
 // target gate is off. The fingerprint always runs with the task's scope on its
 // context; a scope lost on the way fails the dial closed.

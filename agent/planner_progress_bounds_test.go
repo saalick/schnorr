@@ -5,12 +5,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 	"github.com/Autumn-27/norma/llm"
 )
 
 // These use the real Planner and tool handlers with a scripted provider, and
-// need PostgreSQL (HERMITE_PG_DSN); they skip without it.
+// need PostgreSQL (SCHNORR_PG_DSN); they skip without it.
 
 // retryBackoff is the schedule after the 1st, 2nd and 3rd provider failure.
 var retryBackoff = []time.Duration{30 * time.Second, 5 * time.Minute, 30 * time.Minute}

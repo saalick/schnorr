@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 func TestCreateGoalsNilTask(t *testing.T) {

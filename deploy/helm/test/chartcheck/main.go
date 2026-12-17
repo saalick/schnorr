@@ -518,9 +518,9 @@ func (c *checker) replay(reqs []recorded, svcOut bool) {
 			c.result(false, label, "operation the check does not know")
 			continue
 		}
-		if svcOut && rq.Op == "CREATE" && strings.HasPrefix(rq.Name, "hermite-p-") && rq.Resource == "pods" {
+		if svcOut && rq.Op == "CREATE" && strings.HasPrefix(rq.Name, "schnorr-p-") && rq.Resource == "pods" {
 			why := strings.Join(c.admit(r), " | ")
-			c.result(strings.Contains(why, "HERMITE_NEVER_CIDRS"), "deny  "+label+" (Service IP outside the CIDRs)", why)
+			c.result(strings.Contains(why, "SCHNORR_NEVER_CIDRS"), "deny  "+label+" (Service IP outside the CIDRs)", why)
 			continue
 		}
 		c.expect(true, label, r)
@@ -537,7 +537,7 @@ func created(reqs []recorded, task, resource, component string) json.RawMessage 
 			}
 		}
 		if rq.Op == "CREATE" && rq.Resource == resource && json.Unmarshal(rq.Object, &m) == nil &&
-			m.Metadata.Annotations["hermite.task"] == task && (component == "" || m.Metadata.Labels["hermite.component"] == component) {
+			m.Metadata.Annotations["schnorr.task"] == task && (component == "" || m.Metadata.Labels["schnorr.component"] == component) {
 			return rq.Object
 		}
 	}
@@ -595,7 +595,7 @@ func (c *checker) variations(reqs []recorded) {
 		}
 		return ""
 	}
-	never := envOf(pod("egress-proxy"), "HERMITE_NEVER_CIDRS")
+	never := envOf(pod("egress-proxy"), "SCHNORR_NEVER_CIDRS")
 	tr, zero, p22 := true, int64(0), intstr.FromInt(22)
 	q := resource.MustParse
 
@@ -608,9 +608,9 @@ func (c *checker) variations(reqs []recorded) {
 	create("worker: LimitRanger annotation", true, podGVR, p)
 	w("name without generation", func(p *corev1.Pod) { p.Name = p.Name[:40] })
 	w("extra label", func(p *corev1.Pod) { p.Labels["app.kubernetes.io/component"] = "panel" })
-	w("proxy component label", func(p *corev1.Pod) { p.Labels["hermite.component"] = "egress-proxy" })
+	w("proxy component label", func(p *corev1.Pod) { p.Labels["schnorr.component"] = "egress-proxy" })
 	w("multus annotation", func(p *corev1.Pod) { p.Annotations["k8s.v1.cni.cncf.io/networks"] = "mgmt" })
-	w("scope_hash annotation", func(p *corev1.Pod) { p.Annotations["hermite.scope_hash"] = "x" })
+	w("scope_hash annotation", func(p *corev1.Pod) { p.Annotations["schnorr.scope_hash"] = "x" })
 	w("other service account", func(p *corev1.Pod) { p.Spec.ServiceAccountName = "default" })
 	w("token mounted", func(p *corev1.Pod) { p.Spec.AutomountServiceAccountToken = &tr })
 	w("service links", func(p *corev1.Pod) { p.Spec.EnableServiceLinks = &tr })
@@ -652,7 +652,7 @@ func (c *checker) variations(reqs []recorded) {
 	w("container SELinux options", func(p *corev1.Pod) { sc(p).SELinuxOptions = &corev1.SELinuxOptions{Type: "spc_t"} })
 	w("env from a Secret key", func(p *corev1.Pod) {
 		c0(p).Env = append(c0(p).Env, corev1.EnvVar{Name: "T", ValueFrom: &corev1.EnvVarSource{SecretKeyRef: &corev1.SecretKeySelector{
-			LocalObjectReference: corev1.LocalObjectReference{Name: "hermite-secrets"}, Key: "HERMITE_RUNNER_TOKEN"}}})
+			LocalObjectReference: corev1.LocalObjectReference{Name: "schnorr-secrets"}, Key: "SCHNORR_RUNNER_TOKEN"}}})
 	})
 	w("hostIP", func(p *corev1.Pod) { c0(p).Ports = []corev1.ContainerPort{{ContainerPort: 80, HostIP: "0.0.0.0"}} })
 	w("block device", func(p *corev1.Pod) { c0(p).VolumeDevices = []corev1.VolumeDevice{{Name: "data", DevicePath: "/dev/x"}} })
@@ -672,11 +672,11 @@ func (c *checker) variations(reqs []recorded) {
 	w("topology spread", func(p *corev1.Pod) {
 		p.Spec.TopologySpreadConstraints = []corev1.TopologySpreadConstraint{{MaxSkew: 1, TopologyKey: "x", WhenUnsatisfiable: "DoNotSchedule"}}
 	})
-	w("no task annotation", func(p *corev1.Pod) { delete(p.Annotations, "hermite.task") })
-	w("missing label", func(p *corev1.Pod) { delete(p.Labels, "hermite.component") })
-	w("without the hermite.managed_by label", func(p *corev1.Pod) { delete(p.Labels, "hermite.managed_by") })
+	w("no task annotation", func(p *corev1.Pod) { delete(p.Annotations, "schnorr.task") })
+	w("missing label", func(p *corev1.Pod) { delete(p.Labels, "schnorr.component") })
+	w("without the schnorr.managed_by label", func(p *corev1.Pod) { delete(p.Labels, "schnorr.managed_by") })
 	w("without labels", func(p *corev1.Pod) { p.Labels = nil })
-	px("without the hermite.managed_by label", false, func(p *corev1.Pod) { delete(p.Labels, "hermite.managed_by") })
+	px("without the schnorr.managed_by label", false, func(p *corev1.Pod) { delete(p.Labels, "schnorr.managed_by") })
 	px("without labels", false, func(p *corev1.Pod) { p.Labels = nil })
 	w("procMount unmasked", func(p *corev1.Pod) { u := corev1.UnmaskedProcMount; c0(p).SecurityContext.ProcMount = &u })
 	w("fsGroup 0", func(p *corev1.Pod) { p.Spec.SecurityContext.FSGroup = &zero })
@@ -684,7 +684,7 @@ func (c *checker) variations(reqs []recorded) {
 		p.Spec.SecurityContext.Sysctls = []corev1.Sysctl{{Name: "net.ipv4.ip_unprivileged_port_start", Value: "0"}}
 	})
 	w("env from a Secret", func(p *corev1.Pod) {
-		c0(p).EnvFrom = []corev1.EnvFromSource{{SecretRef: &corev1.SecretEnvSource{LocalObjectReference: corev1.LocalObjectReference{Name: "hermite-secrets"}}}}
+		c0(p).EnvFrom = []corev1.EnvFromSource{{SecretRef: &corev1.SecretEnvSource{LocalObjectReference: corev1.LocalObjectReference{Name: "schnorr-secrets"}}}}
 	})
 	w("hostPort", func(p *corev1.Pod) { c0(p).Ports = []corev1.ContainerPort{{ContainerPort: 80, HostPort: 80}} })
 	w("liveness probe to a host", func(p *corev1.Pod) {
@@ -702,9 +702,9 @@ func (c *checker) variations(reqs []recorded) {
 	w("hostAliases", func(p *corev1.Pod) {
 		p.Spec.HostAliases = []corev1.HostAlias{{IP: "10.0.0.1", Hostnames: []string{"example.com"}}}
 	})
-	w("pull secret", func(p *corev1.Pod) { p.Spec.ImagePullSecrets = []corev1.LocalObjectReference{{Name: "hermite-secrets"}} })
+	w("pull secret", func(p *corev1.Pod) { p.Spec.ImagePullSecrets = []corev1.LocalObjectReference{{Name: "schnorr-secrets"}} })
 	w("owner reference", func(p *corev1.Pod) {
-		p.OwnerReferences = []metav1.OwnerReference{{APIVersion: "v1", Kind: "Secret", Name: "hermite-secrets", UID: "1"}}
+		p.OwnerReferences = []metav1.OwnerReference{{APIVersion: "v1", Kind: "Secret", Name: "schnorr-secrets", UID: "1"}}
 	})
 	w("nodeName", func(p *corev1.Pod) { p.Spec.NodeName = "control-plane" })
 	w("control plane toleration", func(p *corev1.Pod) {
@@ -725,9 +725,9 @@ func (c *checker) variations(reqs []recorded) {
 		p.Spec.Volumes = append(p.Spec.Volumes, corev1.Volume{Name: "host", VolumeSource: corev1.VolumeSource{HostPath: &corev1.HostPathVolumeSource{Path: "/"}}})
 	})
 	w("Secret volume", func(p *corev1.Pod) {
-		p.Spec.Volumes = append(p.Spec.Volumes, corev1.Volume{Name: "tmp2", VolumeSource: corev1.VolumeSource{Secret: &corev1.SecretVolumeSource{SecretName: "hermite-secrets"}}})
+		p.Spec.Volumes = append(p.Spec.Volumes, corev1.Volume{Name: "tmp2", VolumeSource: corev1.VolumeSource{Secret: &corev1.SecretVolumeSource{SecretName: "schnorr-secrets"}}})
 	})
-	w("panel data claim", func(p *corev1.Pod) { p.Spec.Volumes[0].PersistentVolumeClaim.ClaimName = "rel-hermite-data" })
+	w("panel data claim", func(p *corev1.Pod) { p.Spec.Volumes[0].PersistentVolumeClaim.ClaimName = "rel-schnorr-data" })
 	w("tmp on disk", func(p *corev1.Pod) { p.Spec.Volumes[1].EmptyDir.Medium = "" })
 	w("tmp 4Gi", func(p *corev1.Pod) { s := q("4Gi"); p.Spec.Volumes[1].EmptyDir.SizeLimit = &s })
 	w("home 512Mi", func(p *corev1.Pod) { s := q("512Mi"); p.Spec.Volumes[2].EmptyDir.SizeLimit = &s })
@@ -757,7 +757,7 @@ func (c *checker) variations(reqs []recorded) {
 	w("pycache-tmp from the sandbox claim", func(p *corev1.Pod) {
 		p.Spec.Volumes[4].VolumeSource = p.Spec.Volumes[0].VolumeSource
 	})
-	w("pycache-tmp at the cache root", func(p *corev1.Pod) { c0(p).VolumeMounts[4].MountPath = "/usr/local/lib/hermite-pycache" })
+	w("pycache-tmp at the cache root", func(p *corev1.Pod) { c0(p).VolumeMounts[4].MountPath = "/usr/local/lib/schnorr-pycache" })
 	w("pycache-home over /usr/local/bin", func(p *corev1.Pod) { c0(p).VolumeMounts[5].MountPath = "/usr/local/bin" })
 	w("pycache-workspace with a sub path", func(p *corev1.Pod) { c0(p).VolumeMounts[3].SubPath = "x" })
 	w("pycache-home read-only", func(p *corev1.Pod) { c0(p).VolumeMounts[5].ReadOnly = true })
@@ -772,7 +772,7 @@ func (c *checker) variations(reqs []recorded) {
 	w("extra memory emptyDir", func(p *corev1.Pod) {
 		s := q("64Mi")
 		p.Spec.Volumes = append(p.Spec.Volumes, corev1.Volume{Name: "pycache-extra", VolumeSource: corev1.VolumeSource{EmptyDir: &corev1.EmptyDirVolumeSource{Medium: "Memory", SizeLimit: &s}}})
-		c0(p).VolumeMounts = append(c0(p).VolumeMounts, corev1.VolumeMount{Name: "pycache-extra", MountPath: "/usr/local/lib/hermite-pycache/extra"})
+		c0(p).VolumeMounts = append(c0(p).VolumeMounts, corev1.VolumeMount{Name: "pycache-extra", MountPath: "/usr/local/lib/schnorr-pycache/extra"})
 	})
 	// The kubelet bind-mounts a writable file at terminationMessagePath.
 	w("terminationMessagePath /etc/ld.so.preload", func(p *corev1.Pod) { c0(p).TerminationMessagePath = "/etc/ld.so.preload" })
@@ -792,7 +792,7 @@ func (c *checker) variations(reqs []recorded) {
 		c0(p).Env = append([]corev1.EnvVar{{Name: "LD_PRELOAD", Value: "/workspace/x.so"}}, c0(p).Env...)
 	})
 	w("PYTHONPYCACHEPREFIX in /workspace", func(p *corev1.Pod) { setEnv(p, "PYTHONPYCACHEPREFIX", "/workspace/.pyc") })
-	w("PYTHONPYCACHEPREFIX with a suffix", func(p *corev1.Pod) { setEnv(p, "PYTHONPYCACHEPREFIX", "/usr/local/lib/hermite-pycache/x") })
+	w("PYTHONPYCACHEPREFIX with a suffix", func(p *corev1.Pod) { setEnv(p, "PYTHONPYCACHEPREFIX", "/usr/local/lib/schnorr-pycache/x") })
 	w("without PYTHONNOUSERSITE", func(p *corev1.Pod) {
 		c0(p).Env = slices.DeleteFunc(c0(p).Env, func(e corev1.EnvVar) bool { return e.Name == "PYTHONNOUSERSITE" })
 	})
@@ -828,24 +828,24 @@ func (c *checker) variations(reqs []recorded) {
 		p.Spec.DNSConfig.Options = append(p.Spec.DNSConfig.Options, corev1.PodDNSConfigOption{Name: "edns0"})
 	})
 	px("DNS search domain", false, func(p *corev1.Pod) { p.Spec.DNSConfig.Searches = []string{"svc.cluster.local"} })
-	px("without HERMITE_NEVER_CIDRS", false, func(p *corev1.Pod) { c0(p).Env = c0(p).Env[:len(c0(p).Env)-1] })
-	px("HERMITE_NEVER_CIDRS empty", false, func(p *corev1.Pod) { setEnv(p, "HERMITE_NEVER_CIDRS", "") })
-	px("HERMITE_NEVER_CIDRS without the NAT64 forms", false, func(p *corev1.Pod) {
-		setEnv(p, "HERMITE_NEVER_CIDRS", never[:strings.Index(never, ",64:ff9b::")])
+	px("without SCHNORR_NEVER_CIDRS", false, func(p *corev1.Pod) { c0(p).Env = c0(p).Env[:len(c0(p).Env)-1] })
+	px("SCHNORR_NEVER_CIDRS empty", false, func(p *corev1.Pod) { setEnv(p, "SCHNORR_NEVER_CIDRS", "") })
+	px("SCHNORR_NEVER_CIDRS without the NAT64 forms", false, func(p *corev1.Pod) {
+		setEnv(p, "SCHNORR_NEVER_CIDRS", never[:strings.Index(never, ",64:ff9b::")])
 	})
-	px("HERMITE_NEVER_CIDRS without its first entry", false, func(p *corev1.Pod) {
-		setEnv(p, "HERMITE_NEVER_CIDRS", never[strings.Index(never, ",")+1:])
+	px("SCHNORR_NEVER_CIDRS without its first entry", false, func(p *corev1.Pod) {
+		setEnv(p, "SCHNORR_NEVER_CIDRS", never[strings.Index(never, ",")+1:])
 	})
 	px("LD_PRELOAD added", false, func(p *corev1.Pod) {
 		c0(p).Env = append(c0(p).Env, corev1.EnvVar{Name: "LD_PRELOAD", Value: "/audit/x.so"})
 	})
 	px("env reordered", false, func(p *corev1.Pod) { e := c0(p).Env; e[3], e[4] = e[4], e[3] })
-	px("audit log path", false, func(p *corev1.Pod) { setEnv(p, "HERMITE_EGRESS_LOG_PATH", "/dev/null") })
-	px("task ID of another task", false, func(p *corev1.Pod) { setEnv(p, "HERMITE_TASK_ID", "task-other") })
-	px("scope CIDRs with a space", false, func(p *corev1.Pod) { setEnv(p, "HERMITE_SCOPE_CIDRS", "198.51.100.0/24, 0.0.0.0/0") })
+	px("audit log path", false, func(p *corev1.Pod) { setEnv(p, "SCHNORR_EGRESS_LOG_PATH", "/dev/null") })
+	px("task ID of another task", false, func(p *corev1.Pod) { setEnv(p, "SCHNORR_TASK_ID", "task-other") })
+	px("scope CIDRs with a space", false, func(p *corev1.Pod) { setEnv(p, "SCHNORR_SCOPE_CIDRS", "198.51.100.0/24, 0.0.0.0/0") })
 	px("other scope (per task, shape only)", true, func(p *corev1.Pod) {
-		setEnv(p, "HERMITE_SCOPE_CIDRS", "0.0.0.0/0,::/0")
-		setEnv(p, "HERMITE_SCOPE_DOMAINS", "*.example.net")
+		setEnv(p, "SCHNORR_SCOPE_CIDRS", "0.0.0.0/0,::/0")
+		setEnv(p, "SCHNORR_SCOPE_DOMAINS", "*.example.net")
 	})
 	px("largest scope values (120 KB each)", true, func(p *corev1.Pod) {
 		var d, cs []string
@@ -855,15 +855,15 @@ func (c *checker) variations(reqs []recorded) {
 		for i := 0; len(strings.Join(cs, ",")) < 120000; i++ {
 			cs = append(cs, fmt.Sprintf("2001:db8:%x::/48", i))
 		}
-		setEnv(p, "HERMITE_SCOPE_DOMAINS", strings.Join(d, ","))
-		setEnv(p, "HERMITE_SCOPE_CIDRS", strings.Join(cs, ","))
+		setEnv(p, "SCHNORR_SCOPE_DOMAINS", strings.Join(d, ","))
+		setEnv(p, "SCHNORR_SCOPE_CIDRS", strings.Join(cs, ","))
 	})
 	// Every value of both environments, with something before or after it,
 	// except the task's block rules: like the scope, the runner sets them per
 	// task, and they only narrow what the proxy allows.
 	for _, comp := range []string{"worker", "egress-proxy"} {
 		for _, e := range c0(pod(comp)).Env {
-			if e.Name == "HERMITE_DENY_RULES" {
+			if e.Name == "SCHNORR_DENY_RULES" {
 				continue
 			}
 			for _, v := range []string{e.Value + " x", "x " + e.Value} {
@@ -901,7 +901,7 @@ func (c *checker) variations(reqs []recorded) {
 	}
 	meta("finalizer", func(o metav1.Object) { o.SetFinalizers([]string{"x/y"}) })
 	meta("owner reference", func(o metav1.Object) {
-		o.SetOwnerReferences([]metav1.OwnerReference{{APIVersion: "v1", Kind: "Secret", Name: "hermite-secrets", UID: "1"}})
+		o.SetOwnerReferences([]metav1.OwnerReference{{APIVersion: "v1", Kind: "Secret", Name: "schnorr-secrets", UID: "1"}})
 	})
 	meta("extra label", func(o metav1.Object) { o.GetLabels()["app.kubernetes.io/component"] = "panel" })
 	meta("extra annotation", func(o metav1.Object) { o.GetAnnotations()["x"] = "y" })
@@ -979,7 +979,7 @@ func (c *checker) variations(reqs []recorded) {
 	proxyNP("scope 64:ff9b::a9fe:a9fe/128 (metadata)", false, "task-none", block("64:ff9b::a9fe:a9fe/128"))
 	// Drop each except the backend wrote under the internet rule and the widest
 	// scopes. Refused exactly when a range of the backend's never-list
-	// (HERMITE_NEVER_CIDRS) inside the block is then no longer excepted. The
+	// (SCHNORR_NEVER_CIDRS) inside the block is then no longer excepted. The
 	// IPv4-mapped range is left out, as the policy does.
 	var neverP []netip.Prefix
 	for _, s := range strings.Split(never, ",") {
@@ -1065,8 +1065,8 @@ func (c *checker) variations(reqs []recorded) {
 	exec("proxy, DNS probe with stdin", pp.Name, &corev1.PodExecOptions{Container: "egress-proxy", Command: []string{"getent", "hosts", "kubernetes.default.svc"}, Stdin: true})
 	exec("proxy pod, worker container", pp.Name, &corev1.PodExecOptions{Container: "worker", Command: []string{"getent", "hosts", "kubernetes.default.svc"}})
 	exec("proxy, no container named", pp.Name, &corev1.PodExecOptions{Command: []string{"getent", "hosts", "kubernetes.default.svc"}})
-	exec("panel pod", "rel-hermite-panel-7d9f8c6b5-abcde", &corev1.PodExecOptions{Container: "panel", Command: []string{"true"}})
-	exec("the DNS probe in a pod that is not a task pod", "rel-hermite-panel-7d9f8c6b5-abcde",
+	exec("panel pod", "rel-schnorr-panel-7d9f8c6b5-abcde", &corev1.PodExecOptions{Container: "panel", Command: []string{"true"}})
+	exec("the DNS probe in a pod that is not a task pod", "rel-schnorr-panel-7d9f8c6b5-abcde",
 		&corev1.PodExecOptions{Container: "egress-proxy", Command: []string{"getent", "hosts", "kubernetes.default.svc"}})
 	for _, x := range []struct{ name, pod string }{{"worker", wp.Name}, {"proxy", pp.Name}} {
 		for _, s := range []struct {
@@ -1086,12 +1086,12 @@ func (c *checker) variations(reqs []recorded) {
 	c.expect(false, "services/proxy: proxy service", req{gvr: svcGVR, gvk: gvk(svcGVR, "ServiceProxyOptions"), sub: "proxy", op: admission.Connect, obj: &corev1.ServiceProxyOptions{Path: "/"}, name: svc().Name})
 	// Labelled as the runner's, for the hash in its name, but not named as a task pod.
 	fo := pod("worker")
-	fo.Name = "xxxxxxxx" + fo.Labels["hermite.task_hash"]
+	fo.Name = "xxxxxxxx" + fo.Labels["schnorr.task_hash"]
 	c.expect(false, "delete: pod with the runner's labels and another name", req{gvr: podGVR, gvk: gvk(podGVR, "Pod"), op: admission.Delete, old: fo, name: fo.Name})
 	fw := pod("worker")
 	fw.Labels = map[string]string{"app": "other"}
 	c.expect(false, "delete: pod with a task name, not the runner's labels", req{gvr: podGVR, gvk: gvk(podGVR, "Pod"), op: admission.Delete, old: fw, name: fw.Name})
-	for _, x := range []struct{ name, resource string }{{"rel-hermite-panel", "services"}, {"rel-hermite-runner", "networkpolicies"}, {"rel-hermite-postgres-0", "pods"}} {
+	for _, x := range []struct{ name, resource string }{{"rel-schnorr-panel", "services"}, {"rel-schnorr-runner", "networkpolicies"}, {"rel-schnorr-postgres-0", "pods"}} {
 		old := &metav1.PartialObjectMetadata{ObjectMeta: metav1.ObjectMeta{Name: x.name, Namespace: c.ns}}
 		c.expect(false, "delete: "+x.resource+"/"+x.name, req{gvr: gvrs[x.resource], gvk: gvk(gvrs[x.resource], kinds[x.resource]), op: admission.Delete, old: old, name: x.name})
 	}
@@ -1184,7 +1184,7 @@ func (c *checker) fields(reqs []recorded) {
 func (c *checker) rendered(docs []doc, reqs []recorded) {
 	env := runnerEnv(docs, c.ns)
 	var protected []netip.Prefix // cluster and API server CIDRs, metadata, and NAT64 forms
-	for _, s := range append(strings.Split(env["HERMITE_KUBE_CLUSTER_CIDRS"], ","),
+	for _, s := range append(strings.Split(env["SCHNORR_KUBE_CLUSTER_CIDRS"], ","),
 		"169.254.0.0/16", "100.100.100.200/32", "168.63.129.16/32", "fe80::/10", "fd00:ec2::254/128", "fd00:ec2::23/128", "fd20:ce::254/128") {
 		p := netip.MustParsePrefix(s).Masked()
 		protected = append(protected, p)
@@ -1236,7 +1236,7 @@ func (c *checker) rendered(docs []doc, reqs []recorded) {
 	c.result(slices.Equal(gotNP, wantNP), "rendered: exactly the release's NetworkPolicies", strings.Join(gotNP, " "))
 
 	dd := find[netv1.NetworkPolicy](docs, "NetworkPolicy", "-tasks-default-deny")
-	c.result(both(dd) && len(dd.Spec.PodSelector.MatchLabels) == 1 && dd.Spec.PodSelector.MatchLabels["hermite.managed_by"] == "hermite-runner" &&
+	c.result(both(dd) && len(dd.Spec.PodSelector.MatchLabels) == 1 && dd.Spec.PodSelector.MatchLabels["schnorr.managed_by"] == "schnorr-runner" &&
 		len(dd.Spec.PodSelector.MatchExpressions) == 0 && dd.Spec.Ingress == nil && dd.Spec.Egress == nil,
 		"rendered: task pods default-deny", "")
 

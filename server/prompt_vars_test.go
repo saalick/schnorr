@@ -3,7 +3,7 @@ package server
 import (
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // A stored catalog entry that collides with a global runtime var (e.g. a legacy

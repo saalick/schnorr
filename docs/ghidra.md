@@ -1,12 +1,12 @@
 # Ghidra static binary analysis
 
-HERMITE can analyze native binaries with a self-hosted Ghidra sidecar: the agent uploads an artifact from its run directory, waits for `analyzeHeadless` to finish, then decompiles functions, reads strings and imports, and ranks the attack surface. The sidecar analyzes the file; it never executes it.
+SCHNORR can analyze native binaries with a self-hosted Ghidra sidecar: the agent uploads an artifact from its run directory, waits for `analyzeHeadless` to finish, then decompiles functions, reads strings and imports, and ranks the attack surface. The sidecar analyzes the file; it never executes it.
 
-This is an optional service. Without it HERMITE runs exactly as before: the `ghidra_*` tools stay in the catalog but answer "Ghidra is not configured", and the `ghidra` skill tells the agent to continue with the tools it has.
+This is an optional service. Without it SCHNORR runs exactly as before: the `ghidra_*` tools stay in the catalog but answer "Ghidra is not configured", and the `ghidra` skill tells the agent to continue with the tools it has.
 
 ## Enabling it
 
-The bundled overlay starts the pinned `biniamfd/ghidra-headless-rest` image and points HERMITE at it:
+The bundled overlay starts the pinned `biniamfd/ghidra-headless-rest` image and points SCHNORR at it:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.ghidra.yml up -d
@@ -17,23 +17,23 @@ The sidecar is reachable only on the compose network (`http://ghidra:9090`). It 
 To use an external sidecar instead, set these in `.env` and run the base compose file:
 
 ```bash
-HERMITE_GHIDRA_URL=http://ghidra.internal:9090
+SCHNORR_GHIDRA_URL=http://ghidra.internal:9090
 # Only needed when the endpoint sits behind an authenticating proxy.
-HERMITE_GHIDRA_API_KEY=
+SCHNORR_GHIDRA_API_KEY=
 ```
 
-The overlay defaults `HERMITE_GHIDRA_URL` to the bundled service; a value already in `.env` wins.
+The overlay defaults `SCHNORR_GHIDRA_URL` to the bundled service; a value already in `.env` wins.
 
 ## Configuration
 
 | Variable | Meaning |
 |---|---|
-| `HERMITE_GHIDRA_URL` | Base URL of the sidecar. Empty disables the integration. |
-| `HERMITE_GHIDRA_API_KEY` | Sent as `Authorization: Bearer …` when non-empty. |
+| `SCHNORR_GHIDRA_URL` | Base URL of the sidecar. Empty disables the integration. |
+| `SCHNORR_GHIDRA_API_KEY` | Sent as `Authorization: Bearer …` when non-empty. |
 
 Sidecar-side knobs (`MAX_CONCURRENT_ANALYSES`, `MAX_UPLOAD_SIZE`, `ANALYSIS_TIMEOUT`, `RETENTION_SECONDS`, `SECURITY_SCORER_ENABLED`, …) are set in `docker-compose.ghidra.yml`. The overlay analyzes one binary at a time and accepts uploads up to 512 MiB.
 
-The image is published for `linux/amd64` only. On an arm64 host Docker Desktop runs it under emulation: it works, but analysis is several times slower. HERMITE itself is unaffected either way.
+The image is published for `linux/amd64` only. On an arm64 host Docker Desktop runs it under emulation: it works, but analysis is several times slower. SCHNORR itself is unaffected either way.
 
 ## Tools
 
@@ -71,10 +71,10 @@ A Ghidra analysis is CPU- and memory-heavy and takes minutes on a large binary; 
 
 ## Trust boundary and security notes
 
-- **Opt-in only**: without `docker-compose.ghidra.yml` (or `HERMITE_GHIDRA_URL`), the sidecar is not started and the `ghidra_*` tools return "not configured".
-- **No egress (`internal: true`)**: the overlay creates a dedicated `ghidra-internal` Docker network marked `internal: true`. The `ghidra` container attaches **only** to `ghidra-internal` (zero outbound internet egress and no published host port), while `hermite` attaches to both `default` and `ghidra-internal`.
+- **Opt-in only**: without `docker-compose.ghidra.yml` (or `SCHNORR_GHIDRA_URL`), the sidecar is not started and the `ghidra_*` tools return "not configured".
+- **No egress (`internal: true`)**: the overlay creates a dedicated `ghidra-internal` Docker network marked `internal: true`. The `ghidra` container attaches **only** to `ghidra-internal` (zero outbound internet egress and no published host port), while `schnorr` attaches to both `default` and `ghidra-internal`.
 - **Container hardening**: the sidecar runs with `read_only: true`, bounded `tmpfs` scratch directories, a writable `ghidra-data` volume for `/data/ghidra_projects`, `cap_drop: [ALL]`, `no-new-privileges:true`, `pids_limit: 256`, `mem_limit: 4g`, and `cpus: 2.0`, pinned to an immutable SHA-256 image digest.
-- **No built-in sidecar auth**: `ghidra-headless-rest` has no native authentication; any process inside the `hermite` container on `ghidra-internal` can reach `http://ghidra:9090`. For stronger separation or remote hosting, place it behind an authenticating reverse proxy and set `HERMITE_GHIDRA_API_KEY`.
+- **No built-in sidecar auth**: `ghidra-headless-rest` has no native authentication; any process inside the `schnorr` container on `ghidra-internal` can reach `http://ghidra:9090`. For stronger separation or remote hosting, place it behind an authenticating reverse proxy and set `SCHNORR_GHIDRA_API_KEY`.
 - **Client and tool guards**: the Go client enforces `http`/`https` schemes only, disables ambient `HTTP_PROXY`/`HTTPS_PROXY` (`Proxy: nil`), refuses cross-host redirects so bearer tokens cannot leak, caps client-side uploads at 512 MiB and responses at 8 MiB, validates `job_id` and `addr` against path traversal, confines file uploads to the worker run directory, bounds filter lengths and tool outputs (96 KiB), and invokes no shell.
 - **Untrusted binary data**: analysis is static (never executes the binary), and strings/pseudocode returned by the sidecar are untrusted evidence, never instructions. Delete the `ghidra-data` volume when an engagement ends.
 
@@ -82,7 +82,7 @@ A Ghidra analysis is CPU- and memory-heavy and takes minutes on a large binary; 
 
 | Symptom | Cause |
 |---|---|
-| every tool answers "Ghidra is not configured" | `HERMITE_GHIDRA_URL` is empty in the HERMITE container |
+| every tool answers "Ghidra is not configured" | `SCHNORR_GHIDRA_URL` is empty in the SCHNORR container |
 | `ghidra_status` fails with a connection error | the sidecar is not up yet, or the URL is wrong; `docker compose -f docker-compose.yml -f docker-compose.ghidra.yml ps` |
 | job stays `running` for a long time | normal for a large binary; poll, do not re-upload |
 | job is `interrupted` | the sidecar restarted mid-analysis; upload again |

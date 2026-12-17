@@ -140,7 +140,7 @@ const MAX_CHAT_UPLOAD_BYTES = 512 * 1024 * 1024;
 
 export { ApiError, ForbiddenError } from "@/lib/api-fetch";
 
-export const TARGET_GATE_POSTURE_REFRESH_EVENT = "hermite:target-gate-posture-refresh";
+export const TARGET_GATE_POSTURE_REFRESH_EVENT = "schnorr:target-gate-posture-refresh";
 
 function changesTargetGatePosture(method: string | undefined, path: string): boolean {
   if (method === "POST" && path === "/tasks") return true;
@@ -203,7 +203,7 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
 // a reusable session token never becomes part of the URL.
 // mockReport returns a canned Markdown report for the demo.
 function mockReport(_task?: string): string {
-  return `# Hermite Penetration Test Report — Acme Corp
+  return `# Schnorr Penetration Test Report — Acme Corp
 
 ## Overview
 - Scope: acme.com (incl. www / admin / api / shop / vpn subdomains)
@@ -367,7 +367,7 @@ export const api = {
   changePassword: (oldPassword: string, newPassword: string) =>
     post<{ ok: boolean }>("/auth/change-password", { old_password: oldPassword, new_password: newPassword }),
 
-  // ---- Hermite verified domains ----
+  // ---- Schnorr verified domains ----
   listDomains: () => get<{ domains: VerifiedDomain[] }>("/domains").then((r) => arr(r.domains)),
   addDomain: (domain: string) => post<VerifiedDomain>("/domains", { domain }),
   verifyDomain: (id: number) => post<VerifiedDomain>(`/domains/${id}/verify`, {}),
@@ -399,7 +399,7 @@ export const api = {
     credentials?: TaskCredentialInput[];
     targetGate?: boolean; // omitted = backend default (on for scoped tasks); false = explicit opt-out
     turbo?: boolean; // omitted = off
-    targetDomain?: string; // Hermite: required verified domain for non-admin callers
+    targetDomain?: string; // Schnorr: required verified domain for non-admin callers
   }) =>
     post<Task>("/tasks", {
       name: input.name ?? "",
@@ -420,7 +420,7 @@ export const api = {
       credentials: input.credentials ?? [], // test accounts declared at creation; an empty password = the agent generates and records it (#3)
       target_gate: input.targetGate, // undefined is dropped by JSON.stringify: the backend then defaults it on for scoped tasks
       turbo: input.turbo, // undefined is dropped by JSON.stringify, so an untouched form sends the same payload as before
-      target_domain: input.targetDomain, // Hermite: user must have a 'verified' row in verified_domains
+      target_domain: input.targetDomain, // Schnorr: user must have a 'verified' row in verified_domains
     }),
   taskCategories: () => get<{ categories: TaskCategory[] }>("/task-categories").then((r) => arr(r.categories)),
   updateTask: (id: string, input: { name?: string; pinned?: boolean }) => patch<Task>(`/tasks/${id}`, input),
@@ -1125,14 +1125,14 @@ export const api = {
       throw new ApiError(t("HAR export failed: {error}", { error: msg }), r.status);
     }
     const blob = await r.blob();
-    const exported = Number(r.headers.get("X-HERMITE-HAR-Exported") ?? "0") || 0;
-    const matched = Number(r.headers.get("X-HERMITE-HAR-Matched") ?? "0") || 0;
-    const truncated = r.headers.get("X-HERMITE-HAR-Truncated") === "true";
-    const truncatedReason = r.headers.get("X-HERMITE-HAR-Truncated-Reason") ?? undefined;
+    const exported = Number(r.headers.get("X-SCHNORR-HAR-Exported") ?? "0") || 0;
+    const matched = Number(r.headers.get("X-SCHNORR-HAR-Matched") ?? "0") || 0;
+    const truncated = r.headers.get("X-SCHNORR-HAR-Truncated") === "true";
+    const truncatedReason = r.headers.get("X-SCHNORR-HAR-Truncated-Reason") ?? undefined;
     const objectUrl = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = objectUrl;
-    a.download = "hermite-traffic.har";
+    a.download = "schnorr-traffic.har";
     document.body.appendChild(a);
     a.click();
     a.remove();

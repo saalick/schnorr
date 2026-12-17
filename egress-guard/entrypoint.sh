@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # egress-guard entrypoint.
 #   EGRESS_MODE           monitor (default: log only) | enforce (log + reject) | off (DNS only)
-#   HERMITE_SUBNET          the HERMITE docker network (must match docker-compose.yml)
-#   HERMITE_GATEWAY         bridge gateway IP; dnsmasq listens here
-#   HERMITE_SUBNET6         optional IPv6 subnet; when set, enforce also drops its egress
+#   SCHNORR_SUBNET          the SCHNORR docker network (must match docker-compose.yml)
+#   SCHNORR_GATEWAY         bridge gateway IP; dnsmasq listens here
+#   SCHNORR_SUBNET6         optional IPv6 subnet; when set, enforce also drops its egress
 #   EGRESS_FILTER_GATEWAY 1 = in enforce, also drop non-DNS traffic from the subnet to the
 #                         host/gateway (closes the host-proxy bypass). Off by default because
 #                         it edits the host INPUT chain. See README "Known gaps".
@@ -13,13 +13,13 @@
 # Fail-closed (enforce): a blanket deny for the subnet's egress is installed BEFORE the allowlist
 # is built and removed only after setup completes. If any setup step fails, the ERR trap leaves
 # that deny in place and exits non-zero, so Docker restarts the guard while traffic stays blocked.
-# The operator then sees the HERMITE container lose outbound connectivity (except DNS) until the
+# The operator then sees the SCHNORR container lose outbound connectivity (except DNS) until the
 # guard comes up cleanly. In monitor/off mode a setup failure is non-fatal by design (log only).
 set -Eeuo pipefail   # -E so the ERR trap fires for failures inside functions (apply_rules)
 
-SUBNET="${HERMITE_SUBNET:?HERMITE_SUBNET required}"
-GW="${HERMITE_GATEWAY:?HERMITE_GATEWAY required}"
-SUBNET6="${HERMITE_SUBNET6:-}"
+SUBNET="${SCHNORR_SUBNET:?SCHNORR_SUBNET required}"
+GW="${SCHNORR_GATEWAY:?SCHNORR_GATEWAY required}"
+SUBNET6="${SCHNORR_SUBNET6:-}"
 FILTER_GW="${EGRESS_FILTER_GATEWAY:-0}"
 TIMEOUT="${IPSET_TIMEOUT:-21600}"
 LISTS=/etc/egress-guard
@@ -32,8 +32,8 @@ IP6T=ip6tables
 command -v ip6tables-nft >/dev/null 2>&1 && IP6T=ip6tables-nft
 [ -n "${IP6TABLES_BIN:-}" ] && IP6T="$IP6TABLES_BIN"
 
-BOOT_CMT="hermite-egress-bootstrap-deny"
-V6_CMT="hermite-egress-v6-deny"
+BOOT_CMT="schnorr-egress-bootstrap-deny"
+V6_CMT="schnorr-egress-v6-deny"
 
 log() { echo "[egress-guard] $*"; }
 
@@ -74,7 +74,7 @@ bootstrap_deny() {
     $IP6T -I DOCKER-USER 1 -s "$SUBNET6" -m comment --comment "$BOOT_CMT" -j DROP 2>/dev/null \
       || log "WARN: ip6tables unavailable; IPv6 egress NOT filtered"
   elif command -v "$IP6T" >/dev/null 2>&1; then
-    log "WARN: HERMITE_SUBNET6 unset; IPv6 egress is NOT filtered (keep the HERMITE network IPv4-only)"
+    log "WARN: SCHNORR_SUBNET6 unset; IPv6 egress is NOT filtered (keep the SCHNORR network IPv4-only)"
   fi
 }
 
@@ -95,23 +95,23 @@ cleanup_rules() {
   # is correct, and on startup before setup, where re-adding happens in bootstrap_deny.
   remove_bootstrap_deny
   # filter table: detach and delete our chain
-  while $IPT -C DOCKER-USER -s "$SUBNET" ! -d "$SUBNET" -j HERMITE-EGRESS 2>/dev/null; do
-    $IPT -D DOCKER-USER -s "$SUBNET" ! -d "$SUBNET" -j HERMITE-EGRESS
+  while $IPT -C DOCKER-USER -s "$SUBNET" ! -d "$SUBNET" -j SCHNORR-EGRESS 2>/dev/null; do
+    $IPT -D DOCKER-USER -s "$SUBNET" ! -d "$SUBNET" -j SCHNORR-EGRESS
   done
-  $IPT -F HERMITE-EGRESS 2>/dev/null || true
-  $IPT -X HERMITE-EGRESS 2>/dev/null || true
+  $IPT -F SCHNORR-EGRESS 2>/dev/null || true
+  $IPT -X SCHNORR-EGRESS 2>/dev/null || true
   # optional host INPUT filter for the gateway
-  while $IPT -C INPUT -s "$SUBNET" -d "$GW" -j HERMITE-EGRESS-HOST 2>/dev/null; do
-    $IPT -D INPUT -s "$SUBNET" -d "$GW" -j HERMITE-EGRESS-HOST
+  while $IPT -C INPUT -s "$SUBNET" -d "$GW" -j SCHNORR-EGRESS-HOST 2>/dev/null; do
+    $IPT -D INPUT -s "$SUBNET" -d "$GW" -j SCHNORR-EGRESS-HOST
   done
-  $IPT -F HERMITE-EGRESS-HOST 2>/dev/null || true
-  $IPT -X HERMITE-EGRESS-HOST 2>/dev/null || true
+  $IPT -F SCHNORR-EGRESS-HOST 2>/dev/null || true
+  $IPT -X SCHNORR-EGRESS-HOST 2>/dev/null || true
   # nat table: DNS redirect
-  while $IPT -t nat -C PREROUTING -s "$SUBNET" -j HERMITE-DNS 2>/dev/null; do
-    $IPT -t nat -D PREROUTING -s "$SUBNET" -j HERMITE-DNS
+  while $IPT -t nat -C PREROUTING -s "$SUBNET" -j SCHNORR-DNS 2>/dev/null; do
+    $IPT -t nat -D PREROUTING -s "$SUBNET" -j SCHNORR-DNS
   done
-  $IPT -t nat -F HERMITE-DNS 2>/dev/null || true
-  $IPT -t nat -X HERMITE-DNS 2>/dev/null || true
+  $IPT -t nat -F SCHNORR-DNS 2>/dev/null || true
+  $IPT -t nat -X SCHNORR-DNS 2>/dev/null || true
   # persistent IPv6 deny rule installed in apply_rules
   if [ -n "$SUBNET6" ] && command -v "$IP6T" >/dev/null 2>&1; then
     while $IP6T -C DOCKER-USER -s "$SUBNET6" -m comment --comment "$V6_CMT" -j DROP 2>/dev/null; do
@@ -121,47 +121,47 @@ cleanup_rules() {
 }
 
 apply_rules() {
-  ipset create hermite_allow hash:ip timeout "$TIMEOUT" -exist
-  ipset flush hermite_allow   # drop IPs allowed in a previous run: a host removed from the
+  ipset create schnorr_allow hash:ip timeout "$TIMEOUT" -exist
+  ipset flush schnorr_allow   # drop IPs allowed in a previous run: a host removed from the
                             # lists must not stay reachable until the ipset timeout expires.
-  ipset create hermite_scope hash:net -exist
-  ipset flush hermite_scope
+  ipset create schnorr_scope hash:net -exist
+  ipset flush schnorr_scope
   local n=0
-  while read -r cidr; do ipset add hermite_scope "$cidr" -exist && n=$((n+1)); done < <(read_list "$LISTS/scope-cidrs.txt")
+  while read -r cidr; do ipset add schnorr_scope "$cidr" -exist && n=$((n+1)); done < <(read_list "$LISTS/scope-cidrs.txt")
   log "scope CIDRs loaded: $n"
 
   [ "$MODE" = off ] && { log "mode off: no firewall rules"; return; }
 
-  # Redirect every DNS query leaving the HERMITE network to dnsmasq, so tools with
+  # Redirect every DNS query leaving the SCHNORR network to dnsmasq, so tools with
   # hard-coded resolvers (dnsx, bbot, dig @8.8.8.8) still populate the allowlist.
-  $IPT -t nat -N HERMITE-DNS
-  $IPT -t nat -A HERMITE-DNS -d "$GW" -j RETURN
-  $IPT -t nat -A HERMITE-DNS -p udp --dport 53 -j DNAT --to-destination "$GW:53"
-  $IPT -t nat -A HERMITE-DNS -p tcp --dport 53 -j DNAT --to-destination "$GW:53"
-  $IPT -t nat -I PREROUTING 1 -s "$SUBNET" -j HERMITE-DNS
+  $IPT -t nat -N SCHNORR-DNS
+  $IPT -t nat -A SCHNORR-DNS -d "$GW" -j RETURN
+  $IPT -t nat -A SCHNORR-DNS -p udp --dport 53 -j DNAT --to-destination "$GW:53"
+  $IPT -t nat -A SCHNORR-DNS -p tcp --dport 53 -j DNAT --to-destination "$GW:53"
+  $IPT -t nat -I PREROUTING 1 -s "$SUBNET" -j SCHNORR-DNS
 
-  $IPT -N HERMITE-EGRESS
-  $IPT -A HERMITE-EGRESS -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
-  $IPT -A HERMITE-EGRESS -m set --match-set hermite_allow dst -j RETURN
-  $IPT -A HERMITE-EGRESS -m set --match-set hermite_scope dst -j RETURN
-  $IPT -A HERMITE-EGRESS -m limit --limit 30/min --limit-burst 60 -j LOG --log-prefix "HERMITE-EGRESS-$MODE " --log-level 4
+  $IPT -N SCHNORR-EGRESS
+  $IPT -A SCHNORR-EGRESS -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN
+  $IPT -A SCHNORR-EGRESS -m set --match-set schnorr_allow dst -j RETURN
+  $IPT -A SCHNORR-EGRESS -m set --match-set schnorr_scope dst -j RETURN
+  $IPT -A SCHNORR-EGRESS -m limit --limit 30/min --limit-burst 60 -j LOG --log-prefix "SCHNORR-EGRESS-$MODE " --log-level 4
   if [ "$MODE" = enforce ]; then
-    $IPT -A HERMITE-EGRESS -p tcp -j REJECT --reject-with tcp-reset
-    $IPT -A HERMITE-EGRESS -j REJECT --reject-with icmp-port-unreachable
+    $IPT -A SCHNORR-EGRESS -p tcp -j REJECT --reject-with tcp-reset
+    $IPT -A SCHNORR-EGRESS -j REJECT --reject-with icmp-port-unreachable
   else
-    $IPT -A HERMITE-EGRESS -j RETURN
+    $IPT -A SCHNORR-EGRESS -j RETURN
   fi
-  $IPT -I DOCKER-USER 1 -s "$SUBNET" ! -d "$SUBNET" -j HERMITE-EGRESS
+  $IPT -I DOCKER-USER 1 -s "$SUBNET" ! -d "$SUBNET" -j SCHNORR-EGRESS
 
   # Optional: close the host-proxy bypass. Traffic from the container to the host/gateway goes
   # through the host INPUT chain, not DOCKER-USER (FORWARD), so a proxy bound on the gateway is
   # otherwise reachable. Off by default because it edits the host INPUT chain.
   if [ "$MODE" = enforce ] && [ "$FILTER_GW" = 1 ]; then
-    $IPT -N HERMITE-EGRESS-HOST 2>/dev/null || $IPT -F HERMITE-EGRESS-HOST
-    $IPT -A HERMITE-EGRESS-HOST -p udp --dport 53 -j RETURN
-    $IPT -A HERMITE-EGRESS-HOST -p tcp --dport 53 -j RETURN
-    $IPT -A HERMITE-EGRESS-HOST -j REJECT --reject-with icmp-port-unreachable
-    $IPT -I INPUT 1 -s "$SUBNET" -d "$GW" -j HERMITE-EGRESS-HOST
+    $IPT -N SCHNORR-EGRESS-HOST 2>/dev/null || $IPT -F SCHNORR-EGRESS-HOST
+    $IPT -A SCHNORR-EGRESS-HOST -p udp --dport 53 -j RETURN
+    $IPT -A SCHNORR-EGRESS-HOST -p tcp --dport 53 -j RETURN
+    $IPT -A SCHNORR-EGRESS-HOST -j REJECT --reject-with icmp-port-unreachable
+    $IPT -I INPUT 1 -s "$SUBNET" -d "$GW" -j SCHNORR-EGRESS-HOST
     log "gateway filter on: only DNS to $GW allowed from the subnet"
   fi
 
@@ -190,7 +190,7 @@ write_dnsmasq_conf() {
     fi
   } > "$CONF"
   local n=0
-  while read -r d; do echo "ipset=/$d/hermite_allow" >> "$CONF"; n=$((n+1)); done < <(read_list "$LISTS/base-domains.txt"; read_list "$LISTS/scope-domains.txt")
+  while read -r d; do echo "ipset=/$d/schnorr_allow" >> "$CONF"; n=$((n+1)); done < <(read_list "$LISTS/base-domains.txt"; read_list "$LISTS/scope-domains.txt")
   log "allowed domain suffixes: $n"
 }
 

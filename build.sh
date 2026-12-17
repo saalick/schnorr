@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# HERMITE cross-platform release builder.
+# SCHNORR cross-platform release builder.
 #
 # The default mode builds one target and embeds the already-exported frontend.
 # `./build.sh --release` builds and packages all supported desktop/server targets.
 #
 # Environment variables:
-#   HERMITE_TARGET_OS=linux             One target OS in single-target mode.
-#   HERMITE_TARGET_ARCH=amd64           One target arch in single-target mode.
-#   HERMITE_TARGETS=linux/amd64,...     Comma-separated targets for multi-target mode.
-#   HERMITE_BUILD_VERSION=vX.Y.Z        Version embedded in the binary and archive name.
-#   HERMITE_OUTPUT=/path/to/hermite       Explicit binary path in single-target mode.
-#   HERMITE_OUTPUT_DIR=dist             Directory for default binary paths.
-#   HERMITE_PACKAGE=1                   Create a zip archive for each target.
-#   HERMITE_PACKAGE_DIR=dist            Directory for release archives.
-#   HERMITE_COMPRESS=off                UPX mode: off, auto, or required.
-#   HERMITE_UPX_ARGS="--best --lzma"    Arguments passed to UPX.
-#   HERMITE_SKIP_FRONTEND=1             Reuse server/webui/dist (for CI artifact builds).
-#   HERMITE_SKIP_NPM_CI=1               Skip npm ci while rebuilding the frontend.
-#   HERMITE_GOSUMDB=sum.golang.org      Go checksum database.
+#   SCHNORR_TARGET_OS=linux             One target OS in single-target mode.
+#   SCHNORR_TARGET_ARCH=amd64           One target arch in single-target mode.
+#   SCHNORR_TARGETS=linux/amd64,...     Comma-separated targets for multi-target mode.
+#   SCHNORR_BUILD_VERSION=vX.Y.Z        Version embedded in the binary and archive name.
+#   SCHNORR_OUTPUT=/path/to/schnorr       Explicit binary path in single-target mode.
+#   SCHNORR_OUTPUT_DIR=dist             Directory for default binary paths.
+#   SCHNORR_PACKAGE=1                   Create a zip archive for each target.
+#   SCHNORR_PACKAGE_DIR=dist            Directory for release archives.
+#   SCHNORR_COMPRESS=off                UPX mode: off, auto, or required.
+#   SCHNORR_UPX_ARGS="--best --lzma"    Arguments passed to UPX.
+#   SCHNORR_SKIP_FRONTEND=1             Reuse server/webui/dist (for CI artifact builds).
+#   SCHNORR_SKIP_NPM_CI=1               Skip npm ci while rebuilding the frontend.
+#   SCHNORR_GOSUMDB=sum.golang.org      Go checksum database.
 set -euo pipefail
 
 cd "$(cd "$(dirname "$0")" && pwd)"
@@ -41,21 +41,21 @@ Options:
   --no-compress          No UPX; use only Go linker trimming and zip compression
   --help                 Show this help
 
-The multi-target list can be overridden via HERMITE_TARGETS, e.g.:
-  HERMITE_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
+The multi-target list can be overridden via SCHNORR_TARGETS, e.g.:
+  SCHNORR_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
 EOF
 }
 
 RELEASE_TARGETS_DEFAULT="linux/amd64,linux/arm64,darwin/amd64,darwin/arm64,windows/amd64"
-HERMITE_RELEASE="${HERMITE_RELEASE:-0}"
-HERMITE_COMPRESS="${HERMITE_COMPRESS:-off}"
-HERMITE_PACKAGE="${HERMITE_PACKAGE:-0}"
+SCHNORR_RELEASE="${SCHNORR_RELEASE:-0}"
+SCHNORR_COMPRESS="${SCHNORR_COMPRESS:-off}"
+SCHNORR_PACKAGE="${SCHNORR_PACKAGE:-0}"
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --release)
-      HERMITE_RELEASE=1
-      HERMITE_PACKAGE=1
+      SCHNORR_RELEASE=1
+      SCHNORR_PACKAGE=1
       shift
       ;;
     --target)
@@ -63,20 +63,20 @@ while [ "$#" -gt 0 ]; do
       target_arg="$2"
       case "$target_arg" in
         */*)
-          HERMITE_TARGET_OS="${target_arg%%/*}"
-          HERMITE_TARGET_ARCH="${target_arg##*/}"
-          HERMITE_TARGETS="$target_arg"
+          SCHNORR_TARGET_OS="${target_arg%%/*}"
+          SCHNORR_TARGET_ARCH="${target_arg##*/}"
+          SCHNORR_TARGETS="$target_arg"
           ;;
         *) die "target must be OS/ARCH, e.g. linux/amd64" ;;
       esac
       shift 2
       ;;
     --no-compress)
-      HERMITE_COMPRESS=0
+      SCHNORR_COMPRESS=0
       shift
       ;;
     --upx)
-      HERMITE_COMPRESS=required
+      SCHNORR_COMPRESS=required
       shift
       ;;
     --help|-h)
@@ -89,49 +89,49 @@ done
 
 command -v go >/dev/null 2>&1 || die "Go not detected (the project requires Go 1.26 or newer)"
 
-HERMITE_GOSUMDB="${HERMITE_GOSUMDB:-sum.golang.org}"
-if [ -z "${HERMITE_BUILD_VERSION:-}" ]; then
+SCHNORR_GOSUMDB="${SCHNORR_GOSUMDB:-sum.golang.org}"
+if [ -z "${SCHNORR_BUILD_VERSION:-}" ]; then
   if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    HERMITE_BUILD_VERSION="$(git describe --tags --always --dirty)"
+    SCHNORR_BUILD_VERSION="$(git describe --tags --always --dirty)"
   else
-    HERMITE_BUILD_VERSION="dev"
+    SCHNORR_BUILD_VERSION="dev"
   fi
 fi
 # Release tags are commonly passed with a v prefix; keep the binary version consistent.
-HERMITE_BUILD_VERSION="${HERMITE_BUILD_VERSION#v}"
+SCHNORR_BUILD_VERSION="${SCHNORR_BUILD_VERSION#v}"
 # Source revision, shown by /health and the UI next to the version. Docker builds
 # pass it explicitly because the build context has no .git; a local build derives
 # it from the checkout.
-HERMITE_REVISION="${HERMITE_REVISION:-}"
-if [ -z "$HERMITE_REVISION" ] && command -v git >/dev/null 2>&1 \
+SCHNORR_REVISION="${SCHNORR_REVISION:-}"
+if [ -z "$SCHNORR_REVISION" ] && command -v git >/dev/null 2>&1 \
    && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  HERMITE_REVISION="$(git rev-parse HEAD 2>/dev/null || true)"
+  SCHNORR_REVISION="$(git rev-parse HEAD 2>/dev/null || true)"
 fi
-HERMITE_OUTPUT_DIR="${HERMITE_OUTPUT_DIR:-dist}"
-HERMITE_PACKAGE_DIR="${HERMITE_PACKAGE_DIR:-$HERMITE_OUTPUT_DIR}"
-HERMITE_UPX_ARGS="${HERMITE_UPX_ARGS:---best --lzma}"
+SCHNORR_OUTPUT_DIR="${SCHNORR_OUTPUT_DIR:-dist}"
+SCHNORR_PACKAGE_DIR="${SCHNORR_PACKAGE_DIR:-$SCHNORR_OUTPUT_DIR}"
+SCHNORR_UPX_ARGS="${SCHNORR_UPX_ARGS:---best --lzma}"
 
-if [ "${HERMITE_RELEASE}" = "1" ]; then
-  HERMITE_TARGETS="${HERMITE_TARGETS:-$RELEASE_TARGETS_DEFAULT}"
+if [ "${SCHNORR_RELEASE}" = "1" ]; then
+  SCHNORR_TARGETS="${SCHNORR_TARGETS:-$RELEASE_TARGETS_DEFAULT}"
 else
-  HERMITE_TARGET_OS="${HERMITE_TARGET_OS:-$(GOSUMDB="$HERMITE_GOSUMDB" go env GOOS)}"
-  HERMITE_TARGET_ARCH="${HERMITE_TARGET_ARCH:-$(GOSUMDB="$HERMITE_GOSUMDB" go env GOARCH)}"
-  HERMITE_TARGETS="${HERMITE_TARGETS:-${HERMITE_TARGET_OS}/${HERMITE_TARGET_ARCH}}"
+  SCHNORR_TARGET_OS="${SCHNORR_TARGET_OS:-$(GOSUMDB="$SCHNORR_GOSUMDB" go env GOOS)}"
+  SCHNORR_TARGET_ARCH="${SCHNORR_TARGET_ARCH:-$(GOSUMDB="$SCHNORR_GOSUMDB" go env GOARCH)}"
+  SCHNORR_TARGETS="${SCHNORR_TARGETS:-${SCHNORR_TARGET_OS}/${SCHNORR_TARGET_ARCH}}"
 fi
 
-if [ "${HERMITE_SKIP_FRONTEND:-0}" = "1" ]; then
-  [ -d server/webui/dist ] || die "HERMITE_SKIP_FRONTEND=1 but server/webui/dist does not exist"
+if [ "${SCHNORR_SKIP_FRONTEND:-0}" = "1" ]; then
+  [ -d server/webui/dist ] || die "SCHNORR_SKIP_FRONTEND=1 but server/webui/dist does not exist"
 else
   command -v npm >/dev/null 2>&1 || die "npm not detected (building the frontend static assets requires Node.js/npm)"
   # Next.js 16 requires Node >= 20.9; CI and the Dockerfile use Node 22.
   node_ver="$(node --version 2>/dev/null | sed 's/^v//')"
   node_major="${node_ver%%.*}"; node_rest="${node_ver#*.}"; node_minor="${node_rest%%.*}"
   if [ -z "$node_major" ] || [ "$node_major" -lt 20 ] || { [ "$node_major" -eq 20 ] && [ "${node_minor:-0}" -lt 9 ]; }; then
-    die "Node.js >= 20.9 is required to build the frontend (found ${node_ver:-none}); Node 22 LTS recommended. Install via nvm/fnm/NodeSource, or set HERMITE_SKIP_FRONTEND=1 to reuse server/webui/dist."
+    die "Node.js >= 20.9 is required to build the frontend (found ${node_ver:-none}); Node 22 LTS recommended. Install via nvm/fnm/NodeSource, or set SCHNORR_SKIP_FRONTEND=1 to reuse server/webui/dist."
   fi
   command -v rsync >/dev/null 2>&1 || die "rsync not detected"
   info "Building frontend static assets"
-  if [ "${HERMITE_SKIP_NPM_CI:-0}" != "1" ]; then
+  if [ "${SCHNORR_SKIP_NPM_CI:-0}" != "1" ]; then
     (cd web && npm ci --ignore-scripts)
   fi
   (cd web && npm run build:static)
@@ -143,29 +143,29 @@ fi
 compress_binary() {
   binary="$1"
   goos="$2"
-  case "$HERMITE_COMPRESS" in
+  case "$SCHNORR_COMPRESS" in
     0|off|false|none)
       info "Skipping UPX: $binary"
       return 0
       ;;
     auto|required|true|1) ;;
-    *) die "HERMITE_COMPRESS must be off, auto, or required" ;;
+    *) die "SCHNORR_COMPRESS must be off, auto, or required" ;;
   esac
 
   if ! command -v upx >/dev/null 2>&1; then
-    if [ "$HERMITE_COMPRESS" = "required" ]; then
-      die "HERMITE_COMPRESS=required but upx was not detected"
+    if [ "$SCHNORR_COMPRESS" = "required" ]; then
+      die "SCHNORR_COMPRESS=required but upx was not detected"
     fi
     warn "upx not detected; keeping the linker-compressed result: $binary"
     return 0
   fi
 
   before=$(wc -c < "$binary" | tr -d ' ')
-  upx_args="$HERMITE_UPX_ARGS"
+  upx_args="$SCHNORR_UPX_ARGS"
   [ "$goos" = "darwin" ] && upx_args="$upx_args --force-macos"
   # shellcheck disable=SC2086
   if ! upx $upx_args -- "$binary"; then
-    if [ "$HERMITE_COMPRESS" = "required" ]; then
+    if [ "$SCHNORR_COMPRESS" = "required" ]; then
       die "UPX compression failed: $binary"
     fi
     warn "UPX does not support this target format; keeping the uncompressed binary: $binary"
@@ -179,19 +179,19 @@ package_binary() {
   binary="$1"
   goos="$2"
   goarch="$3"
-  package_name="hermite-${HERMITE_BUILD_VERSION}-${goos}-${goarch}"
-  package_root="${HERMITE_PACKAGE_DIR}/${package_name}"
-  archive="${HERMITE_PACKAGE_DIR}/${package_name}.zip"
+  package_name="schnorr-${SCHNORR_BUILD_VERSION}-${goos}-${goarch}"
+  package_root="${SCHNORR_PACKAGE_DIR}/${package_name}"
+  archive="${SCHNORR_PACKAGE_DIR}/${package_name}.zip"
 
   command -v zip >/dev/null 2>&1 || die "packaging requires zip"
   rm -rf "$package_root" "$archive"
   mkdir -p "$package_root"
-  # HERMITE_OUTPUT controls the build path, but the launchers use a fixed name.
-  local packaged_binary=hermite
-  if [ "$goos" = windows ]; then packaged_binary=hermite.exe; fi
+  # SCHNORR_OUTPUT controls the build path, but the launchers use a fixed name.
+  local packaged_binary=schnorr
+  if [ "$goos" = windows ]; then packaged_binary=schnorr.exe; fi
   cp "$binary" "$package_root/$packaged_binary"
   # The guardian start script is the official entry point: the page's one-click
-  # update relies on it to relaunch the process after it exits; running the hermite
+  # update relies on it to relaunch the process after it exits; running the schnorr
   # binary directly means it never comes back up after an update. Ship only the one
   # matching the target OS.
   if [ "$goos" = "windows" ]; then
@@ -205,7 +205,7 @@ package_binary() {
   rm -rf "$package_root/wordlists/seclists" "$package_root/wordlists/upstream" "$package_root/wordlists/.cache"
   cp config.example.json "$package_root/"
   if [ -f README.md ]; then cp README.md "$package_root/"; fi
-  (cd "$HERMITE_PACKAGE_DIR" && zip -q -r -9 "$(basename "$archive")" "$(basename "$package_root")")
+  (cd "$SCHNORR_PACKAGE_DIR" && zip -q -r -9 "$(basename "$archive")" "$(basename "$package_root")")
   rm -rf "$package_root"
   ok "Release archive: $archive"
 }
@@ -223,19 +223,19 @@ build_target() {
     *) die "unsupported OS: $goos (supported: linux, darwin, windows)" ;;
   esac
 
-  binary_name="hermite"
-  [ "$goos" = "windows" ] && binary_name="hermite.exe"
-  if [ -n "${HERMITE_OUTPUT:-}" ] && [ "$HERMITE_RELEASE" != "1" ]; then
-    output="$HERMITE_OUTPUT"
+  binary_name="schnorr"
+  [ "$goos" = "windows" ] && binary_name="schnorr.exe"
+  if [ -n "${SCHNORR_OUTPUT:-}" ] && [ "$SCHNORR_RELEASE" != "1" ]; then
+    output="$SCHNORR_OUTPUT"
   else
-    output="${HERMITE_OUTPUT_DIR}/hermite-${goos}-${goarch}/${binary_name}"
+    output="${SCHNORR_OUTPUT_DIR}/schnorr-${goos}-${goarch}/${binary_name}"
   fi
   mkdir -p "$(dirname "$output")"
 
-  info "Compiling ${goos}/${goarch}, version ${HERMITE_BUILD_VERSION}${HERMITE_REVISION:+ (${HERMITE_REVISION:0:12})}"
-  LDFLAGS="-s -w -buildid= -X main.version=${HERMITE_BUILD_VERSION}"
-  [ -n "${HERMITE_REVISION:-}" ] && LDFLAGS="${LDFLAGS} -X main.revision=${HERMITE_REVISION}"
-  GOSUMDB="$HERMITE_GOSUMDB" \
+  info "Compiling ${goos}/${goarch}, version ${SCHNORR_BUILD_VERSION}${SCHNORR_REVISION:+ (${SCHNORR_REVISION:0:12})}"
+  LDFLAGS="-s -w -buildid= -X main.version=${SCHNORR_BUILD_VERSION}"
+  [ -n "${SCHNORR_REVISION:-}" ] && LDFLAGS="${LDFLAGS} -X main.revision=${SCHNORR_REVISION}"
+  GOSUMDB="$SCHNORR_GOSUMDB" \
   CGO_ENABLED=0 \
   GOOS="$goos" \
   GOARCH="$goarch" \
@@ -244,21 +244,21 @@ build_target() {
     -trimpath \
     -ldflags "${LDFLAGS}" \
     -o "$output" \
-    ./cmd/hermite
+    ./cmd/schnorr
 
   compress_binary "$output" "$goos"
   if command -v file >/dev/null 2>&1; then file "$output"; fi
-  if [ "$HERMITE_PACKAGE" = "1" ]; then package_binary "$output" "$goos" "$goarch"; fi
+  if [ "$SCHNORR_PACKAGE" = "1" ]; then package_binary "$output" "$goos" "$goarch"; fi
   ok "Build complete: $output"
 }
 
 write_checksums() {
-  [ "$HERMITE_PACKAGE" = "1" ] || return 0
-  checksum_file="$HERMITE_PACKAGE_DIR/SHA256SUMS"
+  [ "$SCHNORR_PACKAGE" = "1" ] || return 0
+  checksum_file="$SCHNORR_PACKAGE_DIR/SHA256SUMS"
   if command -v sha256sum >/dev/null 2>&1; then
-    (cd "$HERMITE_PACKAGE_DIR" && for archive in *.zip; do sha256sum "$archive"; done > "$(basename "$checksum_file")")
+    (cd "$SCHNORR_PACKAGE_DIR" && for archive in *.zip; do sha256sum "$archive"; done > "$(basename "$checksum_file")")
   elif command -v shasum >/dev/null 2>&1; then
-    (cd "$HERMITE_PACKAGE_DIR" && for archive in *.zip; do shasum -a 256 "$archive"; done > "$(basename "$checksum_file")")
+    (cd "$SCHNORR_PACKAGE_DIR" && for archive in *.zip; do shasum -a 256 "$archive"; done > "$(basename "$checksum_file")")
   else
     warn "Neither sha256sum nor shasum detected; skipping SHA256SUMS"
     return 0
@@ -266,21 +266,21 @@ write_checksums() {
   ok "Checksum file: $checksum_file"
 }
 
-mkdir -p "$HERMITE_OUTPUT_DIR"
-if [ "$HERMITE_PACKAGE" = "1" ]; then mkdir -p "$HERMITE_PACKAGE_DIR"; fi
+mkdir -p "$SCHNORR_OUTPUT_DIR"
+if [ "$SCHNORR_PACKAGE" = "1" ]; then mkdir -p "$SCHNORR_PACKAGE_DIR"; fi
 
 old_ifs="$IFS"
 IFS=','
-read -r -a targets <<< "$HERMITE_TARGETS"
+read -r -a targets <<< "$SCHNORR_TARGETS"
 IFS="$old_ifs"
-[ "${#targets[@]}" -gt 0 ] || die "HERMITE_TARGETS must not be empty"
+[ "${#targets[@]}" -gt 0 ] || die "SCHNORR_TARGETS must not be empty"
 for target in "${targets[@]}"; do
   target="${target//[[:space:]]/}"
   [ -n "$target" ] || continue
   build_target "$target"
 done
 
-if [ "$HERMITE_PACKAGE" = "1" ]; then
+if [ "$SCHNORR_PACKAGE" = "1" ]; then
   write_checksums
-  info "Release packages generated in: $HERMITE_PACKAGE_DIR"
+  info "Release packages generated in: $SCHNORR_PACKAGE_DIR"
 fi

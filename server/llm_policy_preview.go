@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/llmpolicy"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/llmpolicy"
 )
 
 // previewLLMPolicy resolves draft settings without credentials, database access,

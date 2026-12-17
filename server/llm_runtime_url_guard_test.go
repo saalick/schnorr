@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
 	"github.com/Autumn-27/norma/llm"
 )
 
@@ -72,7 +72,7 @@ func saveProfileRequest(s *Server, profile map[string]any) *httptest.ResponseRec
 }
 
 // A profile whose base_url the connection test refuses (here a loopback
-// address not listed in HERMITE_LLM_PRIVATE_ENDPOINTS) is refused when saved, and
+// address not listed in SCHNORR_LLM_PRIVATE_ENDPOINTS) is refused when saved, and
 // one stored by an earlier release is never contacted at run time: neither the
 // per-profile provider nor the global one sends it a request or the stored key.
 func TestLLMRuntimeRefusesGuardedBaseURL(t *testing.T) {
@@ -118,7 +118,7 @@ func TestLLMRuntimeRefusesGuardedBaseURL(t *testing.T) {
 }
 
 // Local model servers the guard allows keep working, at save and at run time:
-// an exact host:port listed in HERMITE_LLM_PRIVATE_ENDPOINTS, for an OpenAI
+// an exact host:port listed in SCHNORR_LLM_PRIVATE_ENDPOINTS, for an OpenAI
 // compatible server (vLLM) and an Ollama profile, and the built-in Ollama
 // default when the base URL is left empty.
 func TestLLMRuntimeKeepsAllowedLocalServers(t *testing.T) {

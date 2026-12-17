@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/evidence"
-	"github.com/hermite-sec/hermite/report"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/evidence"
+	"github.com/schnorr-sec/schnorr/report"
 )
 
 func writeFindingsEvidenceZip(out io.Writer, findings []*db.DBFinding, stage string, now time.Time) error {

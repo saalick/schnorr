@@ -1,4 +1,4 @@
-# HERMITE bundled ffuf wordlists
+# SCHNORR bundled ffuf wordlists
 
 Small, curated, offline-first wordlists so `ffuf` works out of the box in every
 deployment (Docker image, release zip, local checkout) without downloading
@@ -16,15 +16,15 @@ When running locally (no Docker), the same files are at `./wordlists/`.
 
 ## Image footprint and licenses
 
-The 4 bundled wordlists are curated in-house for HERMITE (not redistributed
-third-party files) and are licensed under **AGPL-3.0** (same as HERMITE):
+The 4 bundled wordlists are curated in-house for SCHNORR (not redistributed
+third-party files) and are licensed under **AGPL-3.0** (same as SCHNORR):
 
 | File | Entries | Size (bytes) | License | Source |
 |---|---:|---:|---|---|
-| `common.txt` | 391 | 3,091 | AGPL-3.0 | HERMITE curated |
-| `api.txt` | 964 | 10,121 | AGPL-3.0 | HERMITE curated |
-| `subdomains.txt` | 453 | 3,160 | AGPL-3.0 | HERMITE curated |
-| `params.txt` | 949 | 9,641 | AGPL-3.0 | HERMITE curated |
+| `common.txt` | 391 | 3,091 | AGPL-3.0 | SCHNORR curated |
+| `api.txt` | 964 | 10,121 | AGPL-3.0 | SCHNORR curated |
+| `subdomains.txt` | 453 | 3,160 | AGPL-3.0 | SCHNORR curated |
+| `params.txt` | 949 | 9,641 | AGPL-3.0 | SCHNORR curated |
 | **Wordlists subtotal** | **2,757** | **26,013** | | |
 
 The list files hold entries only, with no comment header: ffuf reads every line,

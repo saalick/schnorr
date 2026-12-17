@@ -1,7 +1,7 @@
-# HERMITE isolated per-task worker image (CONTRACT.md §4).
+# SCHNORR isolated per-task worker image (CONTRACT.md §4).
 # Runs as uid/gid 10001, read-only rootfs, cap_drop ALL, no-new-privileges,
 # mounted ONLY with /app/data/tasks/<id>:/workspace:rw and connected ONLY to
-# the per-task internal network hermite-task-<id>.
+# the per-task internal network schnorr-task-<id>.
 FROM --platform=$BUILDPLATFORM golang:1.26.12-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff AS wrap-build
 WORKDIR /src
 ARG TARGETOS=linux
@@ -34,18 +34,18 @@ COPY go.mod go.sum ./
 COPY sandbox/ ./sandbox/
 COPY internal/managementnet/ ./internal/managementnet/
 COPY android/ ./android/
-COPY cmd/hermite-exec-wrap/ ./cmd/hermite-exec-wrap/
-COPY cmd/hermite-nmap/ ./cmd/hermite-nmap/
-COPY cmd/hermite-adb-relay/ ./cmd/hermite-adb-relay/
-COPY cmd/hermite-adb-broker/ ./cmd/hermite-adb-broker/
-COPY cmd/hermite-adb/ ./cmd/hermite-adb/
-COPY cmd/hermite-android-surface/ ./cmd/hermite-android-surface/
-RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/hermite-exec-wrap ./cmd/hermite-exec-wrap \
- && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/hermite-nmap ./cmd/hermite-nmap \
- && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/hermite-adb-relay ./cmd/hermite-adb-relay \
- && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/hermite-adb-broker ./cmd/hermite-adb-broker \
- && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/adb ./cmd/hermite-adb \
- && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/hermite-android-surface ./cmd/hermite-android-surface
+COPY cmd/schnorr-exec-wrap/ ./cmd/schnorr-exec-wrap/
+COPY cmd/schnorr-nmap/ ./cmd/schnorr-nmap/
+COPY cmd/schnorr-adb-relay/ ./cmd/schnorr-adb-relay/
+COPY cmd/schnorr-adb-broker/ ./cmd/schnorr-adb-broker/
+COPY cmd/schnorr-adb/ ./cmd/schnorr-adb/
+COPY cmd/schnorr-android-surface/ ./cmd/schnorr-android-surface/
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/schnorr-exec-wrap ./cmd/schnorr-exec-wrap \
+ && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/schnorr-nmap ./cmd/schnorr-nmap \
+ && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/schnorr-adb-relay ./cmd/schnorr-adb-relay \
+ && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/schnorr-adb-broker ./cmd/schnorr-adb-broker \
+ && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/adb ./cmd/schnorr-adb \
+ && CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/schnorr-android-surface ./cmd/schnorr-android-surface
 
 FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
 ARG TARGETARCH
@@ -67,47 +67,47 @@ RUN set -eux; \
     chmod 0755 /mnt/extra; \
     find / -xdev -perm /6000 -type f -exec chmod a-s {} +
 
-# hermite-runner sets PYTHONPYCACHEPREFIX to this directory so Python never reads
+# schnorr-runner sets PYTHONPYCACHEPREFIX to this directory so Python never reads
 # a __pycache__ shipped inside /workspace. Prebuilding the system modules here
 # keeps imports from recompiling the stdlib on every run.
-RUN python3 -X pycache_prefix=/usr/local/lib/hermite-pycache -m compileall -q -j0 \
+RUN python3 -X pycache_prefix=/usr/local/lib/schnorr-pycache -m compileall -q -j0 \
       "$(python3 -c 'import sysconfig; print(sysconfig.get_path("stdlib"))')" /usr/lib/python3/dist-packages
 
 # Pinned platform-tools adb client. Google publishes Linux platform-tools only
 # for amd64; on arm64 the shim stays installed and reports the missing client.
 RUN set -eux; \
-    mkdir -p /usr/local/lib/hermite-adb; \
+    mkdir -p /usr/local/lib/schnorr-adb; \
     if [ "${TARGETARCH:-amd64}" = "amd64" ]; then \
       curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
         "https://dl.google.com/android/repository/platform-tools_r${ANDROID_PLATFORM_TOOLS_VERSION}-linux.zip" \
         -o /tmp/platform-tools.zip; \
       echo "${ANDROID_PLATFORM_TOOLS_SHA256}  /tmp/platform-tools.zip" | sha256sum -c -; \
       python3 -c "import zipfile; zipfile.ZipFile('/tmp/platform-tools.zip').extract('platform-tools/adb', '/tmp/pt')"; \
-      install -m 0755 /tmp/pt/platform-tools/adb /usr/local/lib/hermite-adb/adb.real; \
+      install -m 0755 /tmp/pt/platform-tools/adb /usr/local/lib/schnorr-adb/adb.real; \
       rm -rf /tmp/platform-tools.zip /tmp/pt; \
     fi
 
-COPY --from=wrap-build /out/hermite-exec-wrap /usr/local/bin/hermite-exec-wrap
-RUN chmod 0755 /usr/local/bin/hermite-exec-wrap
+COPY --from=wrap-build /out/schnorr-exec-wrap /usr/local/bin/schnorr-exec-wrap
+RUN chmod 0755 /usr/local/bin/schnorr-exec-wrap
 
-# nmap on the worker PATH is the task-proxy TCP connect scan (cmd/hermite-nmap):
+# nmap on the worker PATH is the task-proxy TCP connect scan (cmd/schnorr-nmap):
 # /usr/local/bin comes before /usr/bin, and the stock /usr/bin/nmap has no route.
-COPY --from=wrap-build /out/hermite-nmap /usr/local/bin/nmap
+COPY --from=wrap-build /out/schnorr-nmap /usr/local/bin/nmap
 RUN chmod 0755 /usr/local/bin/nmap
 
-# Worker-side ADB relay: SOCKS5 CONNECT through the task egress proxy (cmd/hermite-adb-relay).
-COPY --from=wrap-build /out/hermite-adb-relay /usr/local/bin/hermite-adb-relay
-RUN chmod 0755 /usr/local/bin/hermite-adb-relay
+# Worker-side ADB relay: SOCKS5 CONNECT through the task egress proxy (cmd/schnorr-adb-relay).
+COPY --from=wrap-build /out/schnorr-adb-relay /usr/local/bin/schnorr-adb-relay
+RUN chmod 0755 /usr/local/bin/schnorr-adb-relay
 
-# Task-scoped ADB client shim and broker (cmd/hermite-adb, cmd/hermite-adb-broker).
+# Task-scoped ADB client shim and broker (cmd/schnorr-adb, cmd/schnorr-adb-broker).
 COPY --from=wrap-build /out/adb /usr/local/bin/adb
 RUN chmod 0755 /usr/local/bin/adb
-COPY --from=wrap-build /out/hermite-adb-broker /usr/local/bin/hermite-adb-broker
-RUN chmod 0755 /usr/local/bin/hermite-adb-broker
+COPY --from=wrap-build /out/schnorr-adb-broker /usr/local/bin/schnorr-adb-broker
+RUN chmod 0755 /usr/local/bin/schnorr-adb-broker
 
-# Offline APK static surface extraction (cmd/hermite-android-surface).
-COPY --from=wrap-build /out/hermite-android-surface /usr/local/bin/hermite-android-surface
-RUN chmod 0755 /usr/local/bin/hermite-android-surface
+# Offline APK static surface extraction (cmd/schnorr-android-surface).
+COPY --from=wrap-build /out/schnorr-android-surface /usr/local/bin/schnorr-android-surface
+RUN chmod 0755 /usr/local/bin/schnorr-android-surface
 
 # Bundled ffuf binary + wordlists: the agent runs in this image, not in the panel.
 COPY --from=wrap-build /out/ffuf /usr/local/bin/ffuf

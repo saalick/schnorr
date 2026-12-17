@@ -1,4 +1,4 @@
-// POST /api/domains/[id]/verify — resolve _hermite.<domain> TXT, flip status
+// POST /api/domains/[id]/verify — resolve _schnorr.<domain> TXT, flip status
 import { NextResponse } from "next/server";
 
 import { toResponse, VerificationFailedError, verifyDomain } from "@/lib/domains";

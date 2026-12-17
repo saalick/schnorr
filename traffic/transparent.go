@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hermite-sec/hermite/egress"
+	"github.com/schnorr-sec/schnorr/egress"
 )
 
 // Opt-in environment flags for the Linux transparent TCP inbound listener (P4.1b).
@@ -23,11 +23,11 @@ import (
 const (
 	// TransparentTCPEnabledEnv turns on the Linux transparent TCP listener on
 	// DefaultTransparentTCPAddr when set to a truthy value (1/true/yes/on).
-	TransparentTCPEnabledEnv = "HERMITE_TRANSPARENT_TCP_ENABLED"
+	TransparentTCPEnabledEnv = "SCHNORR_TRANSPARENT_TCP_ENABLED"
 	// TransparentTCPAddrEnv optionally overrides the IPv4 bind address
 	// (default 127.0.0.1:1081). Setting a non-empty address also enables the
-	// listener unless HERMITE_TRANSPARENT_TCP_ENABLED is explicitly false/0/off/no.
-	TransparentTCPAddrEnv = "HERMITE_TRANSPARENT_TCP_ADDR"
+	// listener unless SCHNORR_TRANSPARENT_TCP_ENABLED is explicitly false/0/off/no.
+	TransparentTCPAddrEnv = "SCHNORR_TRANSPARENT_TCP_ADDR"
 
 	DefaultTransparentTCPAddr = "127.0.0.1:1081"
 
@@ -76,8 +76,8 @@ type TransparentTCPConfig struct {
 	origDst func(conn net.Conn) (net.IP, int, error)
 }
 
-// TransparentTCPConfigFromEnv parses HERMITE_TRANSPARENT_TCP_ENABLED and
-// HERMITE_TRANSPARENT_TCP_ADDR. Returns (cfg, false) when disabled (default).
+// TransparentTCPConfigFromEnv parses SCHNORR_TRANSPARENT_TCP_ENABLED and
+// SCHNORR_TRANSPARENT_TCP_ADDR. Returns (cfg, false) when disabled (default).
 func TransparentTCPConfigFromEnv() (TransparentTCPConfig, bool) {
 	rawEnabled := strings.ToLower(strings.TrimSpace(os.Getenv(TransparentTCPEnabledEnv)))
 	rawAddr := strings.TrimSpace(os.Getenv(TransparentTCPAddrEnv))

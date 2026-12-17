@@ -18,7 +18,7 @@ import (
 	"github.com/google/uuid"
 	mproxy "github.com/lqqyt2423/go-mitmproxy/proxy"
 
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 // fakeDirectLeg stands in for a sandbox egress proxy's direct leg: it accepts
@@ -98,37 +98,37 @@ func TestCaptureDirectLeg(t *testing.T) {
 	const peer = "172.30.0.7:40000"
 	tr := &Traffic{captureToken: "tok"}
 	basic := func(s string) string { return "Basic " + base64.StdEncoding.EncodeToString([]byte(s)) }
-	if got, task := tr.captureDirectLeg(basic("hermite-capture:3129:tok"), peer); got == nil || got.String() != "http://172.30.0.7:3129" || task != "" {
+	if got, task := tr.captureDirectLeg(basic("schnorr-capture:3129:tok"), peer); got == nil || got.String() != "http://172.30.0.7:3129" || task != "" {
 		t.Fatalf("marker from 172.30.0.7: %v task=%q, want its direct leg with no task", got, task)
 	}
-	if got, _ := tr.captureDirectLeg(basic("hermite-capture:3129:tok"), "[::ffff:172.30.0.7]:40000"); got == nil || got.String() != "http://172.30.0.7:3129" {
+	if got, _ := tr.captureDirectLeg(basic("schnorr-capture:3129:tok"), "[::ffff:172.30.0.7]:40000"); got == nil || got.String() != "http://172.30.0.7:3129" {
 		t.Fatalf("marker from the mapped form of 172.30.0.7: %v, want its direct leg", got)
 	}
-	if got, task := tr.captureDirectLeg(basic("hermite-capture:3129:tok:42"), peer); got == nil || task != "42" {
+	if got, task := tr.captureDirectLeg(basic("schnorr-capture:3129:tok:42"), peer); got == nil || task != "42" {
 		t.Fatalf("attributed marker: %v task=%q, want the leg and task 42", got, task)
 	}
-	if got, task := tr.captureDirectLeg(basic("hermite-capture:3129:tok:bad/../id"), peer); got == nil || task != "" {
+	if got, task := tr.captureDirectLeg(basic("schnorr-capture:3129:tok:bad/../id"), peer); got == nil || task != "" {
 		t.Fatalf("invalid task id: %v task=%q, want the leg and no attribution", got, task)
 	}
 	for _, auth := range []string{
-		"", basic("hermite-pace:hermite-pace"), basic("hermite-capture::tok"), basic("hermite-capture:0:tok"),
-		basic("hermite-capture:70000:tok"), basic("hermite-capture:x:tok"), basic("other:3129:tok"),
-		"Bearer " + basic("hermite-capture:3129:tok")[6:], "Basic !!!",
+		"", basic("schnorr-pace:schnorr-pace"), basic("schnorr-capture::tok"), basic("schnorr-capture:0:tok"),
+		basic("schnorr-capture:70000:tok"), basic("schnorr-capture:x:tok"), basic("other:3129:tok"),
+		"Bearer " + basic("schnorr-capture:3129:tok")[6:], "Basic !!!",
 		// No token, another token, a prefix or an extension of the token.
-		basic("hermite-capture:3129"), basic("hermite-capture:3129:"), basic("hermite-capture:3129:nope"),
-		basic("hermite-capture:3129:to"), basic("hermite-capture:tok:3129"),
+		basic("schnorr-capture:3129"), basic("schnorr-capture:3129:"), basic("schnorr-capture:3129:nope"),
+		basic("schnorr-capture:3129:to"), basic("schnorr-capture:tok:3129"),
 	} {
 		if got, _ := tr.captureDirectLeg(auth, peer); got != nil {
 			t.Errorf("%q: direct leg %v, want none", auth, got)
 		}
 	}
 	for _, bad := range []string{"x", "172.30.0.7", "0.0.0.0:40000", "[::]:40000"} {
-		if got, _ := tr.captureDirectLeg(basic("hermite-capture:3129:tok"), bad); got != nil {
+		if got, _ := tr.captureDirectLeg(basic("schnorr-capture:3129:tok"), bad); got != nil {
 			t.Fatalf("peer %q: %v, want none", bad, got)
 		}
 	}
 	// A recording proxy without a token opens no chain, whatever the marker.
-	for _, auth := range []string{basic("hermite-capture:3129"), basic("hermite-capture:3129:")} {
+	for _, auth := range []string{basic("schnorr-capture:3129"), basic("schnorr-capture:3129:")} {
 		if got, _ := (&Traffic{}).captureDirectLeg(auth, peer); got != nil {
 			t.Fatalf("no token, %q: %v, want none", auth, got)
 		}

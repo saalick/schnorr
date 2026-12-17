@@ -16,20 +16,20 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hermite-sec/hermite/traffic/hookvm"
-	"github.com/hermite-sec/hermite/traffic/rewrite"
+	"github.com/schnorr-sec/schnorr/traffic/hookvm"
+	"github.com/schnorr-sec/schnorr/traffic/rewrite"
 )
 
 // Opt-in kill switch for constrained Go tampering hooks (P4.2).
 // Off by default: when unset/false, zero hooks are loaded and the proxy
 // follows the unchanged baseline path.
 const (
-	TamperHooksEnabledEnv   = "HERMITE_TAMPER_HOOKS_ENABLED"
+	TamperHooksEnabledEnv   = "SCHNORR_TAMPER_HOOKS_ENABLED"
 	DefaultHookTimeout      = 25 * time.Millisecond
 	DefaultPhaseHookTimeout = 100 * time.Millisecond
 )
 
-// TamperHooksEnabledFromEnv reports whether HERMITE_TAMPER_HOOKS_ENABLED is truthy.
+// TamperHooksEnabledFromEnv reports whether SCHNORR_TAMPER_HOOKS_ENABLED is truthy.
 func TamperHooksEnabledFromEnv() bool {
 	switch strings.ToLower(strings.TrimSpace(os.Getenv(TamperHooksEnabledEnv))) {
 	case "1", "true", "yes", "on":

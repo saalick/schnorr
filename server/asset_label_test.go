@@ -3,7 +3,7 @@ package server
 import (
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 func TestAssetLabelBracketsIPv6WithPort(t *testing.T) {

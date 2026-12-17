@@ -3,7 +3,7 @@ package server
 import (
 	"sync"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // Broadcaster is a per-task in-process pub/sub for live activity events. The

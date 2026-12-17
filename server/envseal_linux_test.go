@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-const sealHelperEnv = "HERMITE_SEAL_TEST_HELPER"
+const sealHelperEnv = "SCHNORR_SEAL_TEST_HELPER"
 
 // sealHelper is the server's start sequence in miniature: seal, scrub, then report
 // what the kernel environment block and a child process see. It runs in the
@@ -50,20 +50,20 @@ func TestSealedEnvironmentHandoff(t *testing.T) {
 		return
 	}
 	want := map[string]string{
-		"HERMITE_PG_DSN":      "postgres://hermite:p@ss@db.internal/hermite?sslmode=disable\nsecond line\twith tab",
-		"HERMITE_PG_PASSWORD": "p/ss w@rd?#%",
-		"HERMITE_SECRET_KEY":  "",
+		"SCHNORR_PG_DSN":      "postgres://schnorr:p@ss@db.internal/schnorr?sslmode=disable\nsecond line\twith tab",
+		"SCHNORR_PG_PASSWORD": "p/ss w@rd?#%",
+		"SCHNORR_SECRET_KEY":  "",
 		"ANTHROPIC_API_KEY": "sk-ant-test",
 		"OPENAI_API_KEY":    "=leading-equals",
 		// The Bedrock gateway reads a bearer token and supports multiline headers.
-		"HERMITE_LLM_API_KEY":        "synthetic-gateway-token",
-		"HERMITE_LLM_CUSTOM_HEADERS": "X-Example-Secret: synthetic-header-value\nX-Example-Route: demo",
+		"SCHNORR_LLM_API_KEY":        "synthetic-gateway-token",
+		"SCHNORR_LLM_CUSTOM_HEADERS": "X-Example-Secret: synthetic-header-value\nX-Example-Route: demo",
 		// Proxy and endpoint URLs can carry credentials in their userinfo.
-		"HERMITE_LLM_PROXY":                    "http://proxyuser:proxypass@proxy.internal:3128",
-		"HERMITE_LLM_BASE_URL":                 "https://apiuser:apipass@llm.internal/v1",
-		"HERMITE_ARCHIVE_S3_ACCESS_KEY_ID":     "AKIATESTONLY",
-		"HERMITE_ARCHIVE_S3_SECRET_ACCESS_KEY": "s3-secret-test",
-		"HERMITE_ARCHIVE_S3_SESSION_TOKEN":     "",
+		"SCHNORR_LLM_PROXY":                    "http://proxyuser:proxypass@proxy.internal:3128",
+		"SCHNORR_LLM_BASE_URL":                 "https://apiuser:apipass@llm.internal/v1",
+		"SCHNORR_ARCHIVE_S3_ACCESS_KEY_ID":     "AKIATESTONLY",
+		"SCHNORR_ARCHIVE_S3_SECRET_ACCESS_KEY": "s3-secret-test",
+		"SCHNORR_ARCHIVE_S3_SESSION_TOKEN":     "",
 		// Ambient AWS credentials the archive store reads when it has no override.
 		"AWS_ACCESS_KEY_ID":                      "AKIAAMBIENTTEST",
 		"AWS_ACCESS_KEY":                         "AKIAALTERNATETEST",

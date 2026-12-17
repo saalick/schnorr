@@ -3,7 +3,7 @@ package server
 import (
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // Tasks time out in deadline order, not in id order: a task created later with

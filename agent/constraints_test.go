@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 	"github.com/Autumn-27/norma/llm"
 )
 
@@ -35,7 +35,7 @@ func TestConstraintBlockEmpty(t *testing.T) {
 // the real request assembly so a prompt fix cannot silently miss one role or
 // bypass the task's existing constraint-injection switch.
 func TestConstraintBlockReachesPlannerAndWorker(t *testing.T) {
-	t.Setenv("HERMITE_SANDBOX", "off")
+	t.Setenv("SCHNORR_SANDBOX", "off")
 	for _, scopeCase := range []struct {
 		name  string
 		allow []string

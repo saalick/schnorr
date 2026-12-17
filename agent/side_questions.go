@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hermite-sec/hermite/sidequestion"
+	"github.com/schnorr-sec/schnorr/sidequestion"
 	"github.com/Autumn-27/norma/agentcore"
 )
 

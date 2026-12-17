@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/hermite-sec/hermite/sidequestion"
+	"github.com/schnorr-sec/schnorr/sidequestion"
 	"github.com/google/uuid"
 )
 

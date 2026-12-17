@@ -4,7 +4,7 @@ import (
 	"context"
 	"sync"
 
-	"github.com/hermite-sec/hermite/llmrec"
+	"github.com/schnorr-sec/schnorr/llmrec"
 )
 
 // IsRefusalStop reports whether a provider stop reason means the provider's

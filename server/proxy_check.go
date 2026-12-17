@@ -18,8 +18,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/egress"
-	"github.com/hermite-sec/hermite/traffic"
+	"github.com/schnorr-sec/schnorr/egress"
+	"github.com/schnorr-sec/schnorr/traffic"
 )
 
 // --- proxy pool health check (#545, part 3) ---
@@ -245,7 +245,7 @@ func probeThrough(ctx context.Context, proxy, echo *url.URL) (ip, note string, e
 		return "", "", checkFail(msgProxyCheckThrough)
 	}
 	req.Close = true
-	req.Header.Set("User-Agent", "hermite-proxy-check")
+	req.Header.Set("User-Agent", "schnorr-proxy-check")
 
 	var w io.Writer = conn
 	switch {
@@ -358,7 +358,7 @@ func setProxyAuth(h http.Header, user *url.Userinfo) {
 // reports the status code only.
 func httpConnect(conn net.Conn, br *bufio.Reader, target string, user *url.Userinfo) error {
 	req := &http.Request{Method: http.MethodConnect, URL: &url.URL{Opaque: target}, Host: target, Header: http.Header{}}
-	req.Header.Set("User-Agent", "hermite-proxy-check")
+	req.Header.Set("User-Agent", "schnorr-proxy-check")
 	setProxyAuth(req.Header, user)
 	if err := req.Write(conn); err != nil {
 		return checkFail(msgProxyCheckThrough)

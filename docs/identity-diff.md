@@ -38,6 +38,6 @@ access. Inspect the actual request/response with `traffic_get`/`traffic_blob` an
 bind the relevant evidence through the existing finding workflow. The comparison
 never assigns a vulnerability verdict, verifies a finding or changes its state.
 
-The workflow is inspired by FailSafe HERMITE's
-[`diff_identity`](https://github.com/failsafe-security/hermite/blob/main/traffic/traffic.go),
-implemented here using HERMITE's existing evidence and tool catalog interfaces.
+The workflow is inspired by FailSafe SCHNORR's
+[`diff_identity`](https://github.com/failsafe-security/schnorr/blob/main/traffic/traffic.go),
+implemented here using SCHNORR's existing evidence and tool catalog interfaces.

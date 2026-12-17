@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/hermite-sec/hermite/llmrec"
+	"github.com/schnorr-sec/schnorr/llmrec"
 )
 
 type recordCaptureHandler struct {

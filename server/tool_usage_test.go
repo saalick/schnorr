@@ -9,8 +9,8 @@ import (
 
 	actool "github.com/Autumn-27/norma/tool"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 type recordingToolUsage struct {
@@ -132,7 +132,7 @@ func TestDiagnoseBashToolMissingExecutables(t *testing.T) {
 			if got.IsError != tt.wantError {
 				t.Fatalf("IsError = %v, want %v; result: %s", got.IsError, tt.wantError, got.Flatten())
 			}
-			hasMarker := strings.Contains(got.Flatten(), "[HERMITE diagnostic: missing_executable]")
+			hasMarker := strings.Contains(got.Flatten(), "[SCHNORR diagnostic: missing_executable]")
 			if hasMarker != tt.wantMarker {
 				t.Fatalf("diagnostic marker present = %v, want %v; result: %s", hasMarker, tt.wantMarker, got.Flatten())
 			}

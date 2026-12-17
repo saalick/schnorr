@@ -1,5 +1,5 @@
-// Domain-ownership logic for Hermite's Neon-backed verified_domains_v2 table.
-// Users prove ownership by publishing a TXT record at _hermite.<domain>; the
+// Domain-ownership logic for Schnorr's Neon-backed verified_domains_v2 table.
+// Users prove ownership by publishing a TXT record at _schnorr.<domain>; the
 // task-creation gate only accepts targets under a verified claim.
 
 import { pool } from "@/lib/db";
@@ -24,14 +24,14 @@ export interface DomainResponse {
   id: string;
   domain: string;
   status: VerifiedDomainStatus;
-  txt_name: string; // _hermite.<domain>
-  txt_value: string; // hermite-verify=<token>
+  txt_name: string; // _schnorr.<domain>
+  txt_value: string; // schnorr-verify=<token>
   verified_at: string | null;
   created_at: string;
 }
 
-const TXT_RECORD_NAME = "_hermite";
-const TXT_RECORD_PREFIX = "hermite-verify=";
+const TXT_RECORD_NAME = "_schnorr";
+const TXT_RECORD_PREFIX = "schnorr-verify=";
 
 // Mirrors the CHECK constraint on verified_domains_v2.domain: at least two
 // dot-separated labels, [a-z0-9] inner characters plus internal hyphens,
@@ -122,7 +122,7 @@ export class VerificationFailedError extends Error {
   }
 }
 
-// Look up _hermite.<domain> TXT records and check for our verify token.
+// Look up _schnorr.<domain> TXT records and check for our verify token.
 // Uses the system resolver; a corporate network with no DNS could fail here.
 export async function verifyDomain(userId: string, id: string): Promise<VerifiedDomainRow> {
   const row = await getDomain(userId, id);

@@ -26,18 +26,18 @@ func TestUntrustedBoundaryEnabled(t *testing.T) {
 		{" TRUE ", true},
 		{"anything", true},
 	} {
-		t.Setenv("HERMITE_UNTRUSTED_BOUNDARY", tc.env)
+		t.Setenv("SCHNORR_UNTRUSTED_BOUNDARY", tc.env)
 		if got := untrustedBoundaryEnabled(); got != tc.want {
-			t.Errorf("HERMITE_UNTRUSTED_BOUNDARY=%q: got %v, want %v", tc.env, got, tc.want)
+			t.Errorf("SCHNORR_UNTRUSTED_BOUNDARY=%q: got %v, want %v", tc.env, got, tc.want)
 		}
 	}
 }
 
 func TestUntrustedBoundaryEnabledWhenUnset(t *testing.T) {
-	t.Setenv("HERMITE_UNTRUSTED_BOUNDARY", "0") // registers restoration of the original value
-	os.Unsetenv("HERMITE_UNTRUSTED_BOUNDARY")
+	t.Setenv("SCHNORR_UNTRUSTED_BOUNDARY", "0") // registers restoration of the original value
+	os.Unsetenv("SCHNORR_UNTRUSTED_BOUNDARY")
 	if !untrustedBoundaryEnabled() {
-		t.Fatal("HERMITE_UNTRUSTED_BOUNDARY unset: got false, want true")
+		t.Fatal("SCHNORR_UNTRUSTED_BOUNDARY unset: got false, want true")
 	}
 }
 

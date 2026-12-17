@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/traffic/rewrite"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/traffic/rewrite"
 )
 
 // --- capture-proxy rewrite rules ---

@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // The llm/test button must send the output cap under the key the profile is

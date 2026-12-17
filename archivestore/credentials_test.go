@@ -147,8 +147,8 @@ func TestReview318CredentialsSurviveEnvScrub(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			isolateAWSCredentials(t)
 			for _, key := range append([]string{
-				"HERMITE_ARCHIVE_S3_ACCESS_KEY_ID", "HERMITE_ARCHIVE_S3_SECRET_ACCESS_KEY", "HERMITE_ARCHIVE_S3_SESSION_TOKEN",
-				"HERMITE_ARCHIVE_S3_SSE", "HERMITE_ARCHIVE_S3_KMS_KEY_ID", "HERMITE_ARCHIVE_S3_PREFIX", "AWS_ENDPOINT_URL_STS",
+				"SCHNORR_ARCHIVE_S3_ACCESS_KEY_ID", "SCHNORR_ARCHIVE_S3_SECRET_ACCESS_KEY", "SCHNORR_ARCHIVE_S3_SESSION_TOKEN",
+				"SCHNORR_ARCHIVE_S3_SSE", "SCHNORR_ARCHIVE_S3_KMS_KEY_ID", "SCHNORR_ARCHIVE_S3_PREFIX", "AWS_ENDPOINT_URL_STS",
 			}, scrubbed...) {
 				t.Setenv(key, "")
 			}
@@ -209,11 +209,11 @@ func TestReview318CredentialsSurviveEnvScrub(t *testing.T) {
 				w.WriteHeader(http.StatusNotFound)
 			}))
 			defer objects.Close()
-			t.Setenv("HERMITE_ARCHIVE_STORAGE", "s3")
-			t.Setenv("HERMITE_ARCHIVE_S3_ENDPOINT", objects.URL)
-			t.Setenv("HERMITE_ARCHIVE_S3_REGION", "us-east-1")
-			t.Setenv("HERMITE_ARCHIVE_S3_BUCKET", "fixture")
-			t.Setenv("HERMITE_ARCHIVE_S3_PATH_STYLE", "true")
+			t.Setenv("SCHNORR_ARCHIVE_STORAGE", "s3")
+			t.Setenv("SCHNORR_ARCHIVE_S3_ENDPOINT", objects.URL)
+			t.Setenv("SCHNORR_ARCHIVE_S3_REGION", "us-east-1")
+			t.Setenv("SCHNORR_ARCHIVE_S3_BUCKET", "fixture")
+			t.Setenv("SCHNORR_ARCHIVE_S3_PATH_STYLE", "true")
 			store, err := FromEnv()
 			if err != nil || store == nil {
 				t.Fatalf("store from environment: %v", err)

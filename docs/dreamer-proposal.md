@@ -1,6 +1,6 @@
 # Proposal: Dreamer for background memory consolidation
 
-Discussion: [issue #1254](https://github.com/hermite-sec/hermite/issues/1254).
+Discussion: [issue #1254](https://github.com/schnorr-sec/schnorr/issues/1254).
 
 > This document records the original display-only proposal for #1255.
 > See [current Dreamer behavior](dreamer-background.md) for automatic additions

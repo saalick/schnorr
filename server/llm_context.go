@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/llmrec"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/llmrec"
 )
 
 // pgLLMContextSummary returns aggregated context-size telemetry from

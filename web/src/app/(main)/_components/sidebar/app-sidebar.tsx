@@ -54,7 +54,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 {/* Collapsed icon — dark variant */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/hermite-symbol-white.png"
+                  src="/schnorr-symbol-white.png"
                   alt=""
                   width={28}
                   height={28}
@@ -72,7 +72,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 {/* Expanded wordmark — dark variant */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/hermite-wordmark-white.png"
+                  src="/schnorr-wordmark-white.png"
                   alt={APP_CONFIG.name}
                   width={160}
                   height={28}

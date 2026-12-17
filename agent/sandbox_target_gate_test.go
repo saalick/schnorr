@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/intercept"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/intercept"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 // The tests below cover the review points raised on the hostname-pin fix
@@ -39,7 +39,7 @@ func TestSandboxedWebFetchUnapprovedHostBlocked(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	on := true
-	task, err := d.CreateTaskWithOptions("unapproved host probe", "prove a hostname the gate never approved stays blocked under HERMITE_SANDBOX=required even though the sandbox resolved and validated its address", db.TaskCreateOptions{TargetGate: &on})
+	task, err := d.CreateTaskWithOptions("unapproved host probe", "prove a hostname the gate never approved stays blocked under SCHNORR_SANDBOX=required even though the sandbox resolved and validated its address", db.TaskCreateOptions{TargetGate: &on})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -315,7 +315,7 @@ func TestSandboxedWebFetchBlockRuleAppliesDespiteDomainOverride(t *testing.T) {
 
 // TestSandboxedWebFetchHonorsHostnamePin is a regression test for the sandbox
 // dialer conflating "what address do we dial" with "what identity does the
-// target gate check". Before the fix, HERMITE_SANDBOX=required mode resolved
+// target gate check". Before the fix, SCHNORR_SANDBOX=required mode resolved
 // the target hostname and handed PinnedDialer the resolved IP instead of the
 // hostname: an operator approval granted for the hostname (exactly how an
 // approval is granted today, by hostname) could never match a pin check that
@@ -334,7 +334,7 @@ func TestSandboxedWebFetchHonorsHostnamePin(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	on := true
-	task, err := d.CreateTaskWithOptions("sandboxed pin probe", "prove a hostname pin is honored under HERMITE_SANDBOX=required", db.TaskCreateOptions{TargetGate: &on})
+	task, err := d.CreateTaskWithOptions("sandboxed pin probe", "prove a hostname pin is honored under SCHNORR_SANDBOX=required", db.TaskCreateOptions{TargetGate: &on})
 	if err != nil {
 		t.Fatal(err)
 	}

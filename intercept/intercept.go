@@ -26,8 +26,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hermite-sec/hermite/config"
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/config"
+	"github.com/schnorr-sec/schnorr/db"
 	shsyntax "mvdan.cc/sh/v3/syntax"
 )
 

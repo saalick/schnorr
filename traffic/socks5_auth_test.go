@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/egress"
+	"github.com/schnorr-sec/schnorr/egress"
 )
 
 // remoteAddrConn reports a chosen remote address so negotiateAuth can be driven

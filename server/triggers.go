@@ -3,7 +3,7 @@ package server
 import (
 	"net/http"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // ---------- P3 agent triggers (custom agents only) ----------

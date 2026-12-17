@@ -82,10 +82,10 @@ export default function DomainsPage() {
     <div className="mx-auto w-full max-w-3xl space-y-14 px-6 py-16">
       <div className="space-y-5">
         <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Access</p>
-        <h1 className="hermite-display text-6xl">{t("Verified domains.")}</h1>
+        <h1 className="schnorr-display text-6xl">{t("Verified domains.")}</h1>
         <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
           {t(
-            "Hermite only scans targets you have proven to own. Add a domain, publish a DNS TXT record, then run autonomous pentests against it or any subdomain.",
+            "Schnorr only scans targets you have proven to own. Add a domain, publish a DNS TXT record, then run autonomous pentests against it or any subdomain.",
           )}
         </p>
       </div>

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hermite-sec/hermite/config"
+	"github.com/schnorr-sec/schnorr/config"
 )
 
 // nativeHTTPObserver belongs to one tool invocation. Each call of its concrete

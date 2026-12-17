@@ -90,15 +90,15 @@ func addUsage(s Spend, u llm.Usage) Spend {
 	return Spend{s.Tokens + int64(u.InputTokens+u.OutputTokens), s.Turns + 1}
 }
 
-// BudgetsFromEnv reads HERMITE_TASK_BUDGET_{TOKENS,TURNS} and
-// HERMITE_INTENT_BUDGET_{TOKENS,TURNS}. Unset, 0 or invalid = Unlimited.
+// BudgetsFromEnv reads SCHNORR_TASK_BUDGET_{TOKENS,TURNS} and
+// SCHNORR_INTENT_BUDGET_{TOKENS,TURNS}. Unset, 0 or invalid = Unlimited.
 func BudgetsFromEnv() (task, intent Budget) {
 	env := func(k string) int64 {
 		n, _ := strconv.ParseInt(strings.TrimSpace(os.Getenv(k)), 10, 64)
 		return n
 	}
-	return NewBudget(env("HERMITE_TASK_BUDGET_TOKENS"), env("HERMITE_TASK_BUDGET_TURNS")),
-		NewBudget(env("HERMITE_INTENT_BUDGET_TOKENS"), env("HERMITE_INTENT_BUDGET_TURNS"))
+	return NewBudget(env("SCHNORR_TASK_BUDGET_TOKENS"), env("SCHNORR_TASK_BUDGET_TURNS")),
+		NewBudget(env("SCHNORR_INTENT_BUDGET_TOKENS"), env("SCHNORR_INTENT_BUDGET_TURNS"))
 }
 
 // BudgetLedger meters one task. The total is restored from llm_usage when the

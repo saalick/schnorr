@@ -1,4 +1,4 @@
-module github.com/hermite-sec/hermite
+module github.com/schnorr-sec/schnorr
 
 go 1.26.11
 

@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/intercept"
 )
 
 // Intercept rules run before the judge: a call a rule covers never reaches the

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/notify"
+	"github.com/schnorr-sec/schnorr/notify"
 )
 
 const testToken = "123456789:AAtest_token-abcdefghijklmnop"
@@ -201,9 +201,9 @@ func TestTelegramSendIsPlainTextAndTruncated(t *testing.T) {
 
 func TestTelegramIdentity(t *testing.T) {
 	f, cfg := newFakeTelegram(t)
-	f.on("getMe", `{"ok":true,"result":{"id":123456789,"is_bot":true,"username":"hermite_bot","first_name":"HERMITE"}}`, 200)
+	f.on("getMe", `{"ok":true,"result":{"id":123456789,"is_bot":true,"username":"schnorr_bot","first_name":"SCHNORR"}}`, 200)
 	id, err := telegramTransport{}.Identity(context.Background(), cfg)
-	if err != nil || id.UserName != "hermite_bot" || id.ID != "123456789" || id.Name != "HERMITE" {
+	if err != nil || id.UserName != "schnorr_bot" || id.ID != "123456789" || id.Name != "SCHNORR" {
 		t.Fatalf("identity = %+v, %v", id, err)
 	}
 }

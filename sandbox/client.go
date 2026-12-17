@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-// Client is the panel-side HTTP client for hermite-runner.
+// Client is the panel-side HTTP client for schnorr-runner.
 type Client struct {
 	baseURL string
 	token   string

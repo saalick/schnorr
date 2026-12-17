@@ -3,7 +3,7 @@ package server
 import (
 	"net/http"
 
-	"github.com/hermite-sec/hermite/server/perm"
+	"github.com/schnorr-sec/schnorr/server/perm"
 )
 
 // apiMux is the /api/ mux plus the permission recorded for each pattern.

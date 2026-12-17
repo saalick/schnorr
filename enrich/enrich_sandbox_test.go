@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/intercept"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/intercept"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
-// A probe scheduled while HERMITE_SANDBOX=required must use the task egress policy,
+// A probe scheduled while SCHNORR_SANDBOX=required must use the task egress policy,
 // not the recording proxy: loopback, IMDS and RFC1918 are refused even when the
 // target name is in scope and resolves there.
 func TestSandboxPolicyBlocksInternalProbes(t *testing.T) {

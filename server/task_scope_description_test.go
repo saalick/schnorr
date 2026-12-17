@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
+	"github.com/schnorr-sec/schnorr/agent"
 )
 
 // PG: on an existing database whose add_task_scope row still holds the old

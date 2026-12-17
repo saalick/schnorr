@@ -1,34 +1,34 @@
-# HERMITE Sandbox MVP (`docker-compose.sandbox.yml`)
+# SCHNORR Sandbox MVP (`docker-compose.sandbox.yml`)
 
-The sandbox overlay separates the privileged **panel** (`hermite`, holding
+The sandbox overlay separates the privileged **panel** (`schnorr`, holding
 PostgreSQL credentials, `jwt.key`, `secret.key`, `config.json`, and LLM keys)
-from disposable per-task **worker** containers (`hermite-worker:local`).
+from disposable per-task **worker** containers (`schnorr-worker:local`).
 
 ## Components
 
-1. **`hermite` (panel)**: API, UI, DB-only tools (`report_finding`, `insert_assets`,
+1. **`schnorr` (panel)**: API, UI, DB-only tools (`report_finding`, `insert_assets`,
    `record_fact`). Never mounts `/var/run/docker.sock` and never executes agent
-   commands locally when `HERMITE_SANDBOX=required` (default).
-2. **`hermite-runner` (`:8789` on internal `runner-net`)**: The **only** service
-   mounting an engine socket. The host side comes from `HERMITE_DOCKER_SOCK` (default
+   commands locally when `SCHNORR_SANDBOX=required` (default).
+2. **`schnorr-runner` (`:8789` on internal `runner-net`)**: The **only** service
+   mounting an engine socket. The host side comes from `SCHNORR_DOCKER_SOCK` (default
    `/var/run/docker.sock`, set automatically for rootless Podman), and it is always
    mounted at `/var/run/docker.sock` inside the runner so that path is the only one
-   the runner ever dials. Requires `Authorization: Bearer $HERMITE_RUNNER_TOKEN`
+   the runner ever dials. Requires `Authorization: Bearer $SCHNORR_RUNNER_TOKEN`
    on every endpoint including `GET /v1/health`. Creates and tracks one worker +
-   one egress proxy per task by Docker label (`hermite.task=<id>`).
-3. **`hermite-worker-<id>` (`hermite-worker:local`)**: Runs as `10001:10001`,
+   one egress proxy per task by Docker label (`schnorr.task=<id>`).
+3. **`schnorr-worker-<id>` (`schnorr-worker:local`)**: Runs as `10001:10001`,
    `--read-only`, `--cap-drop ALL`, `--security-opt no-new-privileges:true`,
    `--pids-limit 512`, `--memory 2g` by default ([configurable](#worker-memory-limits)), `--cpus 2`, bounded `tmpfs` on `/tmp` and
    `/home/exec`, mounted **only** with `/app/data/tasks/<id>:/workspace:rw` (plus
    optional operator-allowlisted read-only binds strictly under `/mnt/extra/<subpath>`,
    a root-owned prefix on the read-only rootfs outside `/workspace`, when
-   `HERMITE_WORKER_EXTRA_BINDS` and `HERMITE_WORKER_EXTRA_BIND_ROOTS` are configured), and
-   attached **only** to the per-task `internal: true` network `hermite-task-<id>`.
-4. **`hermite-egress-<id>` (`hermite-egress-proxy:local`)**: Attached to
-   `hermite-task-<id>` and `egress-net`. Enforces the task's domain suffix and CIDR
+   `SCHNORR_WORKER_EXTRA_BINDS` and `SCHNORR_WORKER_EXTRA_BIND_ROOTS` are configured), and
+   attached **only** to the per-task `internal: true` network `schnorr-task-<id>`.
+4. **`schnorr-egress-<id>` (`schnorr-egress-proxy:local`)**: Attached to
+   `schnorr-task-<id>` and `egress-net`. Enforces the task's domain suffix and CIDR
    allowlists (deny by default, blocking RFC1918, loopback, link-local, metadata
    endpoints `169.254.169.254`, `fd00:ec2::254`, `168.63.129.16`, `100.100.100.200`,
-   and non-public/special-use IPv6 outside global unicast `2000::/3` unless explicitly in `HERMITE_SCOPE_CIDRS`) on both HTTP/HTTPS CONNECT
+   and non-public/special-use IPv6 outside global unicast `2000::/3` unless explicitly in `SCHNORR_SCOPE_CIDRS`) on both HTTP/HTTPS CONNECT
    (`:3128`) and SOCKS5 (`:1080`) with DNS pinning (no rebinding window).
    No scope opens loopback, the unspecified addresses, link-local
    (`169.254.0.0/16`, `fe80::/10`), `168.63.129.16`, `100.100.100.200`,
@@ -37,7 +37,7 @@ from disposable per-task **worker** containers (`hermite-worker:local`).
    network, the gateway of every bridge network
    (an address of the Docker host), or the NAT64 forms of the denied IPv4
    ranges: the runner reads the networks when it creates the proxy and passes
-   the list as `HERMITE_NEVER_CIDRS`. The host's other addresses (LAN, public)
+   the list as `SCHNORR_NEVER_CIDRS`. The host's other addresses (LAN, public)
    stay reachable when a scope covers them.
    Management overlay ranges `100.64.0.0/10` and `fd7a:115c:a1e0::/48`
    (including mapped/NAT64/6to4 forms) are also denied regardless of scope,
@@ -45,7 +45,7 @@ from disposable per-task **worker** containers (`hermite-worker:local`).
    exceptions do not open task egress. On upgrade, replace and verify existing
    task proxies before resuming tasks; a runner restart alone is insufficient.
    See [management-network destinations](../SECURITY.md#management-network-destinations).
-   `HERMITE_TASK_DNS` can pin the proxy's resolver; the worker never resolves
+   `SCHNORR_TASK_DNS` can pin the proxy's resolver; the worker never resolves
    names. A `deny_rules` list (`exact_domain`, `domain_suffix`, `fuzzy_domain`,
    `exact_ip`, `cidr`) is applied **before** the allowlists and to resolved
    addresses, so a rule denies even when the host is in scope. Exec and stdio
@@ -60,18 +60,18 @@ from disposable per-task **worker** containers (`hermite-worker:local`).
 
 The runner, worker and proxy are part of `docker-compose.yml` and
 `docker-compose.ghcr.yml`. `install.sh` and `update.sh` generate
-`HERMITE_RUNNER_TOKEN` and build the three images:
+`SCHNORR_RUNNER_TOKEN` and build the three images:
 
 ```bash
 ./install.sh   # first install
 ./update.sh    # existing checkout
 ```
 
-Manual, from a source checkout (put `HERMITE_RUNNER_TOKEN` in `.env` once):
+Manual, from a source checkout (put `SCHNORR_RUNNER_TOKEN` in `.env` once):
 
 ```bash
-docker compose build hermite hermite-runner
-docker compose --profile build-only build hermite-worker hermite-egress-proxy
+docker compose build schnorr schnorr-runner
+docker compose --profile build-only build schnorr-worker schnorr-egress-proxy
 docker compose up -d
 ```
 
@@ -85,17 +85,17 @@ docker compose -f docker-compose.ghcr.yml up -d
 `docker-compose.sandbox.yml` is kept as a compatibility overlay; it is no longer
 required.
 
-## Breaking change: `HERMITE_SANDBOX=required` by default
+## Breaking change: `SCHNORR_SANDBOX=required` by default
 
-Starting with this release, `HERMITE_SANDBOX` defaults to **`required`**. If
-`hermite-runner` is unavailable, HERMITE refuses to start new tasks and pauses
+Starting with this release, `SCHNORR_SANDBOX` defaults to **`required`**. If
+`schnorr-runner` is unavailable, SCHNORR refuses to start new tasks and pauses
 running tasks rather than falling back to local execution on the panel.
 
 To opt out explicitly in development (degraded mode — logs a prominent startup
 warning banner and records `sandbox=off` in every task event log):
 
 ```bash
-HERMITE_SANDBOX=off
+SCHNORR_SANDBOX=off
 ```
 
 ### Tool availability in required mode
@@ -108,7 +108,7 @@ applies to any runtime dependency downloads initiated inside the worker.
 
 ### Android emulator (optional KVM)
 
-The worker has no `/dev/kvm`, so an Android emulator inside it runs in TCG (software): it works, but slowly. With `HERMITE_WORKER_KVM=on` the runner passes `/dev/kvm` into the worker and adds `HERMITE_WORKER_KVM_GID` as a supplementary group (the device is `root:kvm 0660` on the host and the worker runs as uid 10001). The host must expose the device and the worker image must carry the emulator. Off by default: `/dev/kvm` lets the agent create virtual machines, which widens the sandbox.
+The worker has no `/dev/kvm`, so an Android emulator inside it runs in TCG (software): it works, but slowly. With `SCHNORR_WORKER_KVM=on` the runner passes `/dev/kvm` into the worker and adds `SCHNORR_WORKER_KVM_GID` as a supplementary group (the device is `root:kvm 0660` on the host and the worker runs as uid 10001). The host must expose the device and the worker image must carry the emulator. Off by default: `/dev/kvm` lets the agent create virtual machines, which widens the sandbox.
 
 ### Android ADB endpoint (worker and REA MCP)
 
@@ -116,18 +116,18 @@ A task reaches an external Android device only through a runner-configured ADB
 server endpoint; the worker has no direct route and no host subnet enters
 `task_scope`. Set two runner variables:
 
-- `HERMITE_ADB_ENDPOINTS`: exact `ip:port` entries (optional `tcp:` prefix) for
+- `SCHNORR_ADB_ENDPOINTS`: exact `ip:port` entries (optional `tcp:` prefix) for
   the ADB **server** endpoint, for example `172.22.0.1:5037`. The runner gives
   each task egress proxy an exact SOCKS5-only allowance for these entries (never
   a CIDR, never HTTP/HTTPS) and passes the first one to the worker and the REA
-  MCP container as `HERMITE_ADB_ENDPOINT`.
-- `HERMITE_ADB_SERIAL`: the one device serial exposed to tasks (`adb devices`
+  MCP container as `SCHNORR_ADB_ENDPOINT`.
+- `SCHNORR_ADB_SERIAL`: the one device serial exposed to tasks (`adb devices`
   format, for example `emulator-5554`). It is required for the ADB path and is
   enforced by the egress proxy's ADB protocol filter and by the task broker; no
   other device serial on that ADB server is visible or reachable.
 
 The worker and REA MCP images install a pinned platform-tools `adb` shim
-(`/usr/local/bin/adb`, Linux/amd64) and `hermite-adb-broker`. On first use the
+(`/usr/local/bin/adb`, Linux/amd64) and `schnorr-adb-broker`. On first use the
 shim starts the broker on worker loopback; the real adb client talks to
 `ADB_SERVER_SOCKET=tcp:127.0.0.1:5037`. The broker tunnels every connection
 through the task SOCKS5 proxy to the exact endpoint, pins the serial, refuses
@@ -142,7 +142,7 @@ existing exact-IP allowance, block-rule precedence and `allow_adb`/`deny_adb`
 audit decisions are unchanged.
 
 `nmap` on the worker PATH is a TCP connect scan through the task proxy
-([cmd/hermite-nmap](../cmd/hermite-nmap), installed as `/usr/local/bin/nmap`). The
+([cmd/schnorr-nmap](../cmd/schnorr-nmap), installed as `/usr/local/bin/nmap`). The
 worker has no default route and stock nmap ignores `ALL_PROXY`, so
 `/usr/bin/nmap` reports every port of an approved target `filtered
 (net-unreach)`. The shim makes one SOCKS5 CONNECT through the task proxy per
@@ -203,7 +203,7 @@ This is a **first-start migration**, not a recurring permission repair. Unlike
 previous releases, a restart does not repair files or directories newly created
 below an already-migrated root: nested 0600/0700 entries stay that way, and may
 be inaccessible to the executor. After an external restore or manual changes **inside** an
-existing workspace, remove `<data>/.exec-permissions-v1` while HERMITE is stopped
+existing workspace, remove `<data>/.exec-permissions-v1` while SCHNORR is stopped
 to force a complete repair at the next start. Preserve file permissions when
 copying data. A data directory writable by other users cannot safely hold these
 records, so it retains the full startup walk.
@@ -233,12 +233,12 @@ dedicated Docker host with the sandbox images built, enable the detached-child
 cleanup test with:
 
 ```bash
-HERMITE_SANDBOX_DOCKER_TEST=1 go test ./sandbox -run TestDockerTimeoutRemovesDetachedChild -v
+SCHNORR_SANDBOX_DOCKER_TEST=1 go test ./sandbox -run TestDockerTimeoutRemovesDetachedChild -v
 ```
 
-- **Tamper-proof egress audit log**: `hermite-egress-<id>` writes JSONL connection logs to a proxy-only bind mount (`/app/data/egress-audit/<id>/egress.jsonl`, mounted at `/audit:rw` inside the proxy) and stdout. The worker container only mounts `/app/data/tasks/<id>:/workspace:rw` and cannot read, truncate, or forge the egress audit log.
-- **Kernel-backed kill-switch (no agent-writable state)**: `hermite-worker-<id>` runs `/usr/local/bin/hermite-exec-wrap --init` as PID 1 (reaping all orphaned children). On `POST /v1/tasks/{id}/kill`, `hermite-runner` executes `/usr/local/bin/hermite-exec-wrap --kill-uid 10001` as uid `10001` (preserving `--cap-drop ALL`) scanning `/proc` directly (defeating `setsid`, `nohup`, nested double-forked daemons, `trap '' TERM`, and `/tmp` tampering), verifies zero non-PID-1 uid-10001 processes remain, and falls back to force-removing the worker container if any check fails.
-- **Browser & `WebFetch` containment**: In `HERMITE_SANDBOX=required` mode, local stdio MCP servers (including the default private browser MCP) are skipped on the panel; `WebFetch` enforces the task's `sandbox.EgressPolicy` on every URL, redirect hop, and pinned dial (with direct retry disabled); and the opt-in panel-hosted shared browser MCP is only attached when `target_gate` is enabled or an explicit egress proxy is configured, with every browser navigation URL gated against the task's `sandbox.EgressPolicy` (execution containment + scope-gated panel fetch/browser; full subresource browser network isolation requires running the shared browser behind `egress-guard` in `EGRESS_MODE=enforce`).
+- **Tamper-proof egress audit log**: `schnorr-egress-<id>` writes JSONL connection logs to a proxy-only bind mount (`/app/data/egress-audit/<id>/egress.jsonl`, mounted at `/audit:rw` inside the proxy) and stdout. The worker container only mounts `/app/data/tasks/<id>:/workspace:rw` and cannot read, truncate, or forge the egress audit log.
+- **Kernel-backed kill-switch (no agent-writable state)**: `schnorr-worker-<id>` runs `/usr/local/bin/schnorr-exec-wrap --init` as PID 1 (reaping all orphaned children). On `POST /v1/tasks/{id}/kill`, `schnorr-runner` executes `/usr/local/bin/schnorr-exec-wrap --kill-uid 10001` as uid `10001` (preserving `--cap-drop ALL`) scanning `/proc` directly (defeating `setsid`, `nohup`, nested double-forked daemons, `trap '' TERM`, and `/tmp` tampering), verifies zero non-PID-1 uid-10001 processes remain, and falls back to force-removing the worker container if any check fails.
+- **Browser & `WebFetch` containment**: In `SCHNORR_SANDBOX=required` mode, local stdio MCP servers (including the default private browser MCP) are skipped on the panel; `WebFetch` enforces the task's `sandbox.EgressPolicy` on every URL, redirect hop, and pinned dial (with direct retry disabled); and the opt-in panel-hosted shared browser MCP is only attached when `target_gate` is enabled or an explicit egress proxy is configured, with every browser navigation URL gated against the task's `sandbox.EgressPolicy` (execution containment + scope-gated panel fetch/browser; full subresource browser network isolation requires running the shared browser behind `egress-guard` in `EGRESS_MODE=enforce`).
 
 - **Traffic capture and the panel tools**: with traffic capture on, `WebFetch` and http tools with `use_recording_proxy` go through the recording proxy (`traffic.ProxyAddr()`, `127.0.0.1:8788` by default). The sandbox dialer opens exactly that `host:port` as a proxy hop, registered by the panel at startup (`agent.SetSandboxRecordingProxy`), and only for a call whose proxy it is; the target URL and every redirect hop are checked against the task's `sandbox.EgressPolicy` before the proxy is asked for them, as behind any proxy. The recording proxy has no destination check and would resolve the name again, so the dialer also pins each connection it opens to the proxy (`traffic.PinUpstream`): the proxy sends every upstream connection of that client connection to a loopback leg of the panel, where the same policy (the task's current one at each connection) resolves, checks and dials the target. The address it approves is opened the way the recording proxy leaves the panel: through the global egress proxy when one is set, directly otherwise. A name that rebinds to loopback or a metadata address between the URL check and the dial is refused there. Without a registered pin there is no hop. Loopback is not added to the task scope, and any other loopback address, port or proxy is still checked as a target.
 
@@ -246,29 +246,29 @@ HERMITE_SANDBOX_DOCKER_TEST=1 go test ./sandbox -run TestDockerTimeoutRemovesDet
 
 ### Worker memory limits
 
-Each Docker worker defaults to **2048 MiB (2 GiB)**. At startup, `hermite-runner`
-reads `HERMITE_WORKER_MEMORY_MIB` as an integer from **512 to 32768**. An empty
+Each Docker worker defaults to **2048 MiB (2 GiB)**. At startup, `schnorr-runner`
+reads `SCHNORR_WORKER_MEMORY_MIB` as an integer from **512 to 32768**. An empty
 value keeps the default. Invalid values log a warning and fall back to 2048 MiB.
 
 The limit applies when Docker creates the worker. Existing containers keep
 their previous limits, even after a runner restart. A replacement worker for
 the same task uses the current setting.
 
-Kubernetes uses `HERMITE_KUBE_WORKER_MEMORY_LIMIT` (default `2Gi`). The Docker
+Kubernetes uses `SCHNORR_KUBE_WORKER_MEMORY_LIMIT` (default `2Gi`). The Docker
 egress proxy keeps its 256 MiB limit, and [MCP containers](MCP-CONTAINERS.md)
 use the `memory_mib` value from their own profiles.
 
 ### Traffic capture of worker commands
 
-With traffic capture on and `HERMITE_CAPTURE_UPSTREAM` set on the runner (the compose files set it to
-`hermite:8788` and attach the panel to the internal `capture-net`, `HERMITE_CAPTURE_NET`), the HTTP(S)
+With traffic capture on and `SCHNORR_CAPTURE_UPSTREAM` set on the runner (the compose files set it to
+`schnorr:8788` and attach the panel to the internal `capture-net`, `SCHNORR_CAPTURE_NET`), the HTTP(S)
 traffic of a sandboxed worker's commands lands in the traffic store, as a local Bash command's does:
 
-1. The worker's `HTTP_PROXY` / `HTTPS_PROXY` stay `hermite-egress-<id>:3128`. The egress proxy checks
+1. The worker's `HTTP_PROXY` / `HTTPS_PROXY` stay `schnorr-egress-<id>:3128`. The egress proxy checks
    each plain-HTTP request and each `CONNECT` against the task policy (scope, never-list), with the
    same denial and the same audit entry (`http`, `https-connect`) as without capture.
-2. An allowed request is handed to the recording proxy at `HERMITE_CAPTURE_UPSTREAM` with the
-   `Proxy-Authorization` marker `hermite-capture:<direct port>:<capture token>[:<task id>]` (the task id attributes the recorded exchanges; it is not part of the authenticated secret); the recording proxy
+2. An allowed request is handed to the recording proxy at `SCHNORR_CAPTURE_UPSTREAM` with the
+   `Proxy-Authorization` marker `schnorr-capture:<direct port>:<capture token>[:<task id>]` (the task id attributes the recorded exchanges; it is not part of the authenticated secret); the recording proxy
    records it (and paces it under the noise profile, as it paces local Bash). The token is a secret
    the recording proxy makes at startup; the panel sends it with each exec request and the runner
    gives it to the task's egress proxy only. The recording proxy opens the chain for a marker with
@@ -295,14 +295,14 @@ deployment that keeps an older compose file still attaches the panel to `egress-
 file when upgrading.
 
 The runner writes the recording CA (certificates only; the request is refused otherwise) to
-`<audit root>/_capture-ca/<id>/ca.pem` and mounts that directory read-only at `/etc/hermite-capture`
+`<audit root>/_capture-ca/<id>/ca.pem` and mounts that directory read-only at `/etc/schnorr-capture`
 in the worker; while capture is on each command gets `SSL_CERT_FILE`, `CURL_CA_BUNDLE`,
 `REQUESTS_CA_BUNDLE`, `GIT_SSL_CAINFO` and `NODE_EXTRA_CA_CERTS` pointing at it, in place of the
 panel's own CA path. Turning capture on or off recreates the task's egress proxy (not the worker),
 and so does a new capture token (a panel restart): until the task's next command recreates it, a
 chained proxy that still holds the old token is refused by the recording proxy (`407`, a `502` for
 the worker).
-With capture off, or `HERMITE_CAPTURE_UPSTREAM` empty, the proxy dials targets directly as before.
+With capture off, or `SCHNORR_CAPTURE_UPSTREAM` empty, the proxy dials targets directly as before.
 
 Limits: SOCKS5 (`ALL_PROXY`, the `nmap` wrapper) is not recorded, so a connect scan still reports a
 port open only when the egress proxy made the connection; a command that bypasses `HTTP(S)_PROXY`,
@@ -325,16 +325,16 @@ ignores the capture state.
 
 ### Target-Gate Approval vs. Worker Egress (MVP Behavior)
 
-In `HERMITE_SANDBOX=required` mode, **target-gate approval only clears the tool-call approval gate; worker egress (as well as sandbox `WebFetch` and shared-browser navigation) still requires an operator-approved Task Scope entry (`POST /api/tasks/{id}/scope`) or a task allow rule.**
+In `SCHNORR_SANDBOX=required` mode, **target-gate approval only clears the tool-call approval gate; worker egress (as well as sandbox `WebFetch` and shared-browser navigation) still requires an operator-approved Task Scope entry (`POST /api/tasks/{id}/scope`) or a task allow rule.**
 
 This behavior is surfaced explicitly rather than failing silently:
-- Approving a pending target-gate request via `POST /api/intercept/pending/{id}/decide` or `POST /api/intercept/pending/batch-decide` includes `sandbox_egress_note` in the JSON response when `HERMITE_SANDBOX=required`.
+- Approving a pending target-gate request via `POST /api/intercept/pending/{id}/decide` or `POST /api/intercept/pending/batch-decide` includes `sandbox_egress_note` in the JSON response when `SCHNORR_SANDBOX=required`.
 - Every sandbox egress denial from the per-task proxy (`HTTP 403`), `WebFetch`, and the shared browser states verbatim that target-gate approval only clears the tool gate and directs the operator to approve the target in Task Scope.
 - A task in Turbo mode changes none of this: Turbo accepts the target-gate request automatically, which clears the tool-call gate exactly as a click does, and worker egress still needs the operator-approved Task Scope entry or task allow rule.
 
 ### Reading the Enforced Egress View
 
-`GET /api/tasks/{id}/egress` (operator auth) returns what the per-task proxy was started with and what it decided lately, so an operator can tell a blocked host from a host nothing approved: the sandbox mode, the allowlist as it was handed to `hermite-egress-<id>` (`domains` and `cidrs`, derived exactly as the proxy derives them — operator-approved task scope, frozen company grants and operator task allow rules), the count of task allow rules that also grant egress, whether `/app/data/egress-audit/<id>/egress.jsonl` exists (`audit_written`, with `audit_size` and `audit_mtime`), and the most recent decision lines from it (`entries`: task, time, host, port, resolved address, protocol, decision, bytes), with `entries_truncated` when older lines were cut. Degraded reads stay `200`: an audit file that does not exist yet returns `audit_written=false` with no entries, and an unavailable PostgreSQL scope read returns a non-empty `scope_error` instead of failing the request. The task Overview tab renders this in its `Task egress` card.
+`GET /api/tasks/{id}/egress` (operator auth) returns what the per-task proxy was started with and what it decided lately, so an operator can tell a blocked host from a host nothing approved: the sandbox mode, the allowlist as it was handed to `schnorr-egress-<id>` (`domains` and `cidrs`, derived exactly as the proxy derives them — operator-approved task scope, frozen company grants and operator task allow rules), the count of task allow rules that also grant egress, whether `/app/data/egress-audit/<id>/egress.jsonl` exists (`audit_written`, with `audit_size` and `audit_mtime`), and the most recent decision lines from it (`entries`: task, time, host, port, resolved address, protocol, decision, bytes), with `entries_truncated` when older lines were cut. Degraded reads stay `200`: an audit file that does not exist yet returns `audit_written=false` with no entries, and an unavailable PostgreSQL scope read returns a non-empty `scope_error` instead of failing the request. The task Overview tab renders this in its `Task egress` card.
 
 ### Upgrade Notes (Migration `0023`)
 

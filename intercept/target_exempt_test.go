@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // An operator may exempt a private unicast IP literal, never a loopback,

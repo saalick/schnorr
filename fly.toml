@@ -1,20 +1,20 @@
-# Fly.io config for the Hermite Go backend (the panel + agent engine
+# Fly.io config for the Schnorr Go backend (the panel + agent engine
 # + runner, pointed at Neon Postgres + Neon Managed Auth).
 #
 # Deploy: `fly launch` the first time to reserve the app name, then
 # `fly deploy` on subsequent updates. Secrets go via `fly secrets set KEY=val`.
 # Required secrets:
-#   HERMITE_PG_DSN            Neon pooled connection string
+#   SCHNORR_PG_DSN            Neon pooled connection string
 #   NEON_AUTH_JWKS_URL        Neon Managed Auth JWKS endpoint
 #   NEON_AUTH_BASE_URL        Neon Managed Auth base URL (optional for the Go
 #                             backend; Next.js needs it)
 #   ANTHROPIC_API_KEY         Shared LLM key for all users
-#   HERMITE_RUNNER_TOKEN      Opaque shared secret for the sandbox runner
+#   SCHNORR_RUNNER_TOKEN      Opaque shared secret for the sandbox runner
 #
 # NOTE: this file configures the Go backend ONLY. The Next.js frontend is
 # deployed to Vercel (see web/vercel.json).
 
-app = "hermite-backend"           # change to your chosen Fly app name
+app = "schnorr-backend"           # change to your chosen Fly app name
 primary_region = "iad"            # Washington DC; pick one near your Neon region
 kill_signal = "SIGTERM"
 kill_timeout = "30s"
@@ -23,9 +23,9 @@ kill_timeout = "30s"
   dockerfile = "Dockerfile"
 
 [env]
-  HERMITE_BIND_ADDR  = "0.0.0.0"  # listen on all interfaces inside the VM
-  HERMITE_SANDBOX    = "required" # agent commands run in per-task Docker workers
-  HERMITE_LLM_PROVIDER = "anthropic"
+  SCHNORR_BIND_ADDR  = "0.0.0.0"  # listen on all interfaces inside the VM
+  SCHNORR_SANDBOX    = "required" # agent commands run in per-task Docker workers
+  SCHNORR_LLM_PROVIDER = "anthropic"
 
 [http_service]
   internal_port = 8787
@@ -46,6 +46,6 @@ kill_timeout = "30s"
   cpu_kind = "shared"
   cpus    = 1
 
-# Hermite's agent workers need to spawn child Docker containers for sandboxing.
+# Schnorr's agent workers need to spawn child Docker containers for sandboxing.
 # Fly's standard app doesn't give you docker-in-docker; either keep sandbox=off
 # or run the sandbox runner on a VM where you control the Docker daemon.

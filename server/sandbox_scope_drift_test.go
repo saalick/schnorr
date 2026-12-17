@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/agent"
-	"github.com/hermite-sec/hermite/db"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/agent"
+	"github.com/schnorr-sec/schnorr/db"
+	"github.com/schnorr-sec/schnorr/sandbox"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
@@ -28,9 +28,9 @@ import (
 // companies (TaskCreateOptions.CompanyIDs) grant egress, with strict domain
 // suffix matching and deny-by-default when no approved scope exists.
 func TestSandboxScopeDriftBlockedAcrossProxyWebFetchAndBrowser(t *testing.T) {
-	dsn := strings.TrimSpace(os.Getenv("HERMITE_PG_DSN"))
+	dsn := strings.TrimSpace(os.Getenv("SCHNORR_PG_DSN"))
 	if dsn == "" {
-		t.Skip("HERMITE_PG_DSN not set")
+		t.Skip("SCHNORR_PG_DSN not set")
 	}
 	pg, err := db.Open(dsn)
 	if err != nil {

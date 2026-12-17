@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // LogLine is one captured backend log entry exposed by the /api/logs endpoints.

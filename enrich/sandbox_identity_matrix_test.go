@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/intercept"
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/intercept"
+	"github.com/schnorr-sec/schnorr/sandbox"
 )
 
 // The review on ac3bcc2 asked for a matrix test covering, among other forms,

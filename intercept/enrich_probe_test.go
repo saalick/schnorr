@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/enrich"
-	"github.com/hermite-sec/hermite/intercept"
+	"github.com/schnorr-sec/schnorr/enrich"
+	"github.com/schnorr-sec/schnorr/intercept"
 )
 
 // F13: the HTTP probe of the enrich engine connects through the pinned dialer.

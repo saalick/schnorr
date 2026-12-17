@@ -8,15 +8,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/egress"
+	"github.com/schnorr-sec/schnorr/egress"
 )
 
 func TestNoiseProfileSettingHTTP(t *testing.T) {
 	skipWithoutDSN(t)
 	prev := egress.CurrentProfile()
 	t.Cleanup(func() { egress.SetProfile(prev) })
-	t.Setenv("HERMITE_NOISE_PROFILE", "quiet")
-	t.Setenv("HERMITE_TARGET_USER_AGENT", "hermite-noise-test/1")
+	t.Setenv("SCHNORR_NOISE_PROFILE", "quiet")
+	t.Setenv("SCHNORR_TARGET_USER_AGENT", "schnorr-noise-test/1")
 
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {
@@ -43,7 +43,7 @@ func TestNoiseProfileSettingHTTP(t *testing.T) {
 		t.Fatal(err)
 	}
 	m2.Close()
-	if p := egress.CurrentProfile(); p.Name != "balanced" || p.UserAgent != "hermite-noise-test/1" {
+	if p := egress.CurrentProfile(); p.Name != "balanced" || p.UserAgent != "schnorr-noise-test/1" {
 		t.Fatalf("NewManager with setting balanced applied %+v", p)
 	}
 	if err := m.pg.SetSetting(settingNoiseProfile, "loud"); err != nil {

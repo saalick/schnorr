@@ -111,7 +111,7 @@ export default function OnboardingDomainPage() {
       <OnboardingShell
         step={2}
         title={t("Add your first domain")}
-        lede={t("Enter the apex domain. Hermite covers every subdomain under it automatically.")}
+        lede={t("Enter the apex domain. Schnorr covers every subdomain under it automatically.")}
       >
         <form onSubmit={handleAdd} className="space-y-5">
           <div className="space-y-1.5">

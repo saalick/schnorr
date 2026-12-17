@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/archivestore"
-	pgdb "github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/archivestore"
+	pgdb "github.com/schnorr-sec/schnorr/db"
 )
 
 // An S3-compatible endpoint that answers CreateMultipartUpload with 200 and no
@@ -25,7 +25,7 @@ import (
 // other upload error, keep the source data, and leave the process running.
 func TestReview318ArchiveWorkerSurvivesUploadPanic(t *testing.T) {
 	skipWithoutDSN(t)
-	t.Setenv("HERMITE_ARCHIVE_STORAGE", "local")
+	t.Setenv("SCHNORR_ARCHIVE_STORAGE", "local")
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {
 		t.Fatal(err)

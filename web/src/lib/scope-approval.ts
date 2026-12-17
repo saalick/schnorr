@@ -300,7 +300,7 @@ function networkOverlaps(a: ScopeNetwork, b: ScopeNetwork): boolean {
 }
 
 // Keep this list in sync with sandbox/policy.go defaultDeniedPrefixes. Without
-// HERMITE_KUBE_CLUSTER_CIDRS, the Kubernetes backend drops a scope network that
+// SCHNORR_KUBE_CLUSTER_CIDRS, the Kubernetes backend drops a scope network that
 // overlaps any of these prefixes, so such a grant cannot safely cover another row.
 const defaultDeniedPrefixes = [
   "0.0.0.0/8",

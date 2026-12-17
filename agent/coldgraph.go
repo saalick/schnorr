@@ -20,7 +20,7 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // cgNode is the minimal node view the cold-graph algorithms need.

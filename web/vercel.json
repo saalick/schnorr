@@ -4,11 +4,11 @@
   "buildCommand": "npm run build",
   "installCommand": "npm ci",
   "env": {
-    "AUTOPENTEST_API": "@hermite-go-url"
+    "AUTOPENTEST_API": "@schnorr-go-url"
   },
   "build": {
     "env": {
-      "AUTOPENTEST_API": "@hermite-go-url"
+      "AUTOPENTEST_API": "@schnorr-go-url"
     }
   }
 }

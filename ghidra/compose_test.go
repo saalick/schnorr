@@ -49,7 +49,7 @@ func TestComposeOverlayConfigHasInternalNetworkAndHardening(t *testing.T) {
 		t.Skip("docker CLI not available; static overlay assertions passed")
 	}
 	cmd := exec.Command("docker", "compose", "-f", baseFile, "-f", overlayFile, "config", "--format", "json")
-	cmd.Env = append(os.Environ(), "POSTGRES_PASSWORD=test", "HERMITE_RUNNER_TOKEN=testtoken")
+	cmd.Env = append(os.Environ(), "POSTGRES_PASSWORD=test", "SCHNORR_RUNNER_TOKEN=testtoken")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("docker compose config failed: %v\n%s", err, out)
@@ -114,13 +114,13 @@ func TestComposeOverlayConfigHasInternalNetworkAndHardening(t *testing.T) {
 	if !hasHomeGhidra {
 		t.Fatalf("ghidra service must mount /home/ghidra tmpfs with uid=10001, got %v", ghidraSvc.Tmpfs)
 	}
-	hermiteSvc, ok := cfg.Services["hermite"]
+	schnorrSvc, ok := cfg.Services["schnorr"]
 	if !ok {
-		t.Fatalf("missing hermite service in rendered compose config")
+		t.Fatalf("missing schnorr service in rendered compose config")
 	}
-	_, hasDefault := hermiteSvc.Networks["default"]
-	_, hasInternal := hermiteSvc.Networks["ghidra-internal"]
+	_, hasDefault := schnorrSvc.Networks["default"]
+	_, hasInternal := schnorrSvc.Networks["ghidra-internal"]
 	if !hasDefault || !hasInternal {
-		t.Fatalf("hermite service must attach to both default and ghidra-internal, got %+v", hermiteSvc.Networks)
+		t.Fatalf("schnorr service must attach to both default and ghidra-internal, got %+v", schnorrSvc.Networks)
 	}
 }

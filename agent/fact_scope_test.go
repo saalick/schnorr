@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
@@ -200,7 +200,7 @@ func TestRepairRecordFactSchemaPreservesObservationScope(t *testing.T) {
 	}
 }
 
-// Pure unit test (runs with or without HERMITE_PG_DSN) verifying handler-level
+// Pure unit test (runs with or without SCHNORR_PG_DSN) verifying handler-level
 // case-sensitive key rejection, normalization, and unscoped-negative warnings.
 func TestObservationScopeDecodeNormalizeAndWarningNoDB(t *testing.T) {
 	if _, _, err := decodeRecordFactInput(json.RawMessage(`{"facts":[{"summary":"x","observation_scope":{"Actor":"anon"}}]}`)); err == nil {

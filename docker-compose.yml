@@ -11,10 +11,10 @@ services:
   postgres:
     image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-hermite}
+      POSTGRES_USER: ${POSTGRES_USER:-schnorr}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-hermite}
-      # Password (SCRAM) for every TCP connection from another container, hermite's
+      POSTGRES_DB: ${POSTGRES_DB:-schnorr}
+      # Password (SCRAM) for every TCP connection from another container, schnorr's
       # included; the server's isolation self-test checks that the agent cannot
       # connect without it. Applied when the database is first initialised (a new
       # pgdata volume); the image keeps trust for connections from inside this
@@ -23,25 +23,25 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hermite} -d ${POSTGRES_DB:-hermite}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-schnorr} -d ${POSTGRES_DB:-schnorr}"]
       interval: 5s
       timeout: 3s
       retries: 10
     logging: *default-logging
     restart: unless-stopped
 
-  hermite:
+  schnorr:
     # Built from this checkout. The previous reference was a third-party
     # namespace whose repository is gone: whoever controls that name could
     # publish the tag this file would pull.
     build:
       context: .
       args:
-        HERMITE_VERSION: ${HERMITE_VERSION:-dev}
-        HERMITE_REVISION: ${HERMITE_REVISION:-}
+        SCHNORR_VERSION: ${SCHNORR_VERSION:-dev}
+        SCHNORR_REVISION: ${SCHNORR_REVISION:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    image: hermite:local
+    image: schnorr:local
     # Agent processes run as an unprivileged executor (-exec-uid): no setuid program
     # or file capability may raise them back to root.
     security_opt:
@@ -49,7 +49,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      hermite-runner:
+      schnorr-runner:
         condition: service_healthy
     networks:
       - default
@@ -61,56 +61,56 @@ services:
       - capture-net
     environment:
       # Parts, not a pasted URL. PostgresDSN percent-encodes the password, so a
-      # value with / ? % @ : or a space still connects. HERMITE_PG_DSN, when set,
+      # value with / ? % @ : or a space still connects. SCHNORR_PG_DSN, when set,
       # would override these and is responsible for its own escaping.
-      HERMITE_PG_HOST: postgres
-      HERMITE_PG_PORT: "5432"
-      HERMITE_PG_USER: ${POSTGRES_USER:-hermite}
-      HERMITE_PG_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env}
-      HERMITE_PG_DBNAME: ${POSTGRES_DB:-hermite}
-      HERMITE_PG_SSLMODE: disable
+      SCHNORR_PG_HOST: postgres
+      SCHNORR_PG_PORT: "5432"
+      SCHNORR_PG_USER: ${POSTGRES_USER:-schnorr}
+      SCHNORR_PG_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env}
+      SCHNORR_PG_DBNAME: ${POSTGRES_DB:-schnorr}
+      SCHNORR_PG_SSLMODE: disable
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      HERMITE_LLM_PROVIDER: ${HERMITE_LLM_PROVIDER:-}
-      HERMITE_LLM_MODEL: ${HERMITE_LLM_MODEL:-}
-      HERMITE_LLM_BASE_URL: ${HERMITE_LLM_BASE_URL:-}
-      HERMITE_LLM_PROXY: ${HERMITE_LLM_PROXY:-}
+      SCHNORR_LLM_PROVIDER: ${SCHNORR_LLM_PROVIDER:-}
+      SCHNORR_LLM_MODEL: ${SCHNORR_LLM_MODEL:-}
+      SCHNORR_LLM_BASE_URL: ${SCHNORR_LLM_BASE_URL:-}
+      SCHNORR_LLM_PROXY: ${SCHNORR_LLM_PROXY:-}
       # Exact host:port list the model-list fetch may reach on private addresses (e.g. host.docker.internal:11434 for Ollama).
-      HERMITE_LLM_PRIVATE_ENDPOINTS: ${HERMITE_LLM_PRIVATE_ENDPOINTS:-}
-      HERMITE_NOTIFY_PRIVATE_ENDPOINTS: ${HERMITE_NOTIFY_PRIVATE_ENDPOINTS:-}
-      HERMITE_ADB_ENDPOINTS: ${HERMITE_ADB_ENDPOINTS:-}
-      HERMITE_JWT_KEY_DIR: /app/keys
+      SCHNORR_LLM_PRIVATE_ENDPOINTS: ${SCHNORR_LLM_PRIVATE_ENDPOINTS:-}
+      SCHNORR_NOTIFY_PRIVATE_ENDPOINTS: ${SCHNORR_NOTIFY_PRIVATE_ENDPOINTS:-}
+      SCHNORR_ADB_ENDPOINTS: ${SCHNORR_ADB_ENDPOINTS:-}
+      SCHNORR_JWT_KEY_DIR: /app/keys
       # Optional: key for secrets at rest; empty = keys/secret.key (generated at first start).
-      HERMITE_SECRET_KEY: ${HERMITE_SECRET_KEY:-}
-      HERMITE_TRUSTED_PROXIES: ${HERMITE_TRUSTED_PROXIES:-}
-      # Untrusted-output boundary: on by default (empty = on); HERMITE_UNTRUSTED_BOUNDARY=0 in .env
+      SCHNORR_SECRET_KEY: ${SCHNORR_SECRET_KEY:-}
+      SCHNORR_TRUSTED_PROXIES: ${SCHNORR_TRUSTED_PROXIES:-}
+      # Untrusted-output boundary: on by default (empty = on); SCHNORR_UNTRUSTED_BOUNDARY=0 in .env
       # disables it. Cost: about 154 bytes per tool result plus one system note.
-      HERMITE_UNTRUSTED_BOUNDARY: ${HERMITE_UNTRUSTED_BOUNDARY:-}
-      HERMITE_UPDATE_CHECK: ${HERMITE_UPDATE_CHECK:-}
+      SCHNORR_UNTRUSTED_BOUNDARY: ${SCHNORR_UNTRUSTED_BOUNDARY:-}
+      SCHNORR_UPDATE_CHECK: ${SCHNORR_UPDATE_CHECK:-}
       # Noise profile for target requests: off (default) | quiet | balanced | aggressive.
-      HERMITE_NOISE_PROFILE: ${HERMITE_NOISE_PROFILE:-}
-      HERMITE_TARGET_USER_AGENT: ${HERMITE_TARGET_USER_AGENT:-}
+      SCHNORR_NOISE_PROFILE: ${SCHNORR_NOISE_PROFILE:-}
+      SCHNORR_TARGET_USER_AGENT: ${SCHNORR_TARGET_USER_AGENT:-}
       # Opt-in shared browser with live view and operator take-over (Function -> Browser),
       # for CAPTCHAs, 2FA and interactive logins. Default off; see README.
-      HERMITE_SHARED_BROWSER: ${HERMITE_SHARED_BROWSER:-}
-      HERMITE_SHARED_BROWSER_LOCK_TIMEOUT: ${HERMITE_SHARED_BROWSER_LOCK_TIMEOUT:-}
+      SCHNORR_SHARED_BROWSER: ${SCHNORR_SHARED_BROWSER:-}
+      SCHNORR_SHARED_BROWSER_LOCK_TIMEOUT: ${SCHNORR_SHARED_BROWSER_LOCK_TIMEOUT:-}
       # Hierarchical run budgets: unset or 0 = unlimited (no change). See README.
-      HERMITE_TASK_BUDGET_TOKENS: ${HERMITE_TASK_BUDGET_TOKENS:-}
-      HERMITE_TASK_BUDGET_TURNS: ${HERMITE_TASK_BUDGET_TURNS:-}
-      HERMITE_INTENT_BUDGET_TOKENS: ${HERMITE_INTENT_BUDGET_TOKENS:-}
-      HERMITE_INTENT_BUDGET_TURNS: ${HERMITE_INTENT_BUDGET_TURNS:-}
+      SCHNORR_TASK_BUDGET_TOKENS: ${SCHNORR_TASK_BUDGET_TOKENS:-}
+      SCHNORR_TASK_BUDGET_TURNS: ${SCHNORR_TASK_BUDGET_TURNS:-}
+      SCHNORR_INTENT_BUDGET_TOKENS: ${SCHNORR_INTENT_BUDGET_TOKENS:-}
+      SCHNORR_INTENT_BUDGET_TURNS: ${SCHNORR_INTENT_BUDGET_TURNS:-}
       # Agent execution runs in disposable per-task worker containers. The
       # runner is part of this compose file; its token must be set in .env.
-      HERMITE_SANDBOX: ${HERMITE_SANDBOX:-required}
-      HERMITE_STATEFUL_GUARD: ${HERMITE_STATEFUL_GUARD:-on}
+      SCHNORR_SANDBOX: ${SCHNORR_SANDBOX:-required}
+      SCHNORR_STATEFUL_GUARD: ${SCHNORR_STATEFUL_GUARD:-on}
       # Opt-in tmux-backed interactive PTY sessions inside worker containers (off by default).
       # Note: container isolation, egress proxy, and target gate remain active, but Bash-only
       # argv rules and the built-in "Pipe into a shell" rule do not inspect shell_send input.
-      HERMITE_SANDBOX_INTERACTIVE_SHELL: ${HERMITE_SANDBOX_INTERACTIVE_SHELL:-}
-      HERMITE_RUNNER_URL: ${HERMITE_RUNNER_URL:-http://hermite-runner:8789}
-      HERMITE_RUNNER_TOKEN: ${HERMITE_RUNNER_TOKEN:?Please set HERMITE_RUNNER_TOKEN in .env}
+      SCHNORR_SANDBOX_INTERACTIVE_SHELL: ${SCHNORR_SANDBOX_INTERACTIVE_SHELL:-}
+      SCHNORR_RUNNER_URL: ${SCHNORR_RUNNER_URL:-http://schnorr-runner:8789}
+      SCHNORR_RUNNER_TOKEN: ${SCHNORR_RUNNER_TOKEN:?Please set SCHNORR_RUNNER_TOKEN in .env}
     ports:
-      - "${HERMITE_BIND_ADDR:-127.0.0.1}:8787:8787"
+      - "${SCHNORR_BIND_ADDR:-127.0.0.1}:8787:8787"
       - "127.0.0.1:8788:8788"
     volumes:
       # Bind the runtime data directory (traffic index, task files, transcripts, etc.) to data/ in the project root,
@@ -125,11 +125,11 @@ services:
     logging: *default-logging
     restart: unless-stopped
 
-  hermite-runner:
+  schnorr-runner:
     build:
       context: .
       dockerfile: Dockerfile.runner
-    image: hermite-runner:local
+    image: schnorr-runner:local
     # The runner dials the engine socket (it is the one service that holds it)
     # and chowns each task's workspace and audit directories to the worker
     # (sandbox/docker.go), so it keeps CHOWN only, as the Helm runner does,
@@ -146,81 +146,81 @@ services:
       # Only the host side of the engine socket is configurable (rootless Podman
       # exposes it under XDG_RUNTIME_DIR, issue #742). The in-container path stays
       # fixed so every deployment dials the same socket from inside the runner.
-      - ${HERMITE_DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock
+      - ${SCHNORR_DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock
       - ./data/tasks:/app/data/tasks
       - ./data/egress-audit:/app/data/egress-audit
       # The key dir is deliberately NOT mounted here. The runner only needs the key
       # dir's HOST PATH (to refuse an extra bind that resolves into it); it derives
-      # that from the data mount above, or from HERMITE_HOST_KEYS_ROOT, so jwt.key and
+      # that from the data mount above, or from SCHNORR_HOST_KEYS_ROOT, so jwt.key and
       # secret.key are never exposed to the runner.
-      # Each HERMITE_WORKER_EXTRA_BIND_ROOTS entry MUST also be identity-mounted here,
+      # Each SCHNORR_WORKER_EXTRA_BIND_ROOTS entry MUST also be identity-mounted here,
       # read-only, at the SAME host path, so the runner can resolve the real
       # (symlink-followed) source and prove it stays inside the root. Example:
       # - /srv/kb:/srv/kb:ro
     environment:
       DOCKER_SOCK: /var/run/docker.sock
-      HERMITE_RUNNER_TOKEN: ${HERMITE_RUNNER_TOKEN:?Please set HERMITE_RUNNER_TOKEN in .env}
-      HERMITE_WORKER_IMAGE: ${HERMITE_WORKER_IMAGE:-hermite-worker:local}
-      HERMITE_EGRESS_PROXY_IMAGE: ${HERMITE_EGRESS_PROXY_IMAGE:-hermite-egress-proxy:local}
+      SCHNORR_RUNNER_TOKEN: ${SCHNORR_RUNNER_TOKEN:?Please set SCHNORR_RUNNER_TOKEN in .env}
+      SCHNORR_WORKER_IMAGE: ${SCHNORR_WORKER_IMAGE:-schnorr-worker:local}
+      SCHNORR_EGRESS_PROXY_IMAGE: ${SCHNORR_EGRESS_PROXY_IMAGE:-schnorr-egress-proxy:local}
       # Extra operator bind mounts added to every worker (HOST:/mnt/extra/<subpath>[:ro], read-only, strictly under /mnt/extra outside /workspace); see .env.example.
-      HERMITE_WORKER_EXTRA_BINDS: ${HERMITE_WORKER_EXTRA_BINDS:-}
+      SCHNORR_WORKER_EXTRA_BINDS: ${SCHNORR_WORKER_EXTRA_BINDS:-}
       # Allowlist of host roots (comma-separated absolute paths) extra-bind sources
       # must sit under; each MUST also be identity-mounted RO into this runner (see
       # volumes). Empty => extra binds are refused. See .env.example.
-      HERMITE_WORKER_EXTRA_BIND_ROOTS: ${HERMITE_WORKER_EXTRA_BIND_ROOTS:-}
-      HERMITE_WORKSPACE_ROOT: /app/data/tasks
-      HERMITE_HOST_WORKSPACE_ROOT: ${HERMITE_HOST_WORKSPACE_ROOT:-./data/tasks}
-      HERMITE_AUDIT_ROOT: /app/data/egress-audit
-      HERMITE_HOST_AUDIT_ROOT: ${HERMITE_HOST_AUDIT_ROOT:-./data/egress-audit}
+      SCHNORR_WORKER_EXTRA_BIND_ROOTS: ${SCHNORR_WORKER_EXTRA_BIND_ROOTS:-}
+      SCHNORR_WORKSPACE_ROOT: /app/data/tasks
+      SCHNORR_HOST_WORKSPACE_ROOT: ${SCHNORR_HOST_WORKSPACE_ROOT:-./data/tasks}
+      SCHNORR_AUDIT_ROOT: /app/data/egress-audit
+      SCHNORR_HOST_AUDIT_ROOT: ${SCHNORR_HOST_AUDIT_ROOT:-./data/egress-audit}
       # Optional: host path of the key dir, used only to refuse extra binds that
       # resolve into it. Unset => derived from the host data dir (keys/ is a sibling
       # of data/). Set this only if your keys live outside the compose install dir.
-      HERMITE_HOST_KEYS_ROOT: ${HERMITE_HOST_KEYS_ROOT:-}
-      HERMITE_TASK_NET_PREFIX: ${HERMITE_TASK_NET_PREFIX:-hermite-task-}
-      HERMITE_EGRESS_NET: ${HERMITE_EGRESS_NET:-egress-net}
-      HERMITE_TASK_DNS: ${HERMITE_TASK_DNS:-}
-      HERMITE_WORKER_KVM: ${HERMITE_WORKER_KVM:-}
-      HERMITE_WORKER_KVM_GID: ${HERMITE_WORKER_KVM_GID:-}
-      HERMITE_WORKER_MEMORY_MIB: ${HERMITE_WORKER_MEMORY_MIB:-}
-      HERMITE_ADB_ENDPOINTS: ${HERMITE_ADB_ENDPOINTS:-}
-      HERMITE_ADB_SERIAL: ${HERMITE_ADB_SERIAL:-}
+      SCHNORR_HOST_KEYS_ROOT: ${SCHNORR_HOST_KEYS_ROOT:-}
+      SCHNORR_TASK_NET_PREFIX: ${SCHNORR_TASK_NET_PREFIX:-schnorr-task-}
+      SCHNORR_EGRESS_NET: ${SCHNORR_EGRESS_NET:-egress-net}
+      SCHNORR_TASK_DNS: ${SCHNORR_TASK_DNS:-}
+      SCHNORR_WORKER_KVM: ${SCHNORR_WORKER_KVM:-}
+      SCHNORR_WORKER_KVM_GID: ${SCHNORR_WORKER_KVM_GID:-}
+      SCHNORR_WORKER_MEMORY_MIB: ${SCHNORR_WORKER_MEMORY_MIB:-}
+      SCHNORR_ADB_ENDPOINTS: ${SCHNORR_ADB_ENDPOINTS:-}
+      SCHNORR_ADB_SERIAL: ${SCHNORR_ADB_SERIAL:-}
       # Recording proxy on capture-net. While traffic capture is on, each task's
       # egress proxy joins that network, checks a request against the task scope
       # first, then sends it through here to be recorded. Set to an empty value
       # to keep worker traffic out of the recording (the proxy then dials
       # targets directly).
-      HERMITE_CAPTURE_UPSTREAM: ${HERMITE_CAPTURE_UPSTREAM-hermite:8788}
-      HERMITE_CAPTURE_NET: ${HERMITE_CAPTURE_NET:-capture-net}
+      SCHNORR_CAPTURE_UPSTREAM: ${SCHNORR_CAPTURE_UPSTREAM-schnorr:8788}
+      SCHNORR_CAPTURE_NET: ${SCHNORR_CAPTURE_NET:-capture-net}
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS -H \"Authorization: Bearer $$HERMITE_RUNNER_TOKEN\" http://127.0.0.1:8789/v1/health"]
+      test: ["CMD-SHELL", "curl -fsS -H \"Authorization: Bearer $$SCHNORR_RUNNER_TOKEN\" http://127.0.0.1:8789/v1/health"]
       interval: 5s
       timeout: 3s
       retries: 10
     logging: *default-logging
     restart: unless-stopped
 
-  hermite-worker:
+  schnorr-worker:
     build:
       context: .
       dockerfile: Dockerfile.worker
-    image: hermite-worker:local
+    image: schnorr-worker:local
     profiles: ["build-only"]
 
-  hermite-egress-proxy:
+  schnorr-egress-proxy:
     build:
       context: .
       dockerfile: Dockerfile.egress-proxy
-    image: hermite-egress-proxy:local
+    image: schnorr-egress-proxy:local
     profiles: ["build-only"]
 
 networks:
   runner-net:
     internal: true
   egress-net:
-    name: ${HERMITE_EGRESS_NET:-egress-net}
+    name: ${SCHNORR_EGRESS_NET:-egress-net}
     driver: bridge
   capture-net:
-    name: ${HERMITE_CAPTURE_NET:-capture-net}
+    name: ${SCHNORR_CAPTURE_NET:-capture-net}
     driver: bridge
     internal: true
 

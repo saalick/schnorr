@@ -8,18 +8,18 @@ if (!dsn) {
 }
 
 // Reuse the pool across hot-reloads in dev.
-const globalForPool = globalThis as unknown as { _hermitePgPool?: Pool };
+const globalForPool = globalThis as unknown as { _schnorrPgPool?: Pool };
 
 export const pool: Pool =
-  globalForPool._hermitePgPool ??
+  globalForPool._schnorrPgPool ??
   new Pool({
     connectionString: dsn,
     max: 5,
     idleTimeoutMillis: 30_000,
   });
 
-if (!globalForPool._hermitePgPool) {
-  globalForPool._hermitePgPool = pool;
+if (!globalForPool._schnorrPgPool) {
+  globalForPool._schnorrPgPool = pool;
 }
 
 export async function withClient<T>(fn: (c: PoolClient) => Promise<T>): Promise<T> {

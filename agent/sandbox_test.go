@@ -9,11 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hermite-sec/hermite/sandbox"
+	"github.com/schnorr-sec/schnorr/sandbox"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
-// TestSandboxWebFetchBlocksNonScopeIP verifies that in HERMITE_SANDBOX=required
+// TestSandboxWebFetchBlocksNonScopeIP verifies that in SCHNORR_SANDBOX=required
 // mode WebFetch blocks requests to non-scope IPs (IMDS, arbitrary public IP,
 // and un-scoped loopback servers) while allowing explicitly scoped targets.
 func TestSandboxWebFetchBlocksNonScopeIP(t *testing.T) {

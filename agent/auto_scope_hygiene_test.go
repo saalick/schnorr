@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hermite-sec/hermite/db"
+	"github.com/schnorr-sec/schnorr/db"
 )
 
 // TestTaskScopeLabelIsHonest pins the task_scope wording while the RoE is not

@@ -26,19 +26,19 @@ import (
 	"time"
 )
 
-// DockerConfig configures the DockerBackend for hermite-runner.
+// DockerConfig configures the DockerBackend for schnorr-runner.
 type DockerConfig struct {
 	MCPProfiles       map[string]MCPProfile // administrator-owned; never populated from exec requests
 	SocketPath        string                // default /var/run/docker.sock
-	WorkerImage       string                // default hermite-worker:local
-	ProxyImage        string                // default hermite-egress-proxy:local
+	WorkerImage       string                // default schnorr-worker:local
+	ProxyImage        string                // default schnorr-egress-proxy:local
 	WorkspaceRoot     string                // panel/runner path, default /app/data/tasks
 	HostWorkspaceRoot string                // host path used in Docker bind mounts (defaults to WorkspaceRoot)
 	AuditRoot         string                // proxy-only egress audit log dir (never mounted into worker)
 	HostAuditRoot     string                // host path used in Docker bind mounts for AuditRoot
 	KeysRoot          string                // key dir (jwt.key, secret.key); resolved only to refuse extra binds into it
 	HostKeysRoot      string                // host path backing KeysRoot, for the refused-roots gate
-	TaskNetPrefix     string                // default hermite-task-
+	TaskNetPrefix     string                // default schnorr-task-
 	EgressNet         string                // default egress-net
 	// TaskDNS overrides the DNS servers of the egress proxy. The worker does
 	// not resolve names, so it keeps no DNS configuration. Empty keeps
@@ -62,7 +62,7 @@ type DockerConfig struct {
 	WorkerMemoryMiB int64
 	// ADBAllowEndpoints are exact ip:port ADB platform endpoints passed to
 	// each task egress proxy (SOCKS5 CONNECT only) and the first one to the
-	// worker and MCP containers as HERMITE_ADB_ENDPOINT for the task-scoped ADB
+	// worker and MCP containers as SCHNORR_ADB_ENDPOINT for the task-scoped ADB
 	// broker. Never a CIDR, never written to task_scope, never an HTTP/HTTPS
 	// target.
 	ADBAllowEndpoints []netip.AddrPort
@@ -88,7 +88,7 @@ type captureRequest struct {
 }
 
 // labelCaptureCA marks a worker created with the capture CA mount.
-const labelCaptureCA = "hermite.capture_ca"
+const labelCaptureCA = "schnorr.capture_ca"
 
 // captureCAFile is the recording CA inside a task's capture directory.
 const captureCAFile = "ca.pem"
@@ -295,7 +295,7 @@ func (b *DockerBackend) TaskIDs() []string {
 }
 
 // Recover discovers existing runner-created containers by label on startup.
-// It strictly filters by hermite.managed_by=hermite-runner so it never adopts foreign containers.
+// It strictly filters by schnorr.managed_by=schnorr-runner so it never adopts foreign containers.
 func (b *DockerBackend) Recover(ctx context.Context) (int, error) {
 	filters, _ := json.Marshal(map[string][]string{
 		"label": {LabelManagedBy + "=" + ManagedByRunner},
@@ -411,7 +411,7 @@ func (b *DockerBackend) ensureNetwork(ctx context.Context, name string, internal
 	return nil
 }
 
-// proxyNeverList is the HERMITE_NEVER_CIDRS of a task's proxy: neverCIDRs, the
+// proxyNeverList is the SCHNORR_NEVER_CIDRS of a task's proxy: neverCIDRs, the
 // subnets of the egress network, of the capture network and of the task
 // network, the gateway of every bridge network (an address of the Docker
 // host), and the NAT64 forms of the denied IPv4 ranges. Every task's proxy is
@@ -790,7 +790,7 @@ func (b *DockerBackend) resolveHostWorkspaceRoot(ctx context.Context) string {
 	if filepath.IsAbs(cur) && cur != b.cfg.WorkspaceRoot {
 		return cur
 	}
-	// When running inside Docker (hermite-runner container), inspect our own container
+	// When running inside Docker (schnorr-runner container), inspect our own container
 	// mounts via the Docker API to discover the exact host path backing WorkspaceRoot.
 	if h := b.hostPathForDest(ctx, b.cfg.WorkspaceRoot); h != "" {
 		b.setHostRoot(&b.cfg.HostWorkspaceRoot, h)
@@ -822,7 +822,7 @@ func (b *DockerBackend) resolveHostAuditRoot(ctx context.Context) string {
 // that would expose jwt.key/secret.key to the runner on every install just to learn
 // the path -- so the host path is found without the mount, in order:
 //
-//  1. an explicit operator override: HERMITE_HOST_KEYS_ROOT (absolute, != KeysRoot);
+//  1. an explicit operator override: SCHNORR_HOST_KEYS_ROOT (absolute, != KeysRoot);
 //  2. the key dir's own mount, if an operator still identity-mounts it (legacy);
 //  3. derived from the discovered host workspace root by applying the in-container
 //     offset from WorkspaceRoot to KeysRoot. Compose binds data/ and keys/ as
@@ -850,7 +850,7 @@ func (b *DockerBackend) resolveHostKeysRoot(ctx context.Context) string {
 	return ""
 }
 
-// buildExtraBindPolicy resolves the operator allowlist and the refused HERMITE dirs
+// buildExtraBindPolicy resolves the operator allowlist and the refused SCHNORR dirs
 // for one spawn. An allowlisted root is honoured only when identity bind-mounted
 // (ROOT:ROOT) into the runner, so its symlinks can be resolved here.
 func (b *DockerBackend) buildExtraBindPolicy(ctx context.Context) extraBindPolicy {
@@ -876,7 +876,7 @@ func (b *DockerBackend) buildExtraBindPolicy(ctx context.Context) extraBindPolic
 		}
 	}
 
-	// HERMITE's own runtime dirs are refused areas (with their parents, so /app/data
+	// SCHNORR's own runtime dirs are refused areas (with their parents, so /app/data
 	// and the install dir are covered too). Each is added both cleaned and, best
 	// effort, fully symlink-resolved: normalizeExtraBind compares the symlink-resolved
 	// realSource against this set, so a symlinked install path would otherwise let a
@@ -964,7 +964,7 @@ func isGVisorRuntime(name, path string) bool {
 // usesGVisorRuntime reports whether the Docker daemon's default container
 // runtime is gVisor (runsc). Standard runtimes (runc, crun) run Docker's
 // embedded DNS at 127.0.0.11, which forwards to HostConfig.Dns while resolving
-// capture-net container names such as hermite:8788. Over-mounting /etc/resolv.conf
+// capture-net container names such as schnorr:8788. Over-mounting /etc/resolv.conf
 // is therefore restricted to gVisor, where 127.0.0.11 does not answer.
 func (b *DockerBackend) usesGVisorRuntime(ctx context.Context) bool {
 	b.mu.Lock()
@@ -1007,7 +1007,7 @@ func (b *DockerBackend) usesGVisorRuntime(ctx context.Context) bool {
 }
 
 // writeTaskResolverFile writes the resolver file of the egress proxies. The
-// file is the same for every task (HERMITE_TASK_DNS), and it is kept out of the
+// file is the same for every task (SCHNORR_TASK_DNS), and it is kept out of the
 // tasks' audit directories: a task's proxy has its audit directory mounted
 // read-write and owns it (10001:10001), so a file the runner wrote there by
 // name and bound by path could be swapped for a link, for the runner (root)
@@ -1221,7 +1221,7 @@ func (b *DockerBackend) ensureTaskStateCapture(ctx context.Context, tc *taskCont
 	netName := b.cfg.TaskNetPrefix + taskID
 	tc.netName = netName
 	proxyName := ProxyName(taskID)
-	workerName := "hermite-worker-" + taskID
+	workerName := "schnorr-worker-" + taskID
 	if capture != nil {
 		tc.capture = capture.on && b.cfg.CaptureUpstream != ""
 		tc.captureToken = capture.token
@@ -1312,14 +1312,14 @@ func (b *DockerBackend) ensureTaskStateCapture(ctx context.Context, tc *taskCont
 			denyJSON = string(raw)
 		}
 		proxyEnv := []string{
-			"HERMITE_TASK_ID=" + taskID,
-			"HERMITE_SCOPE_DOMAINS=" + strings.Join(scopeDomains, ","),
-			"HERMITE_SCOPE_CIDRS=" + strings.Join(scopeCIDRs, ","),
-			"HERMITE_DENY_RULES=" + denyJSON,
-			fmt.Sprintf("HERMITE_PROXY_PORT=%d", DefaultProxyPort),
-			fmt.Sprintf("HERMITE_SOCKS_PORT=%d", DefaultSocksPort),
-			"HERMITE_EGRESS_LOG_PATH=/audit/egress.jsonl",
-			"HERMITE_NEVER_CIDRS=" + never,
+			"SCHNORR_TASK_ID=" + taskID,
+			"SCHNORR_SCOPE_DOMAINS=" + strings.Join(scopeDomains, ","),
+			"SCHNORR_SCOPE_CIDRS=" + strings.Join(scopeCIDRs, ","),
+			"SCHNORR_DENY_RULES=" + denyJSON,
+			fmt.Sprintf("SCHNORR_PROXY_PORT=%d", DefaultProxyPort),
+			fmt.Sprintf("SCHNORR_SOCKS_PORT=%d", DefaultSocksPort),
+			"SCHNORR_EGRESS_LOG_PATH=/audit/egress.jsonl",
+			"SCHNORR_NEVER_CIDRS=" + never,
 			EnvADBAllowEndpoints + "=" + FormatADBAllowEndpoints(b.cfg.ADBAllowEndpoints),
 		}
 		if b.cfg.ADBSerial != "" {
@@ -1329,7 +1329,7 @@ func (b *DockerBackend) ensureTaskStateCapture(ctx context.Context, tc *taskCont
 			proxyEnv = append(proxyEnv,
 				EnvCaptureUpstream+"="+b.cfg.CaptureUpstream,
 				EnvCaptureToken+"="+tc.captureToken,
-				fmt.Sprintf("HERMITE_CAPTURE_DIRECT_PORT=%d", DefaultCaptureDirectPort))
+				fmt.Sprintf("SCHNORR_CAPTURE_DIRECT_PORT=%d", DefaultCaptureDirectPort))
 		}
 		proxySpec := map[string]any{
 			"Image": b.cfg.ProxyImage,
@@ -1352,13 +1352,13 @@ func (b *DockerBackend) ensureTaskStateCapture(ctx context.Context, tc *taskCont
 			},
 		}
 		// Omit "Dns" when unset so the serialized spec stays byte-identical
-		// to the pre-feature form for HERMITE_TASK_DNS-less deployments.
+		// to the pre-feature form for SCHNORR_TASK_DNS-less deployments.
 		if len(b.cfg.TaskDNS) > 0 {
 			hostCfg := proxySpec["HostConfig"].(map[string]any)
 			hostCfg["Dns"] = b.cfg.TaskDNS
 			// On standard Docker (runc), HostConfig.Dns already configures the
 			// upstream servers behind Docker's embedded resolver (127.0.0.11),
-			// which must stay active so capture-net container names (hermite:8788)
+			// which must stay active so capture-net container names (schnorr:8788)
 			// resolve. Only under gVisor (runsc) does 127.0.0.11 fail to answer,
 			// so only gVisor gets the direct /etc/resolv.conf bind mount.
 			if b.usesGVisorRuntime(ctx) {
@@ -1429,7 +1429,7 @@ func (b *DockerBackend) ensureTaskStateCapture(ctx context.Context, tc *taskCont
 		}
 		workerSpec := map[string]any{
 			"Image":      b.cfg.WorkerImage,
-			"Cmd":        []string{"/usr/local/bin/hermite-exec-wrap", "--init"},
+			"Cmd":        []string{"/usr/local/bin/schnorr-exec-wrap", "--init"},
 			"User":       fmt.Sprintf("%d:%d", WorkerUID, WorkerGID),
 			"WorkingDir": "/workspace",
 			"Env":        workerEnvList,
@@ -1513,7 +1513,7 @@ func (b *DockerBackend) ensureWorkerStarted(ctx context.Context, tc *taskContain
 	return nil
 }
 
-// Exec runs req.Argv directly inside the task's worker container via /usr/local/bin/hermite-exec-wrap
+// Exec runs req.Argv directly inside the task's worker container via /usr/local/bin/schnorr-exec-wrap
 // (zero shell interpolation, isolated process group, SIGTERM -> 5s -> SIGKILL on timeout).
 func (b *DockerBackend) Exec(ctx context.Context, taskID string, req ExecRequest) (ExecResponse, error) {
 	capture := req.Capture != nil
@@ -1571,12 +1571,12 @@ func (b *DockerBackend) containerAddr(ctx context.Context, id, netName string) s
 
 func (b *DockerBackend) execContainer(ctx context.Context, workerID string, req ExecRequest, cleanup func(context.Context) error) (ExecResponse, error) {
 	start := time.Now()
-	// Wrap argv with hermite-exec-wrap so every exec gets its own process group,
+	// Wrap argv with schnorr-exec-wrap so every exec gets its own process group,
 	// enforces timeout_ms (SIGTERM group -> 5s -> SIGKILL -> exit 124) without
 	// relying on any agent-writable state.
 	wrappedArgv := make([]string, 0, len(req.Argv)+4)
 	wrappedArgv = append(wrappedArgv,
-		"/usr/local/bin/hermite-exec-wrap",
+		"/usr/local/bin/schnorr-exec-wrap",
 		strconv.Itoa(req.TimeoutMS),
 		"--",
 	)
@@ -1665,7 +1665,7 @@ func (b *DockerBackend) execContainer(ctx context.Context, workerID string, req 
 	}
 
 	exitCode := *ins.ExitCode
-	// hermite-exec-wrap exits 124 when it enforces timeout_ms, but the command
+	// schnorr-exec-wrap exits 124 when it enforces timeout_ms, but the command
 	// itself can also exit 124 (coreutils `timeout N cmd` does). Only the
 	// wrapper's own timeout can take timeout_ms or longer, so a 124 that came
 	// back sooner is the command's exit code: keep the worker.
@@ -1777,7 +1777,7 @@ func (b *DockerBackend) killWorkerByProcScan(ctx context.Context, workerID strin
 		"AttachStderr": true,
 		"Tty":          false,
 		"User":         fmt.Sprintf("%d:%d", WorkerUID, WorkerGID),
-		"Cmd":          []string{"/usr/local/bin/hermite-exec-wrap", "--kill-uid", strconv.Itoa(WorkerUID)},
+		"Cmd":          []string{"/usr/local/bin/schnorr-exec-wrap", "--kill-uid", strconv.Itoa(WorkerUID)},
 	})
 	if err != nil {
 		return err
