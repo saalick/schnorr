@@ -34,7 +34,7 @@ export function LayoutControls({
 }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
-  readonly side?: "right" | "top";
+  readonly side?: "right" | "top" | "bottom";
   readonly children: ReactNode;
 }) {
   const id = useId();
@@ -256,75 +256,6 @@ export function LayoutControls({
                 </ToggleGroupItem>
                 <ToggleGroupItem value="full-width" aria-label={t("Full Width")}>
                   {t("Full Width")}
-                </ToggleGroupItem>
-              </ToggleGroup>
-            </div>
-
-            <div className="space-y-1">
-              <div id={`${id}-navbar`} className="select-none font-medium text-xs leading-none">
-                {t("Navbar Behavior")}
-              </div>
-              <ToggleGroup
-                aria-labelledby={`${id}-navbar`}
-                size="sm"
-                spacing={0}
-                variant="outline"
-                type="single"
-                value={navbarStyle}
-                onValueChange={onNavbarStyleChange}
-              >
-                <ToggleGroupItem value="sticky" aria-label={t("Sticky")}>
-                  {t("Sticky")}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="scroll" aria-label={t("Scroll")}>
-                  {t("Scroll")}
-                </ToggleGroupItem>
-              </ToggleGroup>
-            </div>
-
-            <div className="space-y-1">
-              <div id={`${id}-sidebar`} className="select-none font-medium text-xs leading-none">
-                {t("Sidebar Style")}
-              </div>
-              <ToggleGroup
-                aria-labelledby={`${id}-sidebar`}
-                size="sm"
-                spacing={0}
-                variant="outline"
-                type="single"
-                value={variant}
-                onValueChange={onSidebarStyleChange}
-              >
-                <ToggleGroupItem value="inset" aria-label={t("Inset")}>
-                  {t("Inset")}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="sidebar" aria-label={t("Sidebar")}>
-                  {t("Sidebar")}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="floating" aria-label={t("Floating")}>
-                  {t("Floating")}
-                </ToggleGroupItem>
-              </ToggleGroup>
-            </div>
-
-            <div className="space-y-1">
-              <div id={`${id}-collapse`} className="select-none font-medium text-xs leading-none">
-                {t("Sidebar Collapse Mode")}
-              </div>
-              <ToggleGroup
-                aria-labelledby={`${id}-collapse`}
-                size="sm"
-                spacing={0}
-                variant="outline"
-                type="single"
-                value={collapsible}
-                onValueChange={onSidebarCollapseModeChange}
-              >
-                <ToggleGroupItem value="icon" aria-label={t("Icon")}>
-                  {t("Icon")}
-                </ToggleGroupItem>
-                <ToggleGroupItem value="offcanvas" aria-label={t("OffCanvas")}>
-                  {t("OffCanvas")}
                 </ToggleGroupItem>
               </ToggleGroup>
             </div>

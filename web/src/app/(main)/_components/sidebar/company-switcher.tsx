@@ -28,7 +28,7 @@ import { useCompanyStore } from "@/stores/company/company-store";
 // The active company narrows every page that reads assets. "All companies" is
 // the default and the way back out; it is never persisted as a sentinel, the
 // store holds null for it.
-export function CompanySwitcher() {
+export function CompanySwitcher({ compact = false }: { compact?: boolean } = {}) {
   const { isMobile, setOpenMobile } = useSidebar();
   const companyId = useCompanyStore((s) => s.companyId);
   const companyName = useCompanyStore((s) => s.companyName);
@@ -69,84 +69,108 @@ export function CompanySwitcher() {
     if (isMobile) setOpenMobile(false);
   };
 
+  const compactTrigger = (
+    <Button variant="outline" aria-label={t("Switch company")} className="max-w-52 gap-2 px-2">
+      {active ? (
+        <Avatar className="size-5 shrink-0 rounded">
+          {active.logo ? <AvatarImage src={active.logo} alt={active.name} /> : null}
+          <AvatarFallback className="rounded font-mono text-[10px]">
+            {(active.name.trim()[0] ?? "?").toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+      ) : (
+        <LayersIcon className="size-4 text-muted-foreground" />
+      )}
+      <span className="truncate text-[13px]">{companyName || t("All companies")}</span>
+      <ChevronsUpDown className="size-3.5 shrink-0 opacity-50" />
+    </Button>
+  );
+
+  const popover = (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        {compact ? (
+          compactTrigger
+        ) : (
+          <SidebarMenuButton
+            size="lg"
+            aria-label={t("Switch company")}
+            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+          >
+            {active ? (
+              <Avatar className="size-8 shrink-0 rounded-md">
+                {active.logo ? <AvatarImage src={active.logo} alt={active.name} /> : null}
+                <AvatarFallback className="rounded-md text-xs">
+                  {(active.name.trim()[0] ?? "?").toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+            ) : (
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-accent">
+                <LayersIcon className="size-4" />
+              </div>
+            )}
+            <div className="grid flex-1 text-left leading-tight">
+              <span className="truncate font-medium text-sm">{companyName || t("All companies")}</span>
+              <span className="truncate text-muted-foreground text-xs">
+                {companyId === null
+                  ? t("Every target in view")
+                  : active
+                    ? t("{count} assets", { count: active.asset_count })
+                    : t("Company")}
+              </span>
+            </div>
+            <ChevronsUpDown className="ml-auto size-4 shrink-0 opacity-60" />
+          </SidebarMenuButton>
+        )}
+      </PopoverTrigger>
+      <PopoverContent className="w-64 p-0" align={compact ? "end" : "start"}>
+        <Command>
+          <CommandInput placeholder={t("Search company…")} />
+          <CommandList>
+            <CommandEmpty>{error ? t("Failed to load companies") : t("No company found")}</CommandEmpty>
+            <CommandGroup>
+              <CommandItem value="__all__ all companies" onSelect={() => select(null)}>
+                <LayersIcon className="size-4" />
+                <span className="flex-1 truncate">{t("All companies")}</span>
+                <CheckIcon className={cn("size-4", companyId === null ? "opacity-100" : "opacity-0")} />
+              </CommandItem>
+            </CommandGroup>
+            {companies.length > 0 ? (
+              <>
+                <CommandSeparator />
+                <CommandGroup heading={t("Companies")}>
+                  {companies.map((company) => (
+                    <CommandItem
+                      key={company.id}
+                      value={`${company.name} ${company.id}`}
+                      onSelect={() => select(company.id, company.name)}
+                    >
+                      <BuildingIcon className="size-4 shrink-0" />
+                      <span className="flex-1 truncate">{company.name}</span>
+                      <span className="text-muted-foreground text-xs tabular-nums">{company.asset_count}</span>
+                      <CheckIcon className={cn("size-4", companyId === company.id ? "opacity-100" : "opacity-0")} />
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </>
+            ) : null}
+          </CommandList>
+        </Command>
+        <div className="border-t p-2">
+          <Button variant="ghost" size="sm" className="w-full justify-start" asChild>
+            <Link prefetch={false} href="/function/assets">
+              {t("Manage companies")}
+            </Link>
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+
+  if (compact) return popover;
   return (
     <SidebarMenu>
-      <SidebarMenuItem>
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <SidebarMenuButton
-              size="lg"
-              aria-label={t("Switch company")}
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-            >
-              {active ? (
-                <Avatar className="size-8 shrink-0 rounded-md">
-                  {active.logo ? <AvatarImage src={active.logo} alt={active.name} /> : null}
-                  <AvatarFallback className="rounded-md text-xs">
-                    {(active.name.trim()[0] ?? "?").toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-              ) : (
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-accent">
-                  <LayersIcon className="size-4" />
-                </div>
-              )}
-              <div className="grid flex-1 text-left leading-tight">
-                <span className="truncate font-medium text-sm">{companyName || t("All companies")}</span>
-                <span className="truncate text-muted-foreground text-xs">
-                  {companyId === null
-                    ? t("Every target in view")
-                    : active
-                      ? t("{count} assets", { count: active.asset_count })
-                      : t("Company")}
-                </span>
-              </div>
-              <ChevronsUpDown className="ml-auto size-4 shrink-0 opacity-60" />
-            </SidebarMenuButton>
-          </PopoverTrigger>
-          <PopoverContent className="w-64 p-0" align="start">
-            <Command>
-              <CommandInput placeholder={t("Search company…")} />
-              <CommandList>
-                <CommandEmpty>{error ? t("Failed to load companies") : t("No company found")}</CommandEmpty>
-                <CommandGroup>
-                  <CommandItem value="__all__ all companies" onSelect={() => select(null)}>
-                    <LayersIcon className="size-4" />
-                    <span className="flex-1 truncate">{t("All companies")}</span>
-                    <CheckIcon className={cn("size-4", companyId === null ? "opacity-100" : "opacity-0")} />
-                  </CommandItem>
-                </CommandGroup>
-                {companies.length > 0 ? (
-                  <>
-                    <CommandSeparator />
-                    <CommandGroup heading={t("Companies")}>
-                      {companies.map((company) => (
-                        <CommandItem
-                          key={company.id}
-                          value={`${company.name} ${company.id}`}
-                          onSelect={() => select(company.id, company.name)}
-                        >
-                          <BuildingIcon className="size-4 shrink-0" />
-                          <span className="flex-1 truncate">{company.name}</span>
-                          <span className="text-muted-foreground text-xs tabular-nums">{company.asset_count}</span>
-                          <CheckIcon className={cn("size-4", companyId === company.id ? "opacity-100" : "opacity-0")} />
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  </>
-                ) : null}
-              </CommandList>
-            </Command>
-            <div className="border-t p-2">
-              <Button variant="ghost" size="sm" className="w-full justify-start" asChild>
-                <Link prefetch={false} href="/function/assets">
-                  {t("Manage companies")}
-                </Link>
-              </Button>
-            </div>
-          </PopoverContent>
-        </Popover>
-      </SidebarMenuItem>
+      <SidebarMenuItem>{popover}</SidebarMenuItem>
     </SidebarMenu>
   );
 }

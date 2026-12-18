@@ -7,16 +7,13 @@ import { useRouter } from "next/navigation";
 
 import { ArrowRightIcon, GlobeIcon, LayoutDashboardIcon, TargetIcon } from "lucide-react";
 
-import { OnboardingShell } from "@/app/(auth)/_components/onboarding-shell";
+import { AUTH_BUTTON_CLS, OnboardingShell } from "@/app/(auth)/_components/onboarding-shell";
 import { Button } from "@/components/ui/button";
 import { t } from "@/i18n";
 import { authClient } from "@/lib/neon-auth-client";
 
 const CARD_CLS =
-  "group flex items-center gap-3 rounded-xl border border-foreground/[0.08] bg-foreground/[0.03] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all duration-200 hover:translate-y-[-1px] hover:border-foreground/[0.15] hover:bg-foreground/[0.05] dark:border-white/[0.08] dark:bg-white/[0.03] dark:hover:border-white/[0.15] dark:hover:bg-white/[0.06]";
-
-const BUTTON_CLS =
-  "relative h-11 w-full rounded-full text-[13px] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_6px_16px_-4px_rgba(0,0,0,0.3)] transition-all duration-200 hover:translate-y-[-1px] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_10px_24px_-6px_rgba(0,0,0,0.4)] active:translate-y-0 active:scale-[0.99]";
+  "group flex items-center gap-3 rounded-lg border bg-background/50 p-3 transition-colors hover:border-primary/40 hover:bg-accent/50";
 
 export default function OnboardingDonePage() {
   const router = useRouter();
@@ -70,7 +67,7 @@ export default function OnboardingDonePage() {
       <div className="space-y-2.5">
         {cards.map((c) => (
           <Link key={c.href} prefetch={false} href={c.href} className={CARD_CLS}>
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-foreground/[0.05] text-foreground/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:bg-white/[0.08]">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-md border bg-primary/10 text-primary">
               <c.icon className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1 space-y-0.5">
@@ -82,7 +79,7 @@ export default function OnboardingDonePage() {
         ))}
 
         <div className="pt-1">
-          <Button asChild className={BUTTON_CLS}>
+          <Button asChild className={AUTH_BUTTON_CLS}>
             <Link prefetch={false} href="/function/tasks">
               {t("Jump to tasks")}
             </Link>

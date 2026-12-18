@@ -78,7 +78,7 @@ function groupBy(items: SearchItem[]) {
   }));
 }
 
-export function SearchDialog() {
+export function SearchDialog({ variant = "link" }: { variant?: "link" | "bar" } = {}) {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const router = useRouter();
@@ -133,17 +133,32 @@ export function SearchDialog() {
 
   return (
     <>
-      <Button
-        onClick={() => handleOpenChange(true)}
-        variant="link"
-        className="px-0! font-normal text-muted-foreground hover:no-underline"
-      >
-        <Search data-icon="inline-start" />
-        {t("Search")}
-        <kbd className="inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-medium text-[10px]">
-          <span className="text-xs">⌘</span>J
-        </kbd>
-      </Button>
+      {variant === "bar" ? (
+        <Button
+          onClick={() => handleOpenChange(true)}
+          variant="outline"
+          aria-label={t("Search")}
+          className="w-9 justify-start gap-2 px-2.5 font-normal text-muted-foreground sm:w-44 lg:w-60"
+        >
+          <Search data-icon="inline-start" />
+          <span className="hidden flex-1 text-left sm:inline">{t("Search")}</span>
+          <kbd className="hidden h-5 select-none items-center gap-0.5 rounded border bg-muted px-1.5 font-mono text-[10px] sm:inline-flex">
+            ⌘J
+          </kbd>
+        </Button>
+      ) : (
+        <Button
+          onClick={() => handleOpenChange(true)}
+          variant="link"
+          className="px-0! font-normal text-muted-foreground hover:no-underline"
+        >
+          <Search data-icon="inline-start" />
+          {t("Search")}
+          <kbd className="inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-medium text-[10px]">
+            <span className="text-xs">⌘</span>J
+          </kbd>
+        </Button>
+      )}
       <CommandDialog open={open} onOpenChange={handleOpenChange}>
         <Command>
           <CommandInput placeholder={t("Search dashboards, users, and more…")} value={query} onValueChange={setQuery} />

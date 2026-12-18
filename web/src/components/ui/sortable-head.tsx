@@ -48,7 +48,7 @@ export function SortableHead<Field extends string>({
       <button
         type="button"
         className={cn(
-          "group/sort inline-flex h-full w-full items-center gap-1 outline-none focus-visible:underline",
+          "group/sort inline-flex h-full w-full items-center gap-1 uppercase outline-none focus-visible:underline hover:text-foreground",
           align === "right" && "justify-end",
         )}
         aria-label={actionLabel}

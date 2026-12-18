@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import Link from "next/link";
 
-import { ArrowUpRightIcon } from "lucide-react";
+import { ArrowUpRightIcon, CheckIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,10 @@ const STEPS = [
   { id: 3, label: "Ready" },
 ] as const;
 
+/** Shared field + primary-button styles for every auth/onboarding form. */
+export const AUTH_INPUT_CLS = "h-10 rounded-md bg-background/60 px-3 text-[14px]";
+export const AUTH_BUTTON_CLS = "h-10 w-full text-[13.5px] font-semibold";
+
 export function OnboardingShell({
   step,
   eyebrow,
@@ -22,7 +26,7 @@ export function OnboardingShell({
   topRight,
   children,
 }: {
-  /** 1-3 to show the signup/domain/ready step ticker. Omit for stepless pages (e.g. /login). */
+  /** 1-3 to show the signup/domain/ready step rail. Omit for stepless pages (e.g. /login). */
   step?: 1 | 2 | 3;
   /** Overrides the default eyebrow (STEPS[step-1].label). */
   eyebrow?: string;
@@ -32,148 +36,142 @@ export function OnboardingShell({
   topRight?: ReactNode;
   children: ReactNode;
 }) {
-  const computedEyebrow = eyebrow ?? (step != null ? STEPS[step - 1].label : undefined);
+  // The step rail already names the current step, so only show an explicit eyebrow.
+  const computedEyebrow = eyebrow;
   const defaultTopRight = (
     <Link href="/login" className="transition-colors hover:text-foreground">
       Sign in
     </Link>
   );
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-background text-foreground">
-      {/* ── Ambient layer: mesh gradient blobs + grain ─────────── */}
-      <Ambient />
+    <div className="grid min-h-dvh bg-background text-foreground lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <BrandPanel />
 
-      {/* ── Masthead ───────────────────────────────────────────── */}
-      <header className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between px-6 pt-7 lg:px-10 lg:pt-9">
-        <Link href="/" aria-label="Schnorr" className="inline-flex items-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-wordmark.svg" alt="SCHNORR" className="h-[18px] w-auto dark:hidden" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-wordmark-white.svg" alt="SCHNORR" className="hidden h-[18px] w-auto dark:block" />
-        </Link>
-        <nav className="flex items-center gap-7 text-[13px] text-muted-foreground">
-          {step != null && <StepTicker current={step} />}
-          {topRight ?? defaultTopRight}
-          <a
-            href="https://github.com/saalick/schnorr"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
-          >
-            Docs
-            <ArrowUpRightIcon className="h-3 w-3" />
-          </a>
-        </nav>
-      </header>
+      <div className="flex min-h-dvh flex-col">
+        <header className="flex items-center justify-between px-6 pt-6 lg:px-12 lg:pt-8">
+          <Link href="/" aria-label="Schnorr" className="inline-flex items-center lg:invisible">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-wordmark.svg" alt="SCHNORR" className="h-4 w-auto dark:hidden" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-wordmark-white.svg" alt="SCHNORR" className="hidden h-4 w-auto dark:block" />
+          </Link>
+          <nav className="flex items-center gap-6 text-[13px] text-muted-foreground">
+            {topRight ?? defaultTopRight}
+            <a
+              href="https://github.com/saalick/schnorr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
+            >
+              Docs
+              <ArrowUpRightIcon className="size-3" />
+            </a>
+          </nav>
+        </header>
 
-      {/* ── Centered body ───────────────────────────────────────── */}
-      <main
-        className={cn(
-          "relative z-10 mx-auto flex min-h-[calc(100dvh-72px)] w-full max-w-[440px] flex-col justify-center px-6 pb-10",
-          "fade-in slide-in-from-bottom-2 animate-in duration-700",
-        )}
-      >
-        {/* Heading */}
-        <div className="mb-5 space-y-1.5 text-center">
-          {computedEyebrow && (
-            <p className="text-[11px] text-muted-foreground uppercase tracking-[0.22em]">{computedEyebrow}</p>
-          )}
-          <h1 className="schnorr-display bg-gradient-to-b from-foreground to-foreground/70 bg-clip-text text-[36px] text-transparent leading-[1.05] tracking-tight sm:text-[42px]">
-            {title}
-          </h1>
-          {lede && <p className="mx-auto max-w-sm pt-1 text-[13.5px] text-muted-foreground leading-relaxed">{lede}</p>}
-        </div>
+        <main className="fade-in slide-in-from-bottom-1 mx-auto flex w-full max-w-[420px] flex-1 animate-in flex-col justify-center px-6 py-10 duration-500">
+          {step != null && <StepRail current={step} />}
 
-        {/* Glass card */}
-        <GlassCard>{children}</GlassCard>
-      </main>
-    </div>
-  );
-}
+          <div className="mb-7 space-y-2">
+            {computedEyebrow && <p className="eyebrow text-primary">{computedEyebrow}</p>}
+            <h1 className="schnorr-display text-[32px] sm:text-[36px]">{title}</h1>
+            {lede && <p className="text-[14px] text-muted-foreground leading-relaxed">{lede}</p>}
+          </div>
 
-/** The proper Apple-style glass pane: multi-layer border, inner highlight,
- *  drop shadow, grain noise, backdrop blur + saturation. */
-function GlassCard({ children }: { children: ReactNode }) {
-  return (
-    <div
-      className={cn(
-        "group/card relative rounded-[22px]",
-        // Outer dim ring (like a hairline bezel)
-        "p-px",
-        "bg-gradient-to-b from-foreground/[0.14] to-foreground/[0.04] dark:from-white/[0.18] dark:to-white/[0.04]",
-        // Drop shadow for lift
-        "shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] dark:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.8)]",
-      )}
-    >
-      <div
-        className={cn(
-          "relative overflow-hidden rounded-[21px] p-5 sm:p-6",
-          // The glass surface itself
-          "bg-background/80 dark:bg-white/[0.02]",
-          "backdrop-blur-2xl backdrop-saturate-150",
-          // Subtle top-left glow using a gradient background
-          "before:pointer-events-none before:absolute before:inset-0 before:rounded-[21px]",
-          "before:bg-gradient-to-br before:from-foreground/[0.03] before:via-transparent before:to-transparent",
-          "dark:before:from-white/[0.05]",
-        )}
-      >
-        {/* Grain texture overlay for that Apple-y vibrant look */}
-        <GrainOverlay />
-        <div className="relative z-10">{children}</div>
+          {children}
+        </main>
       </div>
     </div>
   );
 }
 
-/** Mesh-gradient style ambient: 3 slow-drifting blurred orbs + base gradient. */
-function Ambient() {
+/** Left-hand brand panel: dot-grid canvas, mark, and a mock live scan feed. Hidden below lg. */
+function BrandPanel() {
   return (
-    <>
+    <aside className="console-canvas relative hidden overflow-hidden border-r bg-card lg:flex lg:flex-col lg:justify-between lg:p-12">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-foreground/[0.02] via-transparent to-foreground/[0.04] dark:from-white/[0.03] dark:to-white/[0.02]"
+        className="pointer-events-none absolute -top-40 -left-40 size-[520px] rounded-full bg-primary/10 blur-[140px]"
       />
-      {/* Drifting blobs */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute top-[-10%] -left-24 h-[460px] w-[460px] animate-pulse rounded-full bg-foreground/[0.03] blur-[120px] dark:bg-white/[0.08]"
-        style={{ animationDuration: "9s" }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute top-[20%] right-[-10%] h-[520px] w-[520px] animate-pulse rounded-full bg-foreground/[0.03] blur-[140px] dark:bg-white/[0.05]"
-        style={{ animationDuration: "11s", animationDelay: "1.5s" }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute bottom-[-20%] left-[30%] h-[600px] w-[600px] animate-pulse rounded-full bg-foreground/[0.02] blur-[160px] dark:bg-white/[0.06]"
-        style={{ animationDuration: "13s", animationDelay: "3s" }}
-      />
-    </>
+      <Link href="/" aria-label="Schnorr" className="relative inline-flex items-center gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-wordmark.svg" alt="SCHNORR" className="h-[18px] w-auto dark:hidden" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-wordmark-white.svg" alt="SCHNORR" className="hidden h-[18px] w-auto dark:block" />
+      </Link>
+
+      <div className="relative max-w-md space-y-8">
+        <div className="space-y-3">
+          <p className="eyebrow">Autonomous security testing</p>
+          <p className="schnorr-display text-[34px] leading-[1.1]">
+            Find what an attacker would — <span className="text-primary">before they do.</span>
+          </p>
+        </div>
+
+        <div className="overflow-hidden rounded-xl border bg-background/70 shadow-2xl shadow-black/20 backdrop-blur">
+          <div className="flex items-center gap-2 border-b px-4 py-2.5">
+            <span className="size-2 rounded-full bg-destructive/70" />
+            <span className="size-2 rounded-full bg-warning/70" />
+            <span className="size-2 rounded-full bg-success/70" />
+            <span className="ml-2 font-mono text-[11px] text-muted-foreground">scan · example.com</span>
+          </div>
+          <ul className="space-y-2 p-4 font-mono text-[12px]">
+            <FeedLine tone="muted" text="ownership verified via DNS TXT" />
+            <FeedLine tone="muted" text="mapping 42 endpoints" />
+            <FeedLine tone="warning" text="weak session cookie flags on /login" />
+            <FeedLine tone="destructive" text="IDOR on /api/orders/{id} — confirmed" />
+            <FeedLine tone="primary" text="report ready with reproducible evidence" />
+          </ul>
+        </div>
+      </div>
+
+      <p className="relative font-mono text-[11px] text-muted-foreground">
+        Scans only run against domains you prove you own.
+      </p>
+    </aside>
   );
 }
 
-/** A faint SVG grain layered at low opacity — gives the glass a vibrant feel. */
-function GrainOverlay() {
-  const dataUrl =
-    'url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27><filter id=%27n%27><feTurbulence type=%27fractalNoise%27 baseFrequency=%270.9%27 numOctaves=%272%27/><feColorMatrix values=%270 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.45 0%27/></filter><rect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/></svg>")';
+function FeedLine({ tone, text }: { tone: "muted" | "warning" | "destructive" | "primary"; text: string }) {
   return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-0 opacity-[0.035] mix-blend-overlay dark:opacity-[0.06]"
-      style={{ backgroundImage: dataUrl, backgroundSize: "200px 200px" }}
-    />
+    <li className="flex items-start gap-2.5">
+      <span
+        className={cn(
+          "mt-[5px] size-1.5 shrink-0 rounded-full",
+          tone === "muted" && "bg-muted-foreground/50",
+          tone === "warning" && "bg-warning",
+          tone === "destructive" && "bg-destructive",
+          tone === "primary" && "bg-primary",
+        )}
+      />
+      <span className={cn(tone === "muted" ? "text-muted-foreground" : "text-foreground")}>{text}</span>
+    </li>
   );
 }
 
-/** Thin step ticker: "01 — 03" with the current step highlighted. */
-function StepTicker({ current }: { current: 1 | 2 | 3 }) {
+/** Three-segment progress rail for the signup → domain → ready flow. */
+function StepRail({ current }: { current: 1 | 2 | 3 }) {
   return (
-    <div className="flex items-center gap-3 text-[13px]">
-      <span className="font-mono text-foreground tabular-nums">{String(current).padStart(2, "0")}</span>
-      <span className="h-px w-8 bg-foreground/15" />
-      <span className="font-mono text-muted-foreground tabular-nums">{String(STEPS.length).padStart(2, "0")}</span>
-    </div>
+    <ol className="mb-8 grid grid-cols-3 gap-2">
+      {STEPS.map((s) => {
+        const done = s.id < current;
+        const active = s.id === current;
+        return (
+          <li key={s.id} className="space-y-2">
+            <span className={cn("block h-1 rounded-full", done || active ? "bg-primary" : "bg-muted")} />
+            <span
+              className={cn(
+                "flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em]",
+                active ? "text-foreground" : "text-muted-foreground",
+              )}
+            >
+              {done ? <CheckIcon className="size-3 text-primary" /> : `0${s.id}`}
+              <span>{s.label}</span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 

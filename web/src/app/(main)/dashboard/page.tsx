@@ -4,7 +4,19 @@ import { useEffect, useState } from "react";
 
 import Link from "next/link";
 
-import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon, CircleIcon, HelpCircleIcon, PlayIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  BugIcon,
+  CheckIcon,
+  GlobeIcon,
+  type LucideIcon,
+  PlayIcon,
+  RadarIcon,
+  ShieldCheckIcon,
+  TargetIcon,
+  WorkflowIcon,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -80,162 +92,207 @@ export default function DashboardPage() {
   const complete = steps.filter((s) => s.done).length;
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-10 px-6 py-10 sm:py-14">
-      {/* Warm welcome */}
-      <header className="space-y-2">
-        <h1 className="schnorr-display text-[42px] leading-[1.05] tracking-tight sm:text-[52px]">
-          Welcome, {firstName}.
-        </h1>
-        <p className="max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-          Schnorr finds security problems on websites you own — the way a hacker would, but safely. Here's how to get
-          rolling.
-        </p>
+    <div className="mx-auto w-full max-w-6xl space-y-6 py-2 sm:py-4">
+      {/* Mission header */}
+      <header className="flex flex-col gap-5 rounded-2xl border bg-card/80 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-7">
+        <div className="space-y-2.5">
+          <div className="flex items-center gap-2">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
+              <span className="relative inline-flex size-2 rounded-full bg-primary" />
+            </span>
+            <span className="eyebrow">Mission control</span>
+          </div>
+          <h1 className="schnorr-display text-[34px] sm:text-[40px]">Good to see you, {firstName}.</h1>
+          <p className="max-w-xl text-[14.5px] text-muted-foreground leading-relaxed">
+            Schnorr finds security problems on websites you own — the way a hacker would, but safely.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button asChild variant="outline" size="lg">
+            <Link href="/dashboard/advanced" prefetch={false}>
+              Advanced view
+            </Link>
+          </Button>
+          <Button asChild size="lg" className="px-4">
+            <Link href={nextStep?.href ?? "/function/tasks"} prefetch={false}>
+              {nextStep?.ctaLabel ?? "New scan"}
+              <ArrowRightIcon />
+            </Link>
+          </Button>
+        </div>
       </header>
 
-      {/* Big checklist card */}
-      <section
-        className={cn(
-          "relative overflow-hidden rounded-2xl p-6 sm:p-8",
-          "border border-foreground/[0.08] bg-foreground/[0.03]",
-          "shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] backdrop-blur-sm",
-          "dark:border-white/[0.08] dark:bg-white/[0.04]",
-        )}
-      >
-        <div className="flex items-end justify-between">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Get started</p>
-          <p className="text-[12px] text-muted-foreground tabular-nums">
-            {complete} of {steps.length} done
-          </p>
-        </div>
-
-        <ol className="mt-5 space-y-2">
-          {steps.map((s, i) => (
-            <li
-              key={s.title}
-              className={cn(
-                "flex items-start gap-3 rounded-xl p-3 transition-colors",
-                !s.done && nextStep?.title === s.title && "bg-foreground/[0.04] dark:bg-white/[0.04]",
-              )}
-            >
-              <span
-                className={cn(
-                  "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border",
-                  s.done
-                    ? "border-foreground bg-foreground text-background"
-                    : nextStep?.title === s.title
-                      ? "border-foreground text-foreground"
-                      : "border-muted-foreground/40 text-muted-foreground/70",
-                )}
-              >
-                {s.done ? <CheckIcon className="h-3 w-3" /> : <span className="text-[10px] tabular-nums">{i + 1}</span>}
-              </span>
-              <div className="min-w-0 flex-1 space-y-0.5">
-                <div
-                  className={cn(
-                    "text-[14px] font-medium leading-snug",
-                    s.done && "text-muted-foreground line-through decoration-muted-foreground/50",
-                  )}
-                >
-                  {s.title}
-                </div>
-                <div className="text-[13px] leading-snug text-muted-foreground">{s.body}</div>
-              </div>
-            </li>
-          ))}
-        </ol>
-
-        {nextStep?.href ? (
-          <div className="mt-6">
-            <Button
-              asChild
-              className="relative h-11 w-full rounded-full text-[13px] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_6px_16px_-4px_rgba(0,0,0,0.3)] transition-all duration-200 hover:translate-y-[-1px] sm:w-auto sm:px-7"
-            >
-              <Link href={nextStep.href} prefetch={false}>
-                {nextStep.ctaLabel ?? "Continue"}
-                <ArrowRightIcon className="h-4 w-4" />
-              </Link>
-            </Button>
+      {/* Telemetry strip */}
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Metric icon={GlobeIcon} label="Websites" value={verifiedCount} hint="verified" href="/domains" />
+        <Metric icon={TargetIcon} label="Scans" value={scans} hint="all time" href="/function/tasks" />
+        <Metric icon={BugIcon} label="Issues" value={issues} hint="to fix" href="/function/findings" />
+        <div className="flex flex-col justify-between rounded-xl border bg-card p-4">
+          <div className="flex items-center justify-between">
+            <span className="eyebrow">Setup</span>
+            <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+              {complete}/{steps.length}
+            </span>
           </div>
-        ) : (
-          <p className="mt-6 flex items-center gap-2 text-[13px] text-muted-foreground">
-            <CheckIcon className="h-4 w-4" />
-            You're all set up. New scan any time from the sidebar.
-          </p>
-        )}
-      </section>
-
-      {/* Compact "your numbers" row — demoted below the checklist */}
-      <section className="space-y-3">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Your numbers</p>
-        <div className="grid grid-cols-3 gap-3">
-          <Stat label="Websites" value={verifiedCount} hint="verified" />
-          <Stat label="Scans" value={scans} hint="all time" />
-          <Stat label="Issues" value={issues} hint="to fix" />
+          <div className="mt-4 flex gap-1.5">
+            {steps.map((s) => (
+              <span
+                key={s.title}
+                className={cn("h-1.5 flex-1 rounded-full", s.done ? "bg-primary" : "bg-muted-foreground/20")}
+              />
+            ))}
+          </div>
+          <div className="mt-2.5 text-[12px] text-muted-foreground">
+            {nextStep ? `Next: ${nextStep.title.toLowerCase()}` : "All steps complete"}
+          </div>
         </div>
       </section>
 
-      {/* Your websites (only if any exist) */}
-      {domains && domains.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex items-end justify-between">
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Your websites</p>
+      <div className="grid gap-6 lg:grid-cols-5">
+        {/* Launch checklist */}
+        <section className="rounded-2xl border bg-card p-6 lg:col-span-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-heading font-semibold text-[17px] tracking-tight">Launch checklist</h2>
+            <span className="eyebrow">
+              {complete} of {steps.length} done
+            </span>
+          </div>
+          <ol className="relative mt-6 space-y-1">
+            {steps.map((s, i) => {
+              const current = !s.done && nextStep?.title === s.title;
+              return (
+                <li key={s.title} className="relative flex gap-4 pb-5 last:pb-0">
+                  {i < steps.length - 1 ? (
+                    <span
+                      aria-hidden
+                      className={cn("absolute top-8 bottom-0 left-[15px] w-px", s.done ? "bg-primary/50" : "bg-border")}
+                    />
+                  ) : null}
+                  <span
+                    className={cn(
+                      "relative z-10 flex size-8 shrink-0 items-center justify-center rounded-lg border font-mono text-[12px]",
+                      s.done && "border-primary/50 bg-primary text-primary-foreground",
+                      current && "border-primary/60 bg-primary/12 text-primary",
+                      !s.done && !current && "bg-muted text-muted-foreground",
+                    )}
+                  >
+                    {s.done ? <CheckIcon className="size-4" /> : `0${i + 1}`}
+                  </span>
+                  <div
+                    className={cn(
+                      "min-w-0 flex-1 rounded-xl border border-transparent p-3 pt-1.5",
+                      current && "border-border bg-accent/40",
+                    )}
+                  >
+                    <div className={cn("font-medium text-[14px]", s.done && "text-muted-foreground")}>{s.title}</div>
+                    <div className="mt-0.5 text-[13px] text-muted-foreground leading-snug">{s.body}</div>
+                    {current && s.href ? (
+                      <Button asChild size="sm" className="mt-3">
+                        <Link href={s.href} prefetch={false}>
+                          {s.ctaLabel ?? "Continue"}
+                          <ArrowRightIcon />
+                        </Link>
+                      </Button>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          {!nextStep ? (
+            <p className="mt-5 flex items-center gap-2 border-t pt-4 text-[13px] text-muted-foreground">
+              <CheckIcon className="size-4 text-primary" />
+              You're all set up. Start a new scan any time from Scans.
+            </p>
+          ) : null}
+        </section>
+
+        {/* Websites */}
+        <section className="flex flex-col rounded-2xl border bg-card p-6 lg:col-span-2">
+          <div className="flex items-center justify-between">
+            <h2 className="font-heading font-semibold text-[17px] tracking-tight">Your websites</h2>
             <Link
               href="/domains"
               prefetch={false}
               className="group inline-flex items-center gap-1 text-[13px] text-muted-foreground transition hover:text-foreground"
             >
               Manage
-              <ArrowRightIcon className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+              <ArrowRightIcon className="size-3.5 transition group-hover:translate-x-0.5" />
             </Link>
           </div>
-          <ul className="divide-y divide-foreground/[0.08] overflow-hidden rounded-xl border border-foreground/[0.08] bg-foreground/[0.02] dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-white/[0.02]">
-            {domains.map((d) => (
-              <li key={d.id} className="flex items-center justify-between px-4 py-3">
-                <div className="flex items-center gap-3">
-                  {d.status === "verified" ? (
-                    <CheckIcon className="h-4 w-4 text-foreground/70" />
-                  ) : (
-                    <CircleIcon className="h-4 w-4 text-muted-foreground/60" />
-                  )}
-                  <span className="font-mono text-[13px]">{d.domain}</span>
-                </div>
-                <span
-                  className={cn(
-                    "text-[11px] uppercase tracking-wider",
-                    d.status === "verified" ? "text-foreground" : "text-muted-foreground",
-                  )}
-                >
-                  {d.status === "verified" ? "ready" : "set up DNS record"}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {domains && domains.length > 0 ? (
+            <ul className="mt-5 space-y-2">
+              {domains.map((d) => {
+                const verified = d.status === "verified";
+                return (
+                  <li key={d.id} className="flex items-center gap-3 rounded-lg border bg-background/40 px-3 py-2.5">
+                    <span
+                      className={cn("size-2 shrink-0 rounded-full", verified ? "bg-success" : "bg-warning")}
+                      aria-hidden
+                    />
+                    <span className="min-w-0 flex-1 truncate font-mono text-[13px]">{d.domain}</span>
+                    <span
+                      className={cn(
+                        "rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider",
+                        verified
+                          ? "border-success/30 bg-success/10 text-success"
+                          : "border-warning/30 bg-warning/10 text-warning",
+                      )}
+                    >
+                      {verified ? "ready" : "set up DNS record"}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="mt-5 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed px-6 py-8 text-center">
+              <ShieldCheckIcon className="size-6 text-muted-foreground" />
+              <p className="mt-3 font-medium text-[14px]">No websites yet</p>
+              <p className="mt-1 text-[13px] text-muted-foreground">
+                Schnorr only scans sites you can prove are yours via a DNS record.
+              </p>
+              <Button asChild variant="outline" size="sm" className="mt-4">
+                <Link href="/onboarding/domain" prefetch={false}>
+                  Add a website
+                </Link>
+              </Button>
+            </div>
+          )}
         </section>
-      )}
+      </div>
 
-      {/* What is this? — plain English explainer for beginners */}
-      <section className="space-y-3">
-        <p className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-muted-foreground">
-          <HelpCircleIcon className="h-3.5 w-3.5" />
-          What does this do?
-        </p>
-        <div className="space-y-3 rounded-xl border border-foreground/[0.06] bg-foreground/[0.02] p-5 text-[14px] leading-relaxed text-muted-foreground dark:border-white/[0.06] dark:bg-white/[0.02]">
-          <p>
-            <span className="text-foreground">Schnorr is an AI pentester.</span> You tell it which website is yours. It
-            then explores the site the way a hacker would — looking for broken logins, leaky data, dangerous inputs,
-            misconfigured servers — and reports what it finds with proof you can hand to your engineers.
-          </p>
-          <p>
-            Everything is safe:
-            <span className="ml-1 text-foreground">it only runs against websites you've proven to own</span> by
-            publishing a small DNS record. You can stop a scan at any time, and the AI never sees your private source
-            code or user data.
-          </p>
+      {/* How it works */}
+      <section className="rounded-2xl border bg-card p-6">
+        <div className="flex items-center justify-between">
+          <h2 className="font-heading font-semibold text-[17px] tracking-tight">What does this do?</h2>
+          <span className="eyebrow">Safe by design</span>
+        </div>
+        <div className="mt-5 grid gap-3 md:grid-cols-3">
+          <Explainer
+            icon={ShieldCheckIcon}
+            step="01"
+            title="You prove ownership"
+            body="Schnorr only runs against websites you've proven to own by publishing a small DNS record."
+          />
+          <Explainer
+            icon={RadarIcon}
+            step="02"
+            title="Agents explore like a hacker"
+            body="AI agents look for broken logins, leaky data, dangerous inputs and misconfigured servers."
+          />
+          <Explainer
+            icon={WorkflowIcon}
+            step="03"
+            title="You get proof, not guesses"
+            body="Findings come with the exact requests that prove them. You can stop a scan at any time."
+          />
         </div>
       </section>
 
       {/* Help links */}
-      <footer className="flex flex-wrap items-center gap-4 border-t border-foreground/[0.06] pt-5 text-[13px] text-muted-foreground dark:border-white/[0.06]">
+      <footer className="flex flex-wrap items-center gap-x-5 gap-y-2 px-1 pb-4 text-[13px] text-muted-foreground">
         <span className="font-medium text-foreground">Need a hand?</span>
         <a
           href="https://github.com/saalick/schnorr"
@@ -244,35 +301,63 @@ export default function DashboardPage() {
           className="inline-flex items-center gap-1 transition hover:text-foreground"
         >
           Read the docs
-          <ArrowUpRightIcon className="h-3 w-3" />
+          <ArrowUpRightIcon className="size-3" />
         </a>
         <Link
           href="/onboarding/domain"
           prefetch={false}
           className="inline-flex items-center gap-1 transition hover:text-foreground"
         >
-          <PlayIcon className="h-3 w-3" />
+          <PlayIcon className="size-3" />
           Walk through setup again
-        </Link>
-        <Link
-          href="/dashboard/advanced"
-          prefetch={false}
-          className="ml-auto inline-flex items-center gap-1 transition hover:text-foreground"
-        >
-          Advanced view
-          <ArrowRightIcon className="h-3 w-3" />
         </Link>
       </footer>
     </div>
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value: number | string; hint: string }) {
+function Metric({
+  icon: Icon,
+  label,
+  value,
+  hint,
+  href,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: number | string;
+  hint: string;
+  href: string;
+}) {
   return (
-    <div className="rounded-xl border border-foreground/[0.06] bg-foreground/[0.02] p-3.5 dark:border-white/[0.06] dark:bg-white/[0.02]">
-      <div className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className="mt-1.5 schnorr-display text-[32px] leading-none tracking-tight">{value}</div>
-      <div className="mt-0.5 text-[11.5px] text-muted-foreground">{hint}</div>
+    <Link
+      href={href}
+      prefetch={false}
+      className="group flex flex-col rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20"
+    >
+      <div className="flex items-center justify-between">
+        <span className="eyebrow">{label}</span>
+        <Icon className="size-4 text-muted-foreground transition-colors group-hover:text-primary" />
+      </div>
+      <div className="mt-3 font-heading font-semibold text-[34px] leading-none tracking-tight tabular-nums">
+        {value}
+      </div>
+      <div className="mt-1.5 text-[12px] text-muted-foreground">{hint}</div>
+    </Link>
+  );
+}
+
+function Explainer({ icon: Icon, step, title, body }: { icon: LucideIcon; step: string; title: string; body: string }) {
+  return (
+    <div className="rounded-xl border bg-background/40 p-4">
+      <div className="flex items-center justify-between">
+        <span className="flex size-8 items-center justify-center rounded-lg border bg-primary/10 text-primary">
+          <Icon className="size-4" />
+        </span>
+        <span className="font-mono text-[11px] text-muted-foreground">{step}</span>
+      </div>
+      <div className="mt-4 font-medium text-[14px]">{title}</div>
+      <p className="mt-1 text-[13px] text-muted-foreground leading-relaxed">{body}</p>
     </div>
   );
 }
